@@ -682,7 +682,8 @@ html[lang="en"] .prio{font-size:11px}
 .qty{margin:0;font-size:13px;white-space:nowrap;flex:none}
 .meta,.photoline{font-size:12px;line-height:1.55}
 .noteline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--grey);margin-top:2px;line-height:1.55}
-.newbadge{background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:999px;flex:none}
+.appendbadge{background:#ff6a00;color:#fff;font-weight:700;padding:1px 8px;border-radius:999px;flex:none}
+.newbadge{background:#e60023;color:#fff;font-size:10px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:999px;flex:none}
 .cardqr{width:48px;height:48px;flex:none}
 .cardqr canvas{width:48px;height:48px;display:block}
 /* nav docked: five same height, icon26+gap4+label14=44, + 44, label 12 */
@@ -748,7 +749,10 @@ html[lang="en"] .chips .chip{font-size:11px;letter-spacing:-.2px}
 .username-sheet .btn{height:44px;border-radius:999px;background:#f0f0f3;border:0;color:#111}
 .username-sheet .btn.white{background:var(--surface);border:1px solid var(--border);color:#111}
 /* 追加备注 Append Notes：跟编辑页 mix-row 同风格的小卡 */
-.append-note{border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+.append-section{background:#fff7e6;border:1.5px solid #ff9500;border-radius:14px;padding:10px}
+.append-row label.f{color:#ff6a00}
+.append-note{border:1px solid var(--border);border-left:4px solid #22c55e;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.append-note.own{border-left-color:#ff6a00}
 .append-note .an-head{font-size:12px;color:var(--grey);margin-bottom:4px;overflow-wrap:anywhere}
 .append-note .an-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-body)}
 .append-note .an-btns{display:flex;gap:8px;margin-top:8px}
@@ -809,7 +813,7 @@ const APP_VERSION = "1"; // 网页版显示版本 v1；与 <meta name="app-versi
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名
 const SYNC_FILE_NAME = "forklift-intakes.json"; // 与 Android 相同
-const OWNER_EMAIL = "fuumatin@gmail.com";
+const OWNER_EMAIL = "orbitcomm1@gmail.com";
 const SHARE_WITH_EMAIL = "sobekyakyak@gmail.com";
 const STATUSES = ["待修","修理中","已修好","已寄回"];
 const PRIORITIES = ["急","较急","慢","待处理"];
@@ -984,7 +988,7 @@ function appendNoteLineHtml(r){
   const n=visibleAppendNotes(r).length;
   if(!n) return "";
   const label = (LANG==="en" && n===1) ? t("appendNoteCountOne") : t("appendNoteCount",{n:n});
-  return '<div class="noteline"><span>'+esc(label)+"</span>"
+  return '<div class="noteline"><span class="appendbadge">'+esc(label)+"</span>"
     +(hasNewAppendNotes(r) ? '<span class="newbadge">'+esc(t("newBadge"))+"</span>" : "")
     +"</div>";
 }
@@ -2195,12 +2199,12 @@ function renderAppendNotes(){
     const head='<div class="an-head">'+esc(n.authorName||n.authorEmail||"")
       +" · "+esc(fmtNoteTime(n.createdAt||n.updatedAt))+"</div>";
     if(own && editingNoteId===n.id)
-      return '<div class="append-note" data-note="'+esc(n.id)+'">'+head
+      return '<div class="append-note own" data-note="'+esc(n.id)+'">'+head
         +'<textarea class="field" id="anEditText">'+esc(n.text)+"</textarea>"
         +'<div class="an-btns"><button type="button" class="chip sel" data-an-save="'+esc(n.id)+'">'
         +esc(t("save"))+'</button><button type="button" class="chip" data-an-cancel="1">'
         +esc(t("cancel"))+"</button></div></div>";
-    return '<div class="append-note" data-note="'+esc(n.id)+'">'+head
+    return '<div class="append-note'+(own?' own':'')+'" data-note="'+esc(n.id)+'">'+head
       +'<div class="an-text">'+esc(n.text)+"</div>"
       +(own ? '<div class="an-btns"><button type="button" class="chip" data-an-edit="'+esc(n.id)+'">'
         +esc(t("editNote"))+'</button><button type="button" class="chip" data-an-del="'+esc(n.id)+'">'
@@ -2245,8 +2249,8 @@ function renderEdit(isExisting){
   const r=editing;
   // v2.1 Mixue rows: white rounded cards, thin dividers, icon+label+›.
   // Every field/button/id from v2.0 is kept, only the layout changed.
-  const mixRow=(icon,label,inner,chev=true)=>
-    '<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+icon+'</span>'
+  const mixRow=(icon,label,inner,chev=true,cls="")=>
+    '<div class="mix-row'+(cls?' '+cls:'')+'"><span class="mix-ic" aria-hidden="true">'+icon+'</span>'
     +'<div class="mix-main"><label class="f">'+esc(label)+'</label>'+inner+'</div>'
     +(chev?'<span class="mix-chev" aria-hidden="true">›</span>':"")+"</div>";
   $("pageEdit").innerHTML =
@@ -2273,11 +2277,11 @@ function renderEdit(isExisting){
     +"</div>"
     +mixRow("🚦",t("priority"),chipsHtml("priority",PRIORITIES,r.priority,p=>PRIO_DOT[p]+" "+tv(p)),false)
     +mixRow("📝",t("note"),'<textarea class="field" id="eNote">'+esc(r.note)+"</textarea>",false)
-    +mixRow("🗒️",t("appendNotes"),'<div id="eAppendNotes"></div>'
+    +mixRow("🗒️",t("appendNotes"),'<div class="append-section"><div id="eAppendNotes"></div>'
       +'<textarea class="field" id="eAppendInput" placeholder="'+esc(t("appendNotePh"))+'">'
       +esc(r._appendDraft||"")+"</textarea>"
       +'<button type="button" class="btn white" id="eAppendAdd" style="margin-top:10px">'
-      +esc(t("addMyNote"))+"</button>",false)
+      +esc(t("addMyNote"))+"</button></div>",false,"append-row")
     +mixRow("📷",t("photos"),'<div class="photos" id="ePhotos"></div>'
       +'<button class="btn white" id="eAddPhoto" style="margin-top:10px">'+esc(t("addPhoto"))+"</button>",false)
     +"</div>"
