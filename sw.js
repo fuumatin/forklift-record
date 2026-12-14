@@ -1,0 +1,50 @@
+// 叉车记录 web v1（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
+// 缓存名用独立的 forklift-web-v1-59（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// clients.claim），旧缓存全删；页面再靠 controllerchange / 版本比对自动重载一次。
+const CACHE = "forklift-web-v1-59";
+const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  // Google 登录和 Drive 请求不缓存，永远走网络
+  if (url.origin !== location.origin) return;
+  // 自动更新的版本检查请求直走网络，不进缓存（每次带时间戳，进缓存只会堆垃圾）
+  if (url.searchParams.has("update-check")) return;
+  const isPage = e.request.mode === "navigate" ||
+    url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  e.respondWith(
+    // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线才用缓存外壳
+    fetch(e.request.url, isPage ? { cache: "no-store" } : undefined).then(resp => {
+      if (resp.ok) {
+        const copy = resp.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+      }
+      return resp;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })
+      .then(hit => hit || (isPage ? caches.match("index.html") : undefined)))
+  );
+});
+
+// 急件通知点击：聚焦已有页面并让它打开那笔记录；没有页面就新开带 #record= 的链接。
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const uuid = (e.notification.data && e.notification.data.uuid) || "";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then(list => {
+      for (const client of list) {
+        if ("focus" in client) {
+          if (uuid) client.postMessage({ type: "open-record", uuid: uuid });
+          return client.focus();
+        }
+      }
+      return clients.openWindow(uuid ? "./#record=" + encodeURIComponent(uuid) : "./");
+    }));
+});
