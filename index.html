@@ -296,6 +296,15 @@ main{padding:14px 14px 18px}
 .set-warn{border-radius:14px}
 /* v1.1 trash bin: Mixue rows inside a white card, divider lines, pill buttons */
 .trash-count { flex:none;color:var(--grey);font-size:14px;font-weight:600 }
+.user-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px}
+.mix-card>.user-row{border-bottom:1px solid var(--line,#e6eaf0)}
+.mix-card>.user-row:last-child{border-bottom:0}
+.user-main{flex:1;min-width:0}
+.user-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-email{font-size:12px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-remove{flex:none;width:72px;height:36px;border:0;border-radius:999px;background:#fdecec;
+  color:#d92d20;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.set-sub{font-size:12px;color:var(--grey);margin-top:2px}
 .trash-row { display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--divider) }
 .mix-card>.trash-row:last-child { border-bottom:0 }
 .trash-main { flex:1;min-width:0 }
@@ -828,7 +837,7 @@ const SEPARATOR = "━━━━━━━━━━━━";
 const LANG_KEY = "forklift_web_lang";
 let LANG = "zh";
 try { if(localStorage.getItem(LANG_KEY)==="en") LANG="en"; } catch(e) {}
-const L = { zh: {"appTitle": "叉车记录", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "Drive 同步文件更新后检查不通过，删除还没有生效，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主屏幕」→ 完成。之后从主屏幕图标打开。", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v1", "createUsernameTitle": "创建用户名", "usernameWarn": "⚠️ 必须先创建用户名才能保存记录。用户名会跟你的 Google 账号绑定，换手机或删掉重装，登录同一个账号就能恢复用户名和记录。没创建就保存，记录分不清是谁的，也恢复不了。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会替换当前全部记录，确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n}条追加Note", "newBadge": "新", "newAppendNotes": "有新追加Note"}, en: {"appTitle": "Forklift Records", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "The Drive sync file failed verification after updating. The deletion has not taken effect yet; tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v1", "createUsernameTitle": "Create username", "usernameWarn": "⚠️ You must create a username before saving records. The username is linked to your Google account, so signing in with the same account on a new phone or after reinstalling restores your username and records. Saving without one makes records impossible to attribute or recover.", "username": "Username", "usernamePh": "Enter username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Importing will replace all current records. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes"}};
+const L = { zh: {"appTitle": "叉车记录", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "Drive 同步文件更新后检查不通过，删除还没有生效，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主屏幕」→ 完成。之后从主屏幕图标打开。", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v1", "createUsernameTitle": "创建用户名", "usernameWarn": "⚠️ 必须先创建用户名才能保存记录。用户名会跟你的 Google 账号绑定，换手机或删掉重装，登录同一个账号就能恢复用户名和记录。没创建就保存，记录分不清是谁的，也恢复不了。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会替换当前全部记录，确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n}条追加Note", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录"}, en: {"appTitle": "Forklift Records", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "The Drive sync file failed verification after updating. The deletion has not taken effect yet; tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v1", "createUsernameTitle": "Create username", "usernameWarn": "⚠️ You must create a username before saving records. The username is linked to your Google account, so signing in with the same account on a new phone or after reinstalling restores your username and records. Saving without one makes records impossible to attribute or recover.", "username": "Username", "usernamePh": "Enter username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Importing will replace all current records. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes", "dailyBackup": "Daily auto-backup", "dailyBackupNever": "Not backed up yet", "dailyBackupLast": "Last: {time} · Drive backup folder", "userMgmt": "User management", "removeAccess": "Remove", "confirmRemoveUser": "Remove access for {who}? They will no longer see the shared folder or records.", "removedUser": "Removed {email}", "removeUserFail": "Remove failed, please try again", "noOtherUsers": "No other users yet", "loadUsersFail": "Could not load users; sync and try again", "viewRecord": "View record", "onlyOwnDelete": "You can only delete your own records", "skippedOthers": "Deleted {n}, skipped {m} record(s) from others", "onlyOwnSkipped": "You can only delete your own records; skipped {m} record(s) from others"}};
 const VAL_EN = {"待修": "Pending", "修理中": "Repairing", "已修好": "Repaired", "已寄回": "Returned", "急": "Urgent", "较急": "Soon", "慢": "Low", "待处理": "To do", "快递": "Courier", "自己送来": "Self-delivered", "上门取": "Pickup", "其他": "Other", "全部": "All"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
   if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name]));
@@ -868,7 +877,7 @@ let S = {
   deletedPhotoIds: [], deletedPhotoNames: [],
   lastSyncedUuids: [], lastSyncAt: 0,
   username: "", usernameCreated: false, email: "",
-  localUsers: [], deletedUsers: [],
+  localUsers: [], deletedUsers: [], removedUserEmails: [],
   folderId: "", folderAccount: ""
 };
 try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
@@ -1093,7 +1102,7 @@ function intakeToJson(r){
     status:r.status, priority:normalizePriority(r.priority), returnDate:r.returnDate,
     returnCourier:r.returnCourier, photosJson:r.photosJson, driveUploaded:r.driveUploaded,
     photoDriveNamesJson:r.photoDriveNamesJson, photoDriveIdsJson:r.photoDriveIdsJson,
-    createdBy:r.createdBy, tags:normalizeTags(r.tags), trackingNo:r.trackingNo,
+    createdBy:r.createdBy, createdByEmail:r.createdByEmail||"", tags:normalizeTags(r.tags), trackingNo:r.trackingNo,
     deleted:!!r.deleted, deletedAt:Number(r.deletedAt)||0,
     appendNotesJson:JSON.stringify(parseAppendNotes(r.appendNotesJson)) };
 }
@@ -1114,7 +1123,7 @@ function intakeFromJson(o){
     uuid:String(o.uuid||""), updatedAt:Number(o.updatedAt)||0,
     photoDriveNamesJson:String(o.photoDriveNamesJson||"[]"),
     photoDriveIdsJson:String(o.photoDriveIdsJson||"[]"),
-    createdBy:String(o.createdBy||""), tags:normalizeTags(o.tags||""),
+    createdBy:String(o.createdBy||""), createdByEmail:String(o.createdByEmail||""), tags:normalizeTags(o.tags||""),
     trackingNo:String(o.trackingNo||""),
     deleted:(o.deleted===true||o.deleted===1||o.deleted==="true"),
     deletedAt:Number(o.deletedAt)||0,
@@ -1123,13 +1132,14 @@ function intakeFromJson(o){
   ensureIdentity(r);
   return r;
 }
-function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhotoNames){
+function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhotoNames, removedUserEmails){
   const del={}; for(const k in deletedUuidTimes) if(k) del[k]=deletedUuidTimes[k];
   const u={}; for(const k in users) if(k && users[k] && !isDeletedUser(users[k])) u[k.toLowerCase()]=users[k];
   return JSON.stringify({ app:"ForkliftRepair", version:6, deletedUuids:del,
     deletedPhotoDriveIds:(deletedPhotoIds||[]).filter(Boolean),
     deletedPhotoDriveNames:(deletedPhotoNames||[]).filter(Boolean),
-    exportedAt:todayStr(), intakes:items.map(intakeToJson), users:u }, null, 2);
+    exportedAt:todayStr(), intakes:items.map(intakeToJson), users:u,
+    removedUserEmails:[...new Set((removedUserEmails||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean))].sort() }, null, 2);
 }
 function parseShared(text){
   const root = JSON.parse(text);
@@ -1143,7 +1153,8 @@ function parseShared(text){
     for(const k in root.deletedUuids) if(k) deletedUuidTimes[k]=Number(root.deletedUuids[k])||0;
   const setOf = key => Array.isArray(root[key]) ? root[key].map(String).filter(Boolean) : [];
   return { intakes, users, deletedUuidTimes,
-    deletedPhotoIds:setOf("deletedPhotoDriveIds"), deletedPhotoNames:setOf("deletedPhotoDriveNames") };
+    deletedPhotoIds:setOf("deletedPhotoDriveIds"), deletedPhotoNames:setOf("deletedPhotoDriveNames"),
+    removedUserEmails:setOf("removedUserEmails").map(x=>x.toLowerCase()) };
 }
 
 /* ---------------- 合并规则（照 Android SyncHelper/DeleteLogic） ---------------- */
@@ -1439,6 +1450,22 @@ function logout(){
   saveState(); renderAll(); toast(t("loggedOut"));
 }
 function isLoggedIn(){ return !!accessToken && Date.now() < tokenExpiry - 30000; }
+/* code60 own-record-only editing (app-level guard): owner edits all;
+   creator matched by createdByEmail, old records by createdBy
+   username; records with no creator info stay editable by all so
+   nothing locks out. Others: view/share/print/append Note only. */
+function isOwnerEmail(email){
+  return String(email||"").trim().toLowerCase()===OWNER_EMAIL.toLowerCase(); }
+function canEditRecord(r){
+  if(!r) return true;
+  if(isOwnerEmail(S.email)) return true;
+  const ce=String(r.createdByEmail||"").trim().toLowerCase();
+  const cb=String(r.createdBy||"").trim();
+  if(!ce && !cb) return true;
+  if(ce) return ce===String(S.email||"").trim().toLowerCase();
+  return cb.toLowerCase()===String(currentUsername()||"").trim().toLowerCase();
+}
+function isOwnerLoggedIn(){ return isLoggedIn() && isOwnerEmail(S.email); }
 
 /* ---------------- Drive REST ---------------- */
 const DRIVE_API="https://www.googleapis.com/drive/v3";
@@ -1580,7 +1607,9 @@ async function autoShareNewUsers(folderId, users){
   if(!autoShareEnabled() || !folderId) return [];
   if(!S.email || S.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()) return [];
   const shared = loadAutoSharedEmails();
-  const pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL);
+  const removed = new Set((S.removedUserEmails||[]).map(x=>String(x).toLowerCase()));
+  const pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL)
+    .filter(e=>!removed.has(e));
   const doneNow = [];
   for(const email of pending){
     try{
@@ -1604,7 +1633,7 @@ async function runSync(){
   let children=await listChildren(folderId);
   const folderFiles={}; for(const f of children) folderFiles[f.name]=f.id;
   const syncFileId=folderFiles[SYNC_FILE_NAME]||"";
-  let shared=null, remoteUsers={}, remoteDelTimes={}, remoteDelPhotoIds=[], remoteDelPhotoNames=[];
+  let shared=null, remoteUsers={}, remoteDelTimes={}, remoteDelPhotoIds=[], remoteDelPhotoNames=[], remoteRemoved=[];
   if(syncFileId){
     const text=await downloadText(syncFileId);
     if(text.trim()){ shared=parseShared(text);
@@ -1613,6 +1642,8 @@ async function runSync(){
   let pulled=0;
   if(shared){
     remoteUsers=shared.users; remoteDelTimes=shared.deletedUuidTimes;
+    remoteRemoved=shared.removedUserEmails||[];
+    S.removedUserEmails=[...new Set([...(S.removedUserEmails||[]),...remoteRemoved])];
     remoteDelPhotoIds=shared.deletedPhotoIds; remoteDelPhotoNames=shared.deletedPhotoNames;
     mergeUsers(remoteUsers);
     for(const id of remoteDelPhotoIds) if(!S.deletedPhotoIds.includes(id)) S.deletedPhotoIds.push(id);
@@ -1686,15 +1717,18 @@ async function runSync(){
   S.deletedUuidTimes=mergeTombstones(S.deletedUuidTimes, remoteDelTimes);
   const tomb=new Set(Object.keys(S.deletedUuidTimes));
   const merged=S.records.filter(r=>!tomb.has(r.uuid));
+  const removedOut=[...new Set([...(S.removedUserEmails||[]),...remoteRemoved]
+    .map(x=>String(x).toLowerCase()))];
   const usersOut={};
   for(const src of [remoteUsers,S.users])
-    for(const k in src) if(k && src[k] && !isDeletedUser(src[k])) usersOut[k.toLowerCase()]=src[k];
+    for(const k in src) if(k && src[k] && !isDeletedUser(src[k])
+      && !removedOut.includes(k.toLowerCase())) usersOut[k.toLowerCase()]=src[k];
   // 当前用户若是切换过来的别人，不覆盖自己账号绑定的用户名；还没绑定时才绑当前用户
   if(S.email && S.usernameCreated && S.username && !usersOut[S.email.toLowerCase()])
     usersOut[S.email.toLowerCase()]=S.username;
   const photoTombIds=[...new Set([...S.deletedPhotoIds,...remoteDelPhotoIds,...failedDeleteIds])];
   const photoTombNames=[...new Set([...S.deletedPhotoNames,...remoteDelPhotoNames])];
-  const json=listToJson(merged,usersOut,S.deletedUuidTimes,photoTombIds,photoTombNames);
+  const json=listToJson(merged,usersOut,S.deletedUuidTimes,photoTombIds,photoTombNames,removedOut);
   let pushedId=syncFileId;
   if(!syncFileId) pushedId=await multipartCreate(folderId,SYNC_FILE_NAME,"application/json",
       new Blob([json],{type:"application/json"}));
@@ -1714,6 +1748,84 @@ async function runSync(){
   if(driveDeleteFailures>0) notes.push(t("driveDeleteFailures",{n:driveDeleteFailures}));
   return t("syncedPrefix")+recordsCount(merged.filter(r=>!isTrashed(r)).length)+(notes.length?" ("+notes.join("; ")+")":"");
 }
+/* code60 daily auto-backup: first successful sync of the local day
+   uploads export-format JSON to Drive 备份/forklift-backup-YYYY-MM-DD.json
+   (same name per day = dedupe across users), keeps latest 7. */
+const DAILY_BACKUP_KEY="forklift_web_daily_backup"; // {enabled,lastDate,lastAt}
+function dailyBackupState(){
+  try{ const v=JSON.parse(localStorage.getItem(DAILY_BACKUP_KEY)||"null");
+    if(v && typeof v==="object") return {enabled:v.enabled!==false,
+      lastDate:String(v.lastDate||""), lastAt:Number(v.lastAt)||0}; }catch(e){}
+  return {enabled:true,lastDate:"",lastAt:0};
+}
+function saveDailyBackupState(v){
+  try{ localStorage.setItem(DAILY_BACKUP_KEY,JSON.stringify(v)); }catch(e){} }
+function dailyBackupFileName(date){ return "forklift-backup-"+date+".json"; }
+function dailyBackupDue(enabled,loggedIn,lastDate,today){
+  return !!enabled && !!loggedIn && lastDate!==today; }
+function dailyBackupNamesToPrune(names,keep=7){
+  const dated=[];
+  for(const n of names){ const m=String(n).match(/^forklift-backup-(\d{4}-\d{2}-\d{2})\.json$/);
+    if(m) dated.push([n,m[1]]); }
+  const keepDates=new Set([...new Set(dated.map(x=>x[1]))].sort().reverse().slice(0,keep));
+  return dated.filter(x=>!keepDates.has(x[1])).map(x=>x[0]);
+}
+function dailyBackupSubtitle(){
+  const st=dailyBackupState();
+  if(!st.lastAt) return t("dailyBackupNever");
+  const d=new Date(st.lastAt);
+  const pad=n=>String(n).padStart(2,"0");
+  return t("dailyBackupLast",{time:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())
+    +" "+pad(d.getHours())+":"+pad(d.getMinutes())});
+}
+async function ensureBackupFolder(folderId){
+  const children=await listChildren(folderId);
+  const found=children.find(f=>f.name==="备份"
+    && f.mimeType==="application/vnd.google-apps.folder");
+  if(found) return found.id;
+  const created=await driveJson(DRIVE_API+"/files?supportsAllDrives=true",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:"备份",mimeType:"application/vnd.google-apps.folder",
+      parents:[folderId]})});
+  if(!created.id) throw localError("uploadNoId");
+  return created.id;
+}
+async function maybeDailyBackup(){
+  const st=dailyBackupState(), today=todayStr();
+  if(!dailyBackupDue(st.enabled,isLoggedIn(),st.lastDate,today)) return false;
+  const folderId=await ensureSharedFolder();
+  const backupFolderId=await ensureBackupFolder(folderId);
+  const children=await listChildren(backupFolderId);
+  const name=dailyBackupFileName(today);
+  const json=JSON.stringify({app:"ForkliftRepair", version:6,
+    exportedAt:today, intakes:S.records.map(intakeToJson)}, null, 2);
+  const existing=children.find(f=>f.name===name);
+  if(existing) await updateFile(existing.id,"application/json",json);
+  else await multipartCreate(backupFolderId,name,"application/json",
+    new Blob([json],{type:"application/json"}));
+  const prune=new Set(dailyBackupNamesToPrune([...children.map(f=>f.name),name]));
+  for(const f of children) if(prune.has(f.name)){
+    try{ await deleteDriveFileVerified(f.id); }catch(e){} }
+  st.lastDate=today; st.lastAt=Date.now(); saveDailyBackupState(st);
+  return true;
+}
+/* code60 owner user management: Drive permissions list/delete. */
+async function listFolderPermissions(folderId){
+  const j=await driveJson(DRIVE_API+"/files/"+encodeURIComponent(folderId)
+    +"/permissions?fields="+encodeURIComponent(
+      "permissions(id,emailAddress,role,displayName,type)")
+    +"&supportsAllDrives=true");
+  return Array.isArray(j.permissions)?j.permissions:[];
+}
+async function removeFolderUser(folderId, perm){
+  const resp=await driveFetch(DRIVE_API+"/files/"+encodeURIComponent(folderId)
+    +"/permissions/"+encodeURIComponent(perm.id)+"?supportsAllDrives=true",
+    {method:"DELETE"});
+  if(!resp.ok && resp.status!==404) throw localError("driveError",{code:resp.status});
+  const email=String(perm.emailAddress||"").toLowerCase();
+  if(email && !(S.removedUserEmails||[]).includes(email)){
+    S.removedUserEmails=[...(S.removedUserEmails||[]),email]; saveState(); }
+}
 async function syncNow(showToast=true){
   if(!isLoggedIn()){ if(trySilentAuth()) return;
     if(showToast) toast(t("loginFirstSettings")); return; }
@@ -1727,7 +1839,9 @@ async function syncNow(showToast=true){
     if(showToast) toast(msg);
   }catch(e){ if(showToast) toast(e && e.localized ? e.message : t("syncFailLocal")); }
   syncing=false; saveState(); renderAll();
-  if(syncOk){ try{ await checkUrgentNotifications(); }catch(e){} }
+  if(syncOk){
+    try{ if(await maybeDailyBackup()) renderAll(); }catch(e){}
+    try{ await checkUrgentNotifications(); }catch(e){} }
   tryOpenPendingRecord();
 }
 
@@ -2133,7 +2247,7 @@ function blankRecord(){
     shipMethod:"快递", courier:"", receiver:currentUsername(), note:"", status:"待修",
     priority:"待处理", returnDate:"", returnCourier:"", photosJson:"[]", driveUploaded:0,
     uuid:newUuid(), updatedAt:0, photoDriveNamesJson:"[]", photoDriveIdsJson:"[]",
-    createdBy:currentUsername(), tags:"", trackingNo:"", deleted:false, deletedAt:0,
+    createdBy:currentUsername(), createdByEmail:S.email||"", tags:"", trackingNo:"", deleted:false, deletedAt:0,
     appendNotesJson:"[]" };
 }
 function openEdit(existing){
@@ -2247,6 +2361,7 @@ function addAppendNote(){
 }
 function renderEdit(isExisting){
   const r=editing;
+  const readOnly = isExisting && !canEditRecord(r);
   // v2.1 Mixue rows: white rounded cards, thin dividers, icon+label+›.
   // Every field/button/id from v2.0 is kept, only the layout changed.
   const mixRow=(icon,label,inner,chev=true,cls="")=>
@@ -2255,7 +2370,7 @@ function renderEdit(isExisting){
     +(chev?'<span class="mix-chev" aria-hidden="true">›</span>':"")+"</div>";
   $("pageEdit").innerHTML =
     '<div class="panel mix-panel"><div class="mix-head">'
-    +'<h3>'+esc(isExisting?t("editRecord"):t("newRecord"))+"</h3>"
+    +'<h3>'+esc(readOnly?t("viewRecord"):isExisting?t("editRecord"):t("newRecord"))+"</h3>"
     +(isExisting?'<button class="chip" id="eShare">'+esc(t("share"))+'</button><button class="chip" id="ePrint">'+esc(t("print"))+"</button>":"")
     +"</div>"
     +'<div class="mix-card">'
@@ -2288,7 +2403,7 @@ function renderEdit(isExisting){
     +'<div class="mix-card qrbig"><canvas id="eQr"></canvas><div class="no">'+esc(trackingDisplay(r))+"</div></div>"
     +'<button class="btn" id="eSave">'+esc(t("save"))+"</button>"
     +'<button class="btn white" id="eBack" style="margin-top:10px">'+esc(t("back"))+"</button>"
-    +(isExisting?'<button class="btn red" id="eDelete" style="margin-top:10px">'+esc(t("deleteRecord"))+"</button>":"")
+    +((isExisting && !readOnly)?'<button class="btn red" id="eDelete" style="margin-top:10px">'+esc(t("deleteRecord"))+"</button>":"")
     +"</div>";
   try{ QrCode.draw($("eQr"), trackingDisplay(r)); }catch(e){}
   attachHistory($("eSender"),"sender");
@@ -2327,7 +2442,15 @@ function renderEdit(isExisting){
         $("returnBox").style.display = ch.dataset.v==="已寄回" ? "block" : "none";
     });
   });
-  renderEditPhotos();
+  if(readOnly){
+    document.querySelectorAll("#pageEdit input,#pageEdit select,#pageEdit textarea")
+      .forEach(el=>{ if(el.id!=="eAppendInput" && el.id!=="anEditText"){
+        el.disabled=true; el.style.opacity="0.55"; } });
+    document.querySelectorAll("#pageEdit [data-chips] .chip")
+      .forEach(el=>{ el.disabled=true; el.style.opacity="0.55"; });
+    const ap=$("eAddPhoto"); if(ap) ap.style.display="none";
+  }
+  renderEditPhotos(readOnly);
   renderAppendNotes();
   $("eAppendAdd").onclick=addAppendNote;
   $("eAddPhoto").onclick=()=>$("photoInput").click();
@@ -2336,7 +2459,7 @@ function renderEdit(isExisting){
   if(isExisting){
     $("eShare").onclick=()=>shareRecords([collectEdit()]);
     $("ePrint").onclick=()=>printDetail(collectEdit());
-    $("eDelete").onclick=deleteEdit;
+    if($("eDelete")) $("eDelete").onclick=deleteEdit;
   }
 }
 function chipValue(name){
@@ -2361,12 +2484,12 @@ function collectEdit(){
   if($("eAppendInput")) r._appendDraft=$("eAppendInput").value;
   return r;
 }
-async function renderEditPhotos(){
+async function renderEditPhotos(readOnly){
   const r=editing, box=$("ePhotos"); if(!box) return;
   const photos=parseArr(r.photosJson), ids=parseArr(r.photoDriveIdsJson);
   box.innerHTML=photos.map((p,i)=>
     '<div class="photoitem"><img data-i="'+i+'" alt="">'
-    +'<button class="del" data-del="'+i+'">✕</button>'
+    +(readOnly?"":'<button class="del" data-del="'+i+'">✕</button>')
     +'<div class="tag">'+esc(ids[i]?t("uploadedDrive"):t("notUploaded"))+"</div></div>").join("")
     || '<span class="small">'+esc(t("noPhotos"))+"</span>";
   box.querySelectorAll("img").forEach(async img=>{
@@ -2411,6 +2534,16 @@ function removePhoto(i){
   toast(t("photoRemoved"));
 }
 function saveEdit(){
+  const existing=S.records.find(x=>x.uuid===editing.uuid);
+  if(existing && !canEditRecord(existing)){
+    // Someone else's record: Save persists ONLY append Notes.
+    existing.appendNotesJson=mergeAppendNotesJson(
+      existing.appendNotesJson, editing.appendNotesJson);
+    saveState(); showPage("list"); renderAll();
+    toast(isLoggedIn()?t("savedSyncing"):t("savedLocal"));
+    if(isLoggedIn()) syncNow(false).then(()=>toast(t("savedSynced")));
+    return;
+  }
   const r=collectEdit();
   if(!r.sender && !r.model){ toast(t("senderOrModel")); return; }
   if(!S.usernameCreated){ promptUsername(()=>saveEdit()); return; }
@@ -2439,6 +2572,7 @@ function trashRecord(r, now){
 }
 function deleteEdit(){
   const r=editing;
+  if(!canEditRecord(r)){ toast(t("onlyOwnDelete")); return; }
   if(!confirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}))) return;
   const stored=S.records.find(x=>x.uuid===r.uuid);
   if(stored) trashRecord(stored);
@@ -2447,14 +2581,18 @@ function deleteEdit(){
   if(isLoggedIn()) syncNow(false);
 }
 function deleteSelected(){
-  const targets=S.records.filter(r=>selectedUuids.has(r.uuid) && !isTrashed(r));
-  if(!targets.length) return;
+  const all=S.records.filter(r=>selectedUuids.has(r.uuid) && !isTrashed(r));
+  if(!all.length) return;
+  const targets=all.filter(r=>canEditRecord(r));
+  const skipped=all.length-targets.length;
+  if(!targets.length){ toast(t("onlyOwnSkipped",{m:skipped})); return; }
   if(!confirm(t("confirmDeleteSelected",{n:targets.length}))) return;
   const now=Date.now();
   for(const r of targets) trashRecord(r, now);
   selectMode=false; selectedUuids.clear();
   saveState(); renderAll();
-  toast(isLoggedIn()?t("movedToTrashSyncing"):t("movedToTrash"));
+  toast(skipped>0 ? t("skippedOthers",{n:targets.length,m:skipped})
+    : isLoggedIn()?t("movedToTrashSyncing"):t("movedToTrash"));
   if(isLoggedIn()) syncNow(false);
 }
 /* ---------------- 垃圾桶 / Trash (v1.1) ----------------
@@ -2471,10 +2609,14 @@ function openTrash(){
     +'<div class="trash-sub">'+esc((PRIO_DOT[r.priority]||"⚪")+" "+tv(r.priority)+"·"+tv(r.status)
       +" · "+trackingDisplay(r))+"</div>"
     +(r.deletedAt?'<div class="trash-sub">'+esc(t("trashedOn",{time:fmtTime(r.deletedAt)}))+"</div>":"")
-    +'</div><div class="trash-btns">'
-    +'<button type="button" class="trash-btn restore" data-restore="'+esc(r.uuid)+'">'+esc(t("restore"))+"</button>"
-    +'<button type="button" class="trash-btn perm" data-perm="'+esc(r.uuid)+'">'+esc(t("permanentDelete"))+"</button>"
-    +"</div></div>").join("");
+    +'</div>'
+    +(canEditRecord(r)
+      ? '<div class="trash-btns">'
+        +'<button type="button" class="trash-btn restore" data-restore="'+esc(r.uuid)+'">'+esc(t("restore"))+"</button>"
+        +'<button type="button" class="trash-btn perm" data-perm="'+esc(r.uuid)+'">'+esc(t("permanentDelete"))+"</button>"
+        +"</div>"
+      : "")
+    +"</div>").join("");
   const sheet=openSheet("<h3>🗑️ "+esc(t("trash"))+"</h3>"
     +(items.length
       ? '<div class="mix-card" id="trashList">'+rows+"</div>"
@@ -2487,7 +2629,7 @@ function openTrash(){
 }
 function restoreRecord(uuid){
   const r=S.records.find(x=>x.uuid===uuid && isTrashed(x));
-  if(!r) return;
+  if(!r || !canEditRecord(r)) return;
   r.deleted=false; r.deletedAt=0; r.updatedAt=Date.now();
   saveState(); renderAll(); openTrash();
   toast(t("restoredRecord"));
@@ -2495,7 +2637,7 @@ function restoreRecord(uuid){
 }
 function permanentDeleteRecord(uuid){
   const r=S.records.find(x=>x.uuid===uuid && isTrashed(x));
-  if(!r) return;
+  if(!r || !canEditRecord(r)) return;
   if(!confirm(t("confirmPermanentDelete",
       {who:(r.sender||r.model),no:trackingDisplay(r)}))) return;
   tombstoneRecord(r);
@@ -2759,6 +2901,10 @@ function renderSettings(){
                '<button type="button" class="set-pill outline" id="syncBtn">'+esc(t("syncRecords"))+"</button>")
         : '<div class="set-pair"><button type="button" class="set-pill sel" id="loginBtn">'+esc(t("loginGoogle"))+"</button></div>"))
   +"</div>"
+  +(isOwnerLoggedIn()
+    ? '<div class="set-h">'+esc(t("userMgmt"))+"</div>"
+      +'<div class="mix-card" id="userMgmtList"></div>'
+    : "")
   +'<div class="set-h">'+esc(t("backupTitle"))+"</div>"
   +'<div class="mix-card">'
   +'<button type="button" class="mix-rowbtn" id="exportBtn"><span class="mix-ic" aria-hidden="true">📤</span>'
@@ -2766,6 +2912,11 @@ function renderSettings(){
   +'<button type="button" class="mix-rowbtn" id="importBtn"><span class="mix-ic" aria-hidden="true">📥</span>'
   +'<span class="mix-rowbtn-label">'+esc(t("backupImport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
   +'<input type="file" id="importFile" accept="application/json,.json" hidden>'
+  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">🕐</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("dailyBackup"))+"</div>"
+  +'<div class="set-sub">'+esc(dailyBackupSubtitle())+"</div></div>"
+  +'<button type="button" class="ios-switch'+(dailyBackupState().enabled?" on":"")+'" id="dailyBackupToggle"'
+  +' role="switch" aria-checked="'+dailyBackupState().enabled+'" aria-label="'+esc(t("dailyBackup"))+'"></button></div>'
   +"</div>"
   +'<div class="set-h">'+esc(t("trash"))+"</div>"
   +'<div class="mix-card">'
@@ -2803,6 +2954,57 @@ function renderSettings(){
   $("importBtn").onclick=()=>fileInput.click();
   fileInput.onchange=()=>{ const f=fileInput.files&&fileInput.files[0];
     fileInput.value=""; if(f) importBackupFile(f); };
+  const dbt=$("dailyBackupToggle");
+  if(dbt) dbt.onclick=()=>{
+    const st=dailyBackupState(); st.enabled=!st.enabled;
+    saveDailyBackupState(st); renderSettings();
+    if(st.enabled && isLoggedIn()) syncNow(false);
+  };
+  if(isOwnerLoggedIn()) loadUserMgmt();
+}
+async function loadUserMgmt(){
+  const box=$("userMgmtList"); if(!box) return;
+  let perms=null, folderId="";
+  try{
+    folderId=await ensureSharedFolder();
+    perms=await listFolderPermissions(folderId);
+  }catch(e){ perms=null; }
+  const box2=$("userMgmtList"); if(!box2) return;
+  if(!perms){
+    box2.innerHTML='<div class="user-row"><div class="user-main">'
+      +'<div class="user-email">'+esc(t("loadUsersFail"))+"</div></div></div>";
+    return;
+  }
+  const others=perms.filter(x=>x.type==="user" && x.emailAddress
+    && !isOwnerEmail(x.emailAddress) && x.role!=="owner")
+    .sort((a,b)=>String(a.emailAddress).localeCompare(String(b.emailAddress)));
+  if(!others.length){
+    box2.innerHTML='<div class="user-row"><div class="user-main">'
+      +'<div class="user-email">'+esc(t("noOtherUsers"))+"</div></div></div>";
+    return;
+  }
+  box2.innerHTML=others.map((x,i)=>{
+    const email=String(x.emailAddress);
+    const name=(S.users||{})[email.toLowerCase()]||x.displayName||"";
+    return '<div class="user-row"><div class="user-main">'
+      +'<div class="user-name">'+esc(name||email)+"</div>"
+      +'<div class="user-email">'+esc(email)+"</div></div>"
+      +'<button type="button" class="user-remove" data-remove-user="'+i+'">'
+      +esc(t("removeAccess"))+"</button></div>";
+  }).join("");
+  box2.querySelectorAll("[data-remove-user]").forEach(btn=>{
+    btn.onclick=async ()=>{
+      const perm=others[Number(btn.dataset.removeUser)];
+      const email=String(perm.emailAddress);
+      const name=(S.users||{})[email.toLowerCase()]||perm.displayName||"";
+      if(!confirm(t("confirmRemoveUser",{who:name?name+" ("+email+")":email}))) return;
+      try{
+        await removeFolderUser(folderId, perm);
+        toast(t("removedUser",{email}));
+        syncNow(false); loadUserMgmt();
+      }catch(e){ toast(t("removeUserFail")); }
+    };
+  });
 }
 /* Backup export/import: same JSON as Android BackupHelper
    ({app,version:6,exportedAt,intakes}); import replaces all records
