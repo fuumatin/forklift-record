@@ -858,6 +858,27 @@ body.theme-p .thumb .ph{background:#fff}
 body.theme-p .filterbtn,body.theme-p .sharepill{background:#f1f2f4}
 body.theme-p .listbtns .sharepill{background:#f1f2f4;border-color:transparent}
 body.theme-p nav.bottom{background:#fff}
+/* 清除按钮（与 Android 一致）：文字栏内右边的 ✕ 圆钮（右边留 42px，
+   文字不钻到钮下）、日期栏旁边的「清除」小药丸、历史建议每行右边的
+   ✕（44px 点按区，点它只删这条建议，不填入）。 */
+.histwrap .field{padding-right:42px}
+.fieldclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;
+  width:32px;height:32px;border:0;border-radius:50%;background:#e9e9ee;color:#555;
+  font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fieldclear:active{background:var(--border);color:var(--navy)}
+.datewrap{display:flex;gap:8px;align-items:center}
+.datewrap .field{flex:1 1 0;min-width:0;width:auto}
+.dateclear{flex:none;border:0;border-radius:999px;background:#e9e9ee;color:#1c1c1e;
+  padding:7px 12px;font:inherit;font-size:13px;font-weight:600;line-height:1.25;
+  white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dateclear:active{background:var(--border)}
+.histitem{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;min-height:52px}
+.histtext{flex:1;min-width:0;word-break:break-word}
+.histdel{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;
+  color:var(--grey);font-size:15px;line-height:1;display:flex;align-items:center;
+  justify-content:center;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.histdel:active{background:#e9e9ee;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -2421,41 +2442,128 @@ function chipsHtml(name,vals,cur,disp){
   return '<div class="chips" data-chips="'+name+'">'+vals.map(v=>
     '<button type="button" class="chip'+(v===cur?" sel":"")+'" data-v="'+esc(v)+'">'+esc(disp?disp(v):tv(v))+"</button>").join("")+"</div>";
 }
-/* 输入历史下拉（自制，iPhone 也能点）：点/聚焦显示以前填过的值，打字时过滤，点选填入 */
+/* 已删的历史建议：只藏建议、不动记录。localStorage 存 {字段:[值]}；
+   快递公司 <-> 寄回快递公司互通，在一边删、另一边也不再出现
+   （删时两个键都写、读时两个键都查）。 */
+const HIDDEN_SUGG_KEY="forklift_web_hidden_sugg_v1";
+const SUGG_PAIR={courier:"returnCourier",returnCourier:"courier"};
+function loadHiddenSugg(){
+  try{ const o=JSON.parse(localStorage.getItem(HIDDEN_SUGG_KEY)||"{}");
+    if(o && typeof o==="object" && !Array.isArray(o)){
+      const out={};
+      for(const k of Object.keys(o)) if(Array.isArray(o[k]))
+        out[k]=o[k].filter(v=>typeof v==="string" && v);
+      return out;
+    } }catch(e){}
+  return {};
+}
+function hiddenSuggFor(key){
+  const all=loadHiddenSugg(), out=new Set(all[key]||[]);
+  const pair=SUGG_PAIR[key];
+  if(pair) for(const v of (all[pair]||[])) out.add(v);
+  return out;
+}
+function hideSuggestion(key,value){
+  const all=loadHiddenSugg();
+  for(const k of [key,SUGG_PAIR[key]]){
+    if(!k) continue;
+    if(!Array.isArray(all[k])) all[k]=[];
+    if(!all[k].includes(value)) all[k].push(value);
+  }
+  try{ localStorage.setItem(HIDDEN_SUGG_KEY,JSON.stringify(all)); }catch(e){}
+}
+/* 日期清除：日期栏旁边的「清除」小药丸，有日期才显示；点了清空并
+   发 input/change。只读（disabled）时不显示。 */
+function attachDateClear(input){
+  if(!input || !input.parentNode) return;
+  const wrap=document.createElement("div"); wrap.className="datewrap";
+  input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
+  const btn=document.createElement("button");
+  btn.type="button"; btn.className="dateclear"; btn.textContent=t("clear");
+  btn.setAttribute("aria-label",t("clear"));
+  wrap.appendChild(btn);
+  const update=()=>{ btn.style.display=(input.value && !input.disabled)?"":"none"; };
+  btn.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation();
+    if(input.disabled) return;
+    input.value=""; update();
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    update(); });
+  input.addEventListener("input",update);
+  input.addEventListener("change",update);
+  update();
+}
+/* 输入历史下拉（自制，iPhone 也能点）：点/聚焦显示以前填过的值，打字时过滤，点选填入。
+   栏内右边 ✕ 清空文字（有字才显示，不打开下拉）；每条建议右边 ✕
+   永久删掉这条建议（下拉留着刷新，记录不动）。 */
 function attachHistory(input, key, extraValues){
   if(!input) return;
   const wrap=document.createElement("div"); wrap.className="histwrap";
   input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
   const list=document.createElement("div"); list.className="histlist"; wrap.appendChild(list);
-  const values=()=>{ const out=historyValues(key);
-    for(const v of (extraValues||[])) if(v && !out.includes(v)) out.push(v);
+  const clearBtn=document.createElement("button");
+  clearBtn.type="button"; clearBtn.className="fieldclear"; clearBtn.textContent="✕";
+  clearBtn.setAttribute("aria-label",t("clear"));
+  wrap.appendChild(clearBtn);
+  const values=()=>{ const hidden=hiddenSuggFor(key);
+    const out=historyValues(key).filter(v=>!hidden.has(v));
+    for(const v of (extraValues||[]))
+      if(v && !hidden.has(v) && !out.includes(v)) out.push(v);
     return out; };
   const hide=()=>list.classList.remove("on");
-  let picking=false; // true while a pick is applied: show() stays closed
+  const updateClear=()=>{
+    clearBtn.style.display=(input.value && !input.disabled)?"":"none"; };
+  let picking=false; // true while a pick/clear is applied: show() stays closed
   const show=()=>{
-    if(picking){ hide(); return; }
+    if(picking || input.disabled){ hide(); return; }
     const q=input.value.trim().toLowerCase();
     const vals=values().filter(v=>!q || v.toLowerCase().includes(q));
     if(!vals.length){ hide(); return; }
-    list.innerHTML=vals.map(v=>'<div class="histitem">'+esc(v)+"</div>").join("");
+    list.innerHTML=vals.map(v=>'<div class="histitem"><span class="histtext">'+esc(v)
+      +'</span><button type="button" class="histdel" aria-label="'+esc(t("clear"))
+      +'">✕</button></div>').join("");
     list.classList.add("on");
-    list.querySelectorAll(".histitem").forEach(item=>{
+    list.querySelectorAll(".histitem").forEach((item,idx)=>{
       const pick=e=>{ e.preventDefault(); e.stopPropagation();
         if(picking) return; picking=true;
-        input.value=item.textContent; hide();
+        input.value=vals[idx]; hide(); updateClear();
         input.dispatchEvent(new Event("input",{bubbles:true}));
-        hide();
+        hide(); updateClear();
         setTimeout(()=>{ picking=false; },400); };
       item.addEventListener("pointerdown",pick);
       item.addEventListener("touchstart",pick,{passive:false});
+      const del=item.querySelector(".histdel");
+      const delSugg=e=>{ e.preventDefault(); e.stopPropagation();
+        hideSuggestion(key,vals[idx]);
+        show(); }; // 下拉留着、刷新成删掉后的列表；记录不动
+      del.addEventListener("pointerdown",delSugg);
+      del.addEventListener("touchstart",delSugg,{passive:false});
+      del.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); });
     });
   };
+  const clearField=e=>{ e.preventDefault(); e.stopPropagation();
+    if(input.disabled) return;
+    picking=true; // 清空 + refocus 都不许把下拉打开
+    input.value=""; hide(); updateClear();
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    hide(); updateClear();
+    input.focus(); hide();
+    setTimeout(()=>{ picking=false; },400); };
+  clearBtn.addEventListener("pointerdown",clearField);
+  clearBtn.addEventListener("click",clearField);
+  // 栏上新的点按（pointerdown/touchstart 落在栏本身）是用户主动再点：
+  // 解除 pick/clear 的防重开 guard，下拉照常开。✕/建议点选后的尾随
+  // click 没有落在栏上的 pointerdown，仍被 guard 挡住不重开。
+  input.addEventListener("pointerdown",()=>{ picking=false; });
+  input.addEventListener("touchstart",()=>{ picking=false; },{passive:true});
   input.addEventListener("focus",show);
   input.addEventListener("click",show);
-  input.addEventListener("input",show);
+  input.addEventListener("input",()=>{ updateClear(); show(); });
+  input.addEventListener("change",updateClear);
   input.addEventListener("blur",()=>setTimeout(hide,180));
   input.addEventListener("keydown",e=>{ if(e.key==="Escape") hide(); });
   document.addEventListener("pointerdown",e=>{ if(wrap.isConnected && !wrap.contains(e.target)) hide(); });
+  updateClear();
 }
 function autoGrowNote(el){
   if(!el) return;
@@ -2570,6 +2678,9 @@ function renderEdit(isExisting){
   attachHistory($("eCourier"),"courier",historyValues("returnCourier"));
   attachHistory($("eReceiver"),"receiver");
   attachHistory($("eReturnCourier"),"returnCourier",historyValues("courier"));
+  attachDateClear($("eSend"));
+  attachDateClear($("eReceive"));
+  attachDateClear($("eReturnDate"));
   const qtyInput=$("eQty"), qtySel=$("eQtySel");
   // v1.4 quantity like Android: dropdown 1-10 + 10+; 10+ shows the
   // numeric input (focus + select all, type to replace, as v1.2).
@@ -2607,6 +2718,9 @@ function renderEdit(isExisting){
         el.disabled=true; el.style.opacity="0.55"; } });
     document.querySelectorAll("#pageEdit [data-chips] .chip")
       .forEach(el=>{ el.disabled=true; el.style.opacity="0.55"; });
+    // 只读：清除钮（日期药丸 + 栏内 ✕）全部藏起，update 也查 disabled 不会再冒出来
+    document.querySelectorAll("#pageEdit .dateclear,#pageEdit .fieldclear")
+      .forEach(el=>{ el.style.display="none"; el.disabled=true; });
     const ap=$("eAddPhoto"); if(ap) ap.style.display="none";
   }
   renderEditPhotos(readOnly);
