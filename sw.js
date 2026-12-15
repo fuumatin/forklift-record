@@ -1,7 +1,7 @@
 // 叉车记录 web v1（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v1-69（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v1-70（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v1-69";
+const CACHE = "forklift-web-v1-70";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -20,16 +20,35 @@ self.addEventListener("fetch", e => {
   if (url.searchParams.has("update-check")) return;
   const isPage = e.request.mode === "navigate" ||
     url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+  if (!isPage) {
+    // cache70: static shell assets (icons/manifest) are
+    // stale-while-revalidate - instant from cache, refreshed in the
+    // background. The cache name bumps every release, so a new
+    // version never serves stale assets for long.
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then(hit => {
+        const network = fetch(e.request.url).then(resp => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy));
+          }
+          return resp;
+        }).catch(() => hit);
+        return hit || network;
+      })
+    );
+    return;
+  }
   e.respondWith(
     // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线才用缓存外壳
-    fetch(e.request.url, isPage ? { cache: "no-store" } : undefined).then(resp => {
+    fetch(e.request.url, { cache: "no-store" }).then(resp => {
       if (resp.ok) {
         const copy = resp.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return resp;
     }).catch(() => caches.match(e.request, { ignoreSearch: true })
-      .then(hit => hit || (isPage ? caches.match("index.html") : undefined)))
+      .then(hit => hit || caches.match("index.html")))
   );
 });
 
