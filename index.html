@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="app-version" content="71">
+<meta name="app-version" content="72">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -966,7 +966,7 @@ html[lang="en"] .listseg button{font-size:13px}
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "71"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-71 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
+const APP_VERSION = "72"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-72 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅主人兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -1996,14 +1996,15 @@ async function driveFetch(url, opts={}){
     throw e;
   }finally{ if(timer) clearTimeout(timer); }
   if(resp.status===401){ accessToken=""; tokenExpiry=0; clearPersistedAuth(); renderAll();
-    throw localError("loginExpired"); }
+    const e=localError("loginExpired"); e.status=401; throw e; }
   return resp;
 }
 async function driveJson(url, opts={}){
   const resp = await driveFetch(url, opts);
   const text = await resp.text();
   let json=null; try{ json=JSON.parse(text); }catch(e){}
-  if(!resp.ok) throw localError("driveError",{code:resp.status});
+  if(!resp.ok){ const e=localError("driveError",{code:resp.status});
+    e.status=resp.status; throw e; }
   return json;
 }
 async function fetchEmail(){
@@ -2014,7 +2015,7 @@ async function listFiles(query){
   const out=[]; let pageToken="";
   do{
     let url=DRIVE_API+"/files?q="+encodeURIComponent(query)
-      +"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,md5Checksum,size,createdTime,owners(emailAddress))")
+      +"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,md5Checksum,size,createdTime,trashed,parents,owners(emailAddress))")
       +"&spaces=drive&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true";
     if(pageToken) url+="&pageToken="+encodeURIComponent(pageToken);
     const j=await driveJson(url);
@@ -2023,8 +2024,23 @@ async function listFiles(query){
   }while(pageToken);
   return out;
 }
+const driveQueryEscape = v =>
+  String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 const listChildren = folderId =>
-  listFiles("'"+folderId.replace(/'/g,"\\'")+"' in parents and trashed = false");
+  listFiles("'"+driveQueryEscape(folderId)+"' in parents and trashed = false");
+/* cache72 targeted sync-file search: name + parent + not trashed,
+   paginated by listFiles (nextPageToken until exhausted, pageSize
+   1000). This - never a bare folder listing alone - decides whether
+   a sync file exists before any create, whether the fast path may
+   run (exactly one file), and whether a duplicate appeared during
+   a push. Canonical order: earliest createdTime, tie smallest id
+   (sortSyncFiles). */
+async function listSyncFiles(folderId){
+  const q="name = '"+driveQueryEscape(SYNC_FILE_NAME)+"' and '"
+    +driveQueryEscape(folderId)+"' in parents and trashed = false";
+  return sortSyncFiles((await listFiles(q))
+    .filter(f=>f.name===SYNC_FILE_NAME && f.id && !f.trashed));
+}
 /* cache70 folder resolution (identical Android): use the embedded
    SHARED_FOLDER_ID directly first, verified with Drive files.get.
    Only if that ID lookup fails AND the user is the owner
@@ -2047,8 +2063,15 @@ async function ensureSharedFolder(){
     }
     throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
   }catch(e){
+    if(e && e.status===401) throw e;
     if(S.email.toLowerCase()!==OWNER_EMAIL.toLowerCase())
       throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
+    /* cache72: owner fallback (name-search / create a NEW folder)
+       only when the embedded folder is really gone (404) or was
+       reported trashed/wrong-type above. A transient 403/5xx/network
+       failure must never create a second shared folder and split
+       the records - surface the error and retry instead. */
+    if(e && e.status && e.status!==404) throw e;
     /* owner only: fall through to the existing name-search/create */
   }
   if(S.folderId && S.folderId!==SHARED_FOLDER_ID
@@ -2236,7 +2259,30 @@ function assertNotRemoved(removed){
 }
 
 /* ---------------- 同步（照 Android runSync） ---------------- */
-/* cache71 duplicate sync files: Drive allows several files with the
+/* cache72 duplicate sync files, final guard rails. cache71 merged
+   duplicates it could see, but three holes remained: (1) the fast
+   path only files.get() the cached id, so a duplicate created by
+   another device after the cache was stored was invisible until the
+   5-minute expiry; (2) create ran with no immediate re-search and
+   the post-push re-list only ran when extras were ALREADY known, so
+   a duplicate created between recheck and push (or a listing that
+   lagged a just-created file) was never noticed and the verified
+   cache locked onto one of two diverging files; (3) 37 duplicates
+   were downloaded/mirrored/trashed strictly one-by-one, and every
+   extra was re-uploaded even when already byte-identical, so a
+   folder full of duplicates made every sync crawl.
+   cache72: targeted paginated name search (listSyncFiles) decides
+   existence; NEVER create when any sync file exists (immediate
+   pre-create re-search, retry-merge instead); a known sync-file id
+   (verified cache, or one created/updated earlier in this sync) is
+   re-fetched by id when search lags, so it is reused, never
+   duplicated; after every verified push the set is re-listed and
+   an unknown/changed duplicate retry-merges instead of being
+   overwritten; fast path requires the search to return EXACTLY one
+   file (the cached id + md5) and still expires after 5 minutes;
+   duplicate downloads/mirrors/trashes run 4-wide and md5-identical
+   duplicates are neither re-downloaded nor re-uploaded.
+   cache71 duplicate sync files: Drive allows several files with the
    same name in one folder. cache70 read only children.find() (the
    FIRST forklift-intakes.json, listing order undefined, no orderBy)
    while Android's folderFiles map kept the LAST, and each side's
@@ -2433,7 +2479,17 @@ async function runSync(){
   lastSyncWasFastPath=false;
   if(!isLoggedIn()) throw localError("loginFirstDrive");
   assertNotRemoved(S.removedUserEmails); // already-known removal: never upload
+  /* cache72: sync-file ids we KNOW exist (verified cache for this
+     account/folder, plus any file created/updated below). If Drive
+     search lags and a listing misses one, fetchRemote re-fetches it
+     by id and reuses it - a lagging listing must never turn into a
+     brand-new duplicate file. */
+  const knownSyncFileIds=new Set();
   { const cache=loadSyncCache();
+    if(cache && cache.folderId===SHARED_FOLDER_ID && cache.syncFileId
+        && S.email
+        && String(cache.email||"").toLowerCase()===S.email.toLowerCase())
+      knownSyncFileIds.add(cache.syncFileId);
     if(cache && S.email
         && S.folderId===SHARED_FOLDER_ID && cache.folderId===SHARED_FOLDER_ID
         && String(S.folderAccount||"").toLowerCase()===S.email.toLowerCase()
@@ -2445,20 +2501,19 @@ async function runSync(){
         && isSyncVerifiedCurrent() && !hasPendingPhotoWork()
         && localSemanticHash()===cache.localHash){
       try{
-        const meta=await driveJson(DRIVE_API+"/files/"
-          +encodeURIComponent(cache.syncFileId)
-          +"?fields="+encodeURIComponent("id,name,mimeType,trashed,parents,md5Checksum")
-          +"&supportsAllDrives=true");
-        if(meta && meta.id===cache.syncFileId
-            && meta.name===SYNC_FILE_NAME && !meta.trashed
-            && meta.md5Checksum===cache.md5
-            && (!Array.isArray(meta.parents)
-                || meta.parents.includes(SHARED_FOLDER_ID))){
+        /* cache72: fast path only when the targeted search returns
+           EXACTLY ONE sync file and it is the cached id with the
+           cached md5. A duplicate created since the cache was
+           stored (or the canonical replaced) forces the full
+           merge/mirror/trash flow immediately, not after 5 min. */
+        const files=await listSyncFiles(SHARED_FOLDER_ID);
+        if(files.length===1 && files[0].id===cache.syncFileId
+            && files[0].md5Checksum===cache.md5){
           S.lastSyncAt=Date.now(); lastSyncWasFastPath=true;
           try{ await autoShareNewUsers(SHARED_FOLDER_ID,S.users); }catch(e){}
           return t("syncedPrefix")+recordsCount(activeRecords().length);
         }
-      }catch(e){ /* metadata check failed: full flow gives the exact
+      }catch(e){ /* search failed: full flow gives the exact
                     error / owner fallback, exactly as before */ }
     } }
   const folderId=await ensureSharedFolder();
@@ -2469,27 +2524,75 @@ async function runSync(){
   // Download + parse. Any error throws BEFORE any push, so a failed or
   // unreadable remote can never be overwritten by local state.
   async function fetchRemote(){
-    const children=await listChildren(folderId);
+    /* cache72 search first: targeted sync-file search and the full
+       children listing (photos) in parallel; the duplicate set is
+       the union of both, deduped by id, canonical first. */
+    const [children, searched]=await Promise.all(
+      [listChildren(folderId), listSyncFiles(folderId)]);
     const folderFiles={}; for(const f of children) folderFiles[f.name]=f.id;
-    // cache71: ALL duplicates, canonical first. Download+parse every
-    // one; any failure throws before any push, so a duplicate we
-    // could not read is never overwritten or trashed.
-    const syncFiles=syncFilesIn(children);
+    const byId=new Map();
+    for(const f of syncFilesIn(children)) byId.set(f.id,f);
+    for(const f of searched)
+      byId.set(f.id, Object.assign({}, byId.get(f.id)||{}, f));
+    /* A known id missing from both listings = search lag, not
+       absence: re-fetch it by id and reuse it. 404 = really gone;
+       any other failure aborts before a create could duplicate it. */
+    for(const id of knownSyncFileIds){
+      if(byId.has(id)) continue;
+      let meta=null;
+      try{ meta=await driveJson(DRIVE_API+"/files/"
+          +encodeURIComponent(id)
+          +"?fields="+encodeURIComponent(
+            "id,name,mimeType,trashed,parents,md5Checksum,createdTime")
+          +"&supportsAllDrives=true");
+      }catch(e){ if(e && e.status===404) continue; throw e; }
+      if(meta && meta.id===id && meta.name===SYNC_FILE_NAME
+          && !meta.trashed
+          && (!Array.isArray(meta.parents)
+              || meta.parents.includes(folderId)))
+        byId.set(id, meta);
+    }
+    const syncFiles=sortSyncFiles([...byId.values()]);
     if(syncFiles.length) folderFiles[SYNC_FILE_NAME]=syncFiles[0].id;
-    const sharedList=[]; let text="";
-    for(const f of syncFiles){
-      const fileText=await downloadText(f.id);
-      if(!fileText.trim()) throw localError("syncUnreadable");
-      const sh=parseShared(fileText);
-      if(!sh || (sh.rawCount>0 && !sh.intakes.length && sh.badIntakes.length))
-        throw localError("syncUnreadable");
+    /* Download+parse every DISTINCT duplicate, 4-wide, order kept;
+       md5-identical copies share the first copy's bytes/parse (37
+       mirrored duplicates cost one download, not 37). Any failure
+       throws before any push, so a duplicate we could not read is
+       never overwritten or trashed. */
+    const firstIdxByMd5=new Map();
+    syncFiles.forEach((f,i)=>{
+      if(f.md5Checksum && !firstIdxByMd5.has(f.md5Checksum))
+        firstIdxByMd5.set(f.md5Checksum,i); });
+    const texts=new Array(syncFiles.length);
+    await mapPool(syncFiles.map((f,i)=>i).filter(i=>
+        !syncFiles[i].md5Checksum
+        || firstIdxByMd5.get(syncFiles[i].md5Checksum)===i), 4,
+      async i=>{ texts[i]=await downloadText(syncFiles[i].id); });
+    const sharedList=[], unionList=[], seenMd5=new Set();
+    const parsedByMd5=new Map();
+    syncFiles.forEach((f,i)=>{
+      const src=f.md5Checksum ? firstIdxByMd5.get(f.md5Checksum) : i;
+      const fileText=texts[src];
+      if(!fileText || !fileText.trim()) throw localError("syncUnreadable");
+      let sh=f.md5Checksum ? parsedByMd5.get(f.md5Checksum) : null;
+      if(!sh){
+        sh=parseShared(fileText);
+        if(!sh || (sh.rawCount>0 && !sh.intakes.length
+            && sh.badIntakes.length))
+          throw localError("syncUnreadable");
+        if(f.md5Checksum) parsedByMd5.set(f.md5Checksum,sh);
+      }
       assertNotRemoved(sh.removedUserEmails); // 任一副本说被移除：立刻停，绝不上传
       sharedList.push(sh);
-      if(f===syncFiles[0]) text=fileText;
-    }
+      if(!f.md5Checksum || !seenMd5.has(f.md5Checksum)){
+        if(f.md5Checksum) seenMd5.add(f.md5Checksum);
+        unionList.push(sh);
+      }
+    });
     return {children, folderFiles, syncFiles,
       syncFileId:syncFiles.length ? syncFiles[0].id : "",
-      text, shared:unionSharedList(sharedList), sharedList,
+      text:syncFiles.length ? texts[0] : "",
+      shared:unionSharedList(unionList), sharedList,
       setKey:syncSetKey(syncFiles),
       md5:(syncFiles.length && syncFiles[0].md5Checksum) || ""};
   }
@@ -2503,14 +2606,15 @@ async function runSync(){
     // cache71: the whole duplicate set (ids+md5s) must be unchanged;
     // a missing md5 on any duplicate forces the full re-download.
     if((first.syncFiles||[]).some(f=>!f.md5Checksum)) return null;
-    const children=await listChildren(folderId);
-    const syncFiles=syncFilesIn(children);
+    // cache72: targeted search only (the children/photo listing from
+    // the first fetch is still valid; photo work already ran).
+    const syncFiles=await listSyncFiles(folderId);
     if(!syncFiles.length || syncFiles[0].id!==first.syncFileId
         || syncSetKey(syncFiles)!==first.setKey)
       return null;
-    const folderFiles={}; for(const f of children) folderFiles[f.name]=f.id;
+    const folderFiles=Object.assign({}, first.folderFiles);
     folderFiles[SYNC_FILE_NAME]=first.syncFileId;
-    return {children, folderFiles, syncFiles,
+    return {children:first.children, folderFiles, syncFiles,
       syncFileId:first.syncFileId, text:first.text,
       shared:first.shared, sharedList:first.sharedList,
       setKey:first.setKey, md5:first.md5, unchanged:true};
@@ -2551,7 +2655,16 @@ async function runSync(){
       // claiming 已同步✓; on mismatch fall through to push+verify.
       const localFp=syncFingerprint(S.records);
       const remoteFp=syncFingerprint(remote.shared.intakes, remote.shared.badIntakes);
+      /* cache72: only claim pull-only synced when a fresh targeted
+         search still shows exactly this one file; a duplicate that
+         appeared meanwhile falls through to merge/mirror/trash. */
+      let onlyOne=false;
       if(compareSyncFingerprints(localFp,remoteFp).match){
+        try{ const now=await listSyncFiles(folderId);
+          onlyOne=now.length===1 && now[0].id===syncFileId;
+        }catch(e){ onlyOne=false; }
+      }
+      if(onlyOne){
         S.lastSyncAt=Date.now(); S.pendingSync=false;
         setSyncVerifyOk(localFp,remoteFp); saveState();
         rememberVerifiedSync(folderId, syncFileId, remote.md5);
@@ -2700,16 +2813,26 @@ async function runSync(){
       removedUserEmails:removedOut});
     // cache71: skip-upload only when EVERY duplicate already equals
     // the merged union; a subset duplicate must still be mirrored.
+    // cache72: per-file semantics (md5-identical copies reuse the
+    // first copy's hash) also decide which extras still need a
+    // mirror upload below.
+    const semanticByMd5=new Map();
+    const sharedSemantics=fresh.sharedList.map((sh,i)=>{
+      const md5=fresh.syncFiles[i] && fresh.syncFiles[i].md5Checksum;
+      if(md5 && semanticByMd5.has(md5)) return semanticByMd5.get(md5);
+      const v=semanticHashOf({
+        fingerprint:(fresh.sharedList.length===1 ? remoteFpPre
+          : syncFingerprint(sh.intakes,sh.badIntakes)),
+        users:normalizeUsersForSync(sh.users,sh.removedUserEmails),
+        deletedUuidTimes:sh.deletedUuidTimes,
+        deletedPhotoIds:sh.deletedPhotoIds,
+        deletedPhotoNames:sh.deletedPhotoNames,
+        removedUserEmails:sh.removedUserEmails });
+      if(md5) semanticByMd5.set(md5,v);
+      return v; });
     const semanticSame=!!(syncFileId && remoteShared && remoteFpPre
       && fresh.sharedList.length
-      && fresh.sharedList.every(sh=>mergedSemantic===semanticHashOf({
-           fingerprint:(fresh.sharedList.length===1 ? remoteFpPre
-             : syncFingerprint(sh.intakes,sh.badIntakes)),
-           users:normalizeUsersForSync(sh.users,sh.removedUserEmails),
-           deletedUuidTimes:sh.deletedUuidTimes,
-           deletedPhotoIds:sh.deletedPhotoIds,
-           deletedPhotoNames:sh.deletedPhotoNames,
-           removedUserEmails:sh.removedUserEmails })));
+      && sharedSemantics.every(v=>v===mergedSemantic));
     let pushedId=syncFileId, pushedMd5=fresh.md5||"";
     let verified=null;
     if(semanticSame){
@@ -2717,6 +2840,16 @@ async function runSync(){
     }else{
       const json=listToJson(merged,usersOut,S.deletedUuidTimes,photoTombIds,photoTombNames,removedOut,badRawIntakes);
       if(!syncFileId){
+        /* cache72 NEVER create when any sync file exists: immediate
+           targeted re-search right before create. Anything found
+           (concurrent creator, search catching up) retry-merges
+           through the attempt loop instead of becoming duplicate
+           #38; on the last attempt fail honest 待同步. */
+        const existing=await listSyncFiles(folderId);
+        if(existing.length){
+          if(attempt<3){ saveState(); continue; }
+          saveState(); throw localError("syncVerifyFail");
+        }
         const created=await multipartCreateMeta(folderId,SYNC_FILE_NAME,
           "application/json",new Blob([json],{type:"application/json"}));
         pushedId=created.id; pushedMd5=created.md5Checksum||"";
@@ -2724,6 +2857,7 @@ async function runSync(){
         const meta=await updateFile(syncFileId,"application/json",json);
         pushedMd5=(meta && meta.md5Checksum) || "";
       }
+      if(pushedId) knownSyncFileIds.add(pushedId);
       // Verify by re-reading. A concurrent writer (extra/missing
       // records) is merged and the whole sync retries instead of
       // losing either side.
@@ -2751,46 +2885,70 @@ async function runSync(){
       saveState();
       throw localError("syncVerifyFail");
     }
-    /* cache71 mirror + cleanup: canonical is verified above. Mirror
-       the same union JSON to every extra duplicate (old devices
-       reading either file converge), then trash the extras - never
-       the canonical. Mirror failure = pendingSync (honest 待同步,
-       retried next sync, extra kept); trash failure keeps mirroring
-       and does not fail the sync. A duplicate set that changed
-       since the recheck is merged via the attempt loop instead of
-       being overwritten. */
+    if(pushedId) knownSyncFileIds.add(pushedId);
+    /* cache72 mirror + cleanup, race guard: canonical is verified
+       above. ALWAYS re-list the sync-file set (targeted search),
+       even when no extras were known and even right after a create:
+       an unknown duplicate or a changed extra/canonical means a
+       concurrent writer - retry-merge it via the attempt loop,
+       never overwrite or ignore it. Search lag is tolerated only
+       where it cannot hide divergence: canonical md5 may still read
+       as the pre-push md5, an extra may already be trashed by
+       another device, and a canonical missing from the listing
+       (just created/updated, not indexed yet) only blocks the
+       fast-path cache - the known-id guard reuses it next sync.
+       Mirror the union JSON to every extra that does not already
+       hold it (old devices reading either file converge), then
+       trash the extras - never the canonical - 4-wide. Mirror
+       failure = pendingSync (honest 待同步, extra kept); trash
+       failure keeps the mirror and does not fail the sync. */
     let mirrorFailures=0, remainingSyncFiles=1;
     const extraFiles=fresh.syncFiles.filter(f=>f.id!==pushedId);
-    if(extraFiles.length){
-      remainingSyncFiles=1+extraFiles.length;
-      let setChanged=false;
-      try{
-        const nowFiles=syncFilesIn(await listChildren(folderId));
-        const expected=fresh.syncFiles.map(f=>({id:f.id,
-          md5Checksum:f.id===pushedId
-            ? (pushedMd5 || f.md5Checksum) : f.md5Checksum}));
-        setChanged=syncSetKey(nowFiles)!==syncSetKey(expected)
-          && !(!pushedMd5
-               && nowFiles.map(f=>f.id).sort().join("|")
-                  ===fresh.syncFiles.map(f=>f.id).sort().join("|")
-               && extraFiles.every(f=>{ const n=nowFiles
-                    .find(x=>x.id===f.id);
-                  return n && n.md5Checksum===f.md5Checksum; }));
-      }catch(e){ setChanged=true; }
-      if(setChanged){
-        if(attempt<3){ saveState(); continue; }
-        mirrorFailures=extraFiles.length;
-      }else{
-        const json=listToJson(merged,usersOut,S.deletedUuidTimes,
-          photoTombIds,photoTombNames,removedOut,badRawIntakes);
-        for(const f of extraFiles){
-          if(!semanticSame){
-            try{ await updateFile(f.id,"application/json",json); }
-            catch(e){ mirrorFailures++; continue; } }
-          try{ await trashDriveFile(f.id); remainingSyncFiles--; }
-          catch(e){ /* keep mirroring it; next full sync retries */ }
-        }
-      }
+    remainingSyncFiles=1+extraFiles.length;
+    let nowFiles=null, setChanged=false;
+    try{ nowFiles=await listSyncFiles(folderId); }
+    catch(e){ setChanged=true; }
+    let presentExtras=extraFiles;
+    if(nowFiles){
+      const expectedIds=new Set(
+        [...fresh.syncFiles.map(f=>f.id), pushedId]);
+      const nowIds=new Set(nowFiles.map(f=>f.id));
+      const unknown=nowFiles.filter(f=>!expectedIds.has(f.id));
+      const extraChanged=extraFiles.some(f=>{
+        const n=nowFiles.find(x=>x.id===f.id);
+        return n && f.md5Checksum && n.md5Checksum
+          && n.md5Checksum!==f.md5Checksum; });
+      const canonicalNow=nowFiles.find(x=>x.id===pushedId);
+      const canonicalChanged=!!(canonicalNow && pushedMd5
+        && canonicalNow.md5Checksum
+        && canonicalNow.md5Checksum!==pushedMd5
+        && canonicalNow.md5Checksum!==fresh.md5);
+      if(unknown.length || extraChanged || canonicalChanged)
+        setChanged=true;
+      presentExtras=extraFiles.filter(f=>nowIds.has(f.id));
+      remainingSyncFiles=1+presentExtras.length;
+      if(!canonicalNow)
+        remainingSyncFiles=Math.max(remainingSyncFiles,2);
+    }
+    if(setChanged){
+      if(attempt<3){ saveState(); continue; }
+      mirrorFailures=Math.max(1,extraFiles.length);
+      remainingSyncFiles=Math.max(remainingSyncFiles,2);
+    }else if(presentExtras.length){
+      const json=listToJson(merged,usersOut,S.deletedUuidTimes,
+        photoTombIds,photoTombNames,removedOut,badRawIntakes);
+      await mapPool(presentExtras, 4, async f=>{
+        const idx=fresh.syncFiles.findIndex(x=>x.id===f.id);
+        const alreadyMirrored=semanticSame
+          || (f.md5Checksum && pushedMd5
+              && f.md5Checksum===pushedMd5)
+          || (idx>=0 && sharedSemantics[idx]===mergedSemantic);
+        if(!alreadyMirrored){
+          try{ await updateFile(f.id,"application/json",json); }
+          catch(e){ mirrorFailures++; return; } }
+        try{ await trashDriveFile(f.id); remainingSyncFiles--; }
+        catch(e){ /* keep mirroring it; next full sync retries */ }
+      });
     }
     S.lastSyncAt=Date.now();
     S.lastSyncedUuids=merged.map(r=>r.uuid);
