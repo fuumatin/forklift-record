@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="app-version" content="70">
+<meta name="app-version" content="71">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -966,7 +966,7 @@ html[lang="en"] .listseg button{font-size:13px}
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "70"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-70 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
+const APP_VERSION = "71"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-71 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅主人兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -1004,7 +1004,7 @@ function setTheme(v){
 }
 function sheetCls(){ return THEME==="i" ? "bottomsheet" : ""; }
 applyTheme();
-const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeClassic": "经典风", "themeSimple": "简洁风", "ownerBadge": "主人", "searchSettings": "搜索设置", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v1", "createUsernameTitle": "创建用户名", "usernameWarn": "⚠️ 必须先创建用户名才能保存记录。用户名会跟你的 Google 账号绑定，换手机或删掉重装，登录同一个账号就能恢复用户名和记录。没创建就保存，记录分不清是谁的，也恢复不了。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n}条追加Note", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "先创建用户名并连接 Google Drive", "identityWarn": "第一次使用：请先创建用户名，并登录你自己的 Google Drive。完成前不会同步，也不会把记录记在别人名下。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有主人账号（orbitcomm1@gmail.com）可以导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已彻底删除 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改用户名后，旧记录仍显示旧名字；记录归属按 Google 邮箱算，不会变成别人的。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存并同步", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "keepScreenOn":"保持屏幕常亮","logoutPendingConfirm": "有记录还没同步。退出后本地记录会保留在这台设备，但用户名和登录会清除。确定退出吗？"}, en: {"appTitle": "Forklift Records", "themeStyle": "Style", "themeClassic": "Classic", "themeSimple": "Simple", "ownerBadge": "Owner", "searchSettings": "Search settings", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "tabInProgress": "In progress", "tabCompleted": "Completed", "emptyCompleted": "No completed records yet", "accessRemoved": "Your access has been removed", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "Sync mismatch: local and Drive do not match. Tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "addDesktopBtn": "Add to Desktop", "addDesktopText": "Add to Desktop and open it like an app", "addDesktopDone": "Added to Desktop / Home Screen ✓ — open it from the icon", "addDesktopUnsupported": "This browser does not support one-tap Add to Desktop. Use the browser menu's “Add to Home Screen / Install app”.", "iosHomeReminder": "Add to Home Screen: tap Share at the bottom of Safari → “Add to Home Screen”, then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v1", "createUsernameTitle": "Create username", "usernameWarn": "⚠️ You must create a username before saving records. The username is linked to your Google account, so signing in with the same account on a new phone or after reinstalling restores your username and records. Saving without one makes records impossible to attribute or recover.", "username": "Username", "usernamePh": "Enter username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced ✓: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Import merges with current records: the newer version of each record wins, other people's newer records are not overwritten, and permanently deleted records stay deleted. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes", "dailyBackup": "Daily auto-backup", "dailyBackupNever": "Not backed up yet", "dailyBackupLast": "Last: {time} · Drive backup folder", "userMgmt": "User management", "removeAccess": "Remove", "confirmRemoveUser": "Remove access for {who}? They will no longer see the shared folder or records.", "removedUser": "Removed {email}", "removeUserFail": "Remove failed, please try again", "noOtherUsers": "No other users yet", "loadUsersFail": "Could not load users; sync and try again", "viewRecord": "View record", "onlyOwnDelete": "You can only delete your own records", "skippedOthers": "Deleted {n}, skipped {m} record(s) from others", "onlyOwnSkipped": "You can only delete your own records; skipped {m} record(s) from others", "identityTitle": "Create a username and link Google Drive first", "identityWarn": "First use: create a username and sign in to your own Google Drive. Until then nothing syncs and no record is attributed to anyone else.", "linkDrive": "Sign in to Google Drive", "createUsernameFirst": "Create a username first; sync happens after that", "loginAndUsernameFirst": "Create a username and sign in to Google Drive before saving / syncing", "photoRemovedOnSave": "Photo marked for removal. The Drive copy is deleted only after you save; cancelling the edit deletes nothing.", "importOwnerOnly": "Only the owner account (orbitcomm1@gmail.com) can import a backup", "inTrashScan": "Record {code} is in Trash. Restore it in Settings → Trash.", "ambiguousScan": "Tracking number {code} matches more than one record. Pick one:", "emptyTrash": "Empty Trash", "confirmEmptyTrash": "Permanently delete your {n} record(s) in Trash? This cannot be undone.", "emptiedTrash": "Permanently deleted {n} record(s)", "emptyTrashNone": "No records of your own in Trash to empty", "pendingSync": "Pending sync: some records have not synced to Drive yet", "offlinePending": "Offline. Pending sync: some records have not synced yet; sync retries when you are back online.", "syncVerified": "Synced ✓ · Local and Drive match ({n} records · {p} photos)", "syncMismatch": "Sync mismatch (local {ln} records · {lp} photos / Drive {rn} records · {rp} photos). Please retry.", "retrySync": "Retry sync", "syncTimeout": "Sync timed out. Local records are kept; please retry.", "recordChangedConfirm": "This record was just updated by someone else. Overwrite it with what you typed? Cancel keeps your input so you can go back and view the latest version.", "unsavedShareConfirm": "You have unsaved changes. Share / print will use the saved version without them. Continue?", "leaveUnsavedConfirm": "You have unsaved changes. Leave anyway? They will be lost.", "dateWarn": "The dates look wrong: {detail}. Save anyway?", "dateSendAfterReceive": "sent date is after received date", "dateReceiveAfterReturn": "received date is after return date", "dateFuture": "a date is in the future", "dateInvalid": "a date has an invalid format", "renameWarn": "After renaming, old records still show the old name. Ownership is by Google email, so records never become someone else's.", "usernameTaken": "That username is already used by another account. Pick another.", "savedPending": "Saved on this phone, not synced to Drive yet. Sync will retry.", "noteSavedSynced": "Note saved and synced", "noteSavedPending": "Note saved on this phone, not synced yet. Sync will retry.", "othersCannotSelect": "Other people's records cannot be selected for batch delete", "keepScreenOn":"Keep screen on","logoutPendingConfirm": "Some records have not synced yet. Signing out keeps them on this device but clears the username and sign-in. Sign out anyway?", "printScopeAll": "All records", "printScopeFiltered": "Filter: {scope}", "searchScope": "search “{q}”"}};
+const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeClassic": "经典风", "themeSimple": "简洁风", "ownerBadge": "主人", "searchSettings": "搜索设置", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v1", "createUsernameTitle": "创建用户名", "usernameWarn": "⚠️ 必须先创建用户名才能保存记录。用户名会跟你的 Google 账号绑定，换手机或删掉重装，登录同一个账号就能恢复用户名和记录。没创建就保存，记录分不清是谁的，也恢复不了。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n}条追加Note", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "先创建用户名并连接 Google Drive", "identityWarn": "第一次使用：请先创建用户名，并登录你自己的 Google Drive。完成前不会同步，也不会把记录记在别人名下。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有主人账号（orbitcomm1@gmail.com）可以导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已彻底删除 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改用户名后，旧记录仍显示旧名字；记录归属按 Google 邮箱算，不会变成别人的。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存并同步", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "keepScreenOn":"保持屏幕常亮","logoutPendingConfirm": "有记录还没同步。退出后本地记录会保留在这台设备，但用户名和登录会清除。确定退出吗？"}, en: {"appTitle": "Forklift Records", "themeStyle": "Style", "themeClassic": "Classic", "themeSimple": "Simple", "ownerBadge": "Owner", "searchSettings": "Search settings", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "tabInProgress": "In progress", "tabCompleted": "Completed", "emptyCompleted": "No completed records yet", "accessRemoved": "Your access has been removed", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "Sync mismatch: local and Drive do not match. Tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "addDesktopBtn": "Add to Desktop", "addDesktopText": "Add to Desktop and open it like an app", "addDesktopDone": "Added to Desktop / Home Screen ✓ — open it from the icon", "addDesktopUnsupported": "This browser does not support one-tap Add to Desktop. Use the browser menu's “Add to Home Screen / Install app”.", "iosHomeReminder": "Add to Home Screen: tap Share at the bottom of Safari → “Add to Home Screen”, then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v1", "createUsernameTitle": "Create username", "usernameWarn": "⚠️ You must create a username before saving records. The username is linked to your Google account, so signing in with the same account on a new phone or after reinstalling restores your username and records. Saving without one makes records impossible to attribute or recover.", "username": "Username", "usernamePh": "Enter username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced ✓: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Import merges with current records: the newer version of each record wins, other people's newer records are not overwritten, and permanently deleted records stay deleted. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes", "dailyBackup": "Daily auto-backup", "dailyBackupNever": "Not backed up yet", "dailyBackupLast": "Last: {time} · Drive backup folder", "userMgmt": "User management", "removeAccess": "Remove", "confirmRemoveUser": "Remove access for {who}? They will no longer see the shared folder or records.", "removedUser": "Removed {email}", "removeUserFail": "Remove failed, please try again", "noOtherUsers": "No other users yet", "loadUsersFail": "Could not load users; sync and try again", "viewRecord": "View record", "onlyOwnDelete": "You can only delete your own records", "skippedOthers": "Deleted {n}, skipped {m} record(s) from others", "onlyOwnSkipped": "You can only delete your own records; skipped {m} record(s) from others", "identityTitle": "Create a username and link Google Drive first", "identityWarn": "First use: create a username and sign in to your own Google Drive. Until then nothing syncs and no record is attributed to anyone else.", "linkDrive": "Sign in to Google Drive", "createUsernameFirst": "Create a username first; sync happens after that", "loginAndUsernameFirst": "Create a username and sign in to Google Drive before saving / syncing", "photoRemovedOnSave": "Photo marked for removal. The Drive copy is deleted only after you save; cancelling the edit deletes nothing.", "importOwnerOnly": "Only the owner account (orbitcomm1@gmail.com) can import a backup", "inTrashScan": "Record {code} is in Trash. Restore it in Settings → Trash.", "ambiguousScan": "Tracking number {code} matches more than one record. Pick one:", "emptyTrash": "Empty Trash", "confirmEmptyTrash": "Permanently delete your {n} record(s) in Trash? This cannot be undone.", "emptiedTrash": "Permanently deleted {n} record(s)", "emptyTrashNone": "No records of your own in Trash to empty", "pendingSync": "Pending sync: some records have not synced to Drive yet", "mirrorPending": "Duplicate sync files are still being merged; sync will retry", "offlinePending": "Offline. Pending sync: some records have not synced yet; sync retries when you are back online.", "syncVerified": "Synced ✓ · Local and Drive match ({n} records · {p} photos)", "syncMismatch": "Sync mismatch (local {ln} records · {lp} photos / Drive {rn} records · {rp} photos). Please retry.", "retrySync": "Retry sync", "syncTimeout": "Sync timed out. Local records are kept; please retry.", "recordChangedConfirm": "This record was just updated by someone else. Overwrite it with what you typed? Cancel keeps your input so you can go back and view the latest version.", "unsavedShareConfirm": "You have unsaved changes. Share / print will use the saved version without them. Continue?", "leaveUnsavedConfirm": "You have unsaved changes. Leave anyway? They will be lost.", "dateWarn": "The dates look wrong: {detail}. Save anyway?", "dateSendAfterReceive": "sent date is after received date", "dateReceiveAfterReturn": "received date is after return date", "dateFuture": "a date is in the future", "dateInvalid": "a date has an invalid format", "renameWarn": "After renaming, old records still show the old name. Ownership is by Google email, so records never become someone else's.", "usernameTaken": "That username is already used by another account. Pick another.", "savedPending": "Saved on this phone, not synced to Drive yet. Sync will retry.", "noteSavedSynced": "Note saved and synced", "noteSavedPending": "Note saved on this phone, not synced yet. Sync will retry.", "othersCannotSelect": "Other people's records cannot be selected for batch delete", "keepScreenOn":"Keep screen on","logoutPendingConfirm": "Some records have not synced yet. Signing out keeps them on this device but clears the username and sign-in. Sign out anyway?", "printScopeAll": "All records", "printScopeFiltered": "Filter: {scope}", "searchScope": "search “{q}”"}};
 const VAL_EN = {"待修": "Pending", "修理中": "Repairing", "已修好": "Repaired", "已寄回": "Returned", "急": "Urgent", "较急": "Soon", "慢": "Low", "待处理": "To do", "快递": "Courier", "自己送来": "Self-delivered", "上门取": "Pickup", "其他": "Other", "全部": "All"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
   if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name]));
@@ -2014,7 +2014,7 @@ async function listFiles(query){
   const out=[]; let pageToken="";
   do{
     let url=DRIVE_API+"/files?q="+encodeURIComponent(query)
-      +"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,md5Checksum,size,owners(emailAddress))")
+      +"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,md5Checksum,size,createdTime,owners(emailAddress))")
       +"&spaces=drive&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true";
     if(pageToken) url+="&pageToken="+encodeURIComponent(pageToken);
     const j=await driveJson(url);
@@ -2236,7 +2236,22 @@ function assertNotRemoved(removed){
 }
 
 /* ---------------- 同步（照 Android runSync） ---------------- */
-/* cache70 sync fast path. After a fully verified sync we remember, in
+/* cache71 duplicate sync files: Drive allows several files with the
+   same name in one folder. cache70 read only children.find() (the
+   FIRST forklift-intakes.json, listing order undefined, no orderBy)
+   while Android's folderFiles map kept the LAST, and each side's
+   fast-path cache then locked it to its own file - both verified
+   已同步✓ against different files with different record sets.
+   cache71 full sync downloads+parses ALL duplicates (any failure
+   aborts before any push), merges their union, pushes the union to
+   the canonical file (earliest createdTime, tie/missing -> smallest
+   id), mirrors the same JSON to every other duplicate, then trashes
+   the extras. The fast path also expires: a full sync is forced at
+   least every 5 minutes, and the verified cache is only kept when
+   exactly one sync file remains. An old device cached on a trashed
+   duplicate fails its metadata trashed check and self-heals via the
+   full flow. Semantics identical to Android code69.
+   cache70 sync fast path. After a fully verified sync we remember, in
    localStorage, the folder/sync-file IDs, the Drive md5Checksum of the
    verified sync file, and a semantic hash of the whole local payload
    (records fingerprint + users + tombstones + photo tombstones +
@@ -2320,11 +2335,98 @@ function hasPendingPhotoWork(){
   }
   return false;
 }
+const FULL_SYNC_MAX_AGE_MS=5*60*1000; // cache71: fast path expiry
+function sortSyncFiles(files){
+  // Canonical first: earliest createdTime; tie-break smallest id;
+  // a missing createdTime sorts after any known one (all missing
+  // -> smallest id). Total order, listing order never matters.
+  return [...(files||[])].sort((a,b)=>{
+    const ca=a.createdTime||"", cb=b.createdTime||"";
+    if(ca && cb && ca!==cb) return ca<cb ? -1 : 1;
+    if(!!ca!==!!cb) return ca ? -1 : 1;
+    return String(a.id)<String(b.id) ? -1
+         : String(a.id)>String(b.id) ? 1 : 0; });
+}
+function syncFilesIn(children){
+  return sortSyncFiles((children||[])
+    .filter(f=>f.name===SYNC_FILE_NAME && f.id));
+}
+function syncSetKey(files){
+  return (files||[]).map(f=>f.id+":"+(f.md5Checksum||""))
+    .sort().join("|");
+}
+/* Union of every duplicate's parsed payload, in canonical order:
+   records by uuid (newest updatedAt wins, tie keeps the canonical
+   file's copy; append notes merged, trackingNo/photo Drive ids
+   filled from the losing copy), tombstones max per uuid, users /
+   removed / photo tombstones / bad rows unioned. Deterministic
+   regardless of Drive listing order. */
+function unionSharedList(list){
+  if(!list || !list.length) return null;
+  if(list.length===1) return list[0];
+  const byUuid=new Map(), order=[];
+  for(const sh of list) for(const r of sh.intakes){
+    if(!r.uuid) continue;
+    const cur=byUuid.get(r.uuid);
+    if(!cur){ byUuid.set(r.uuid,r); order.push(r.uuid); continue; }
+    const winner=(r.updatedAt||0)>(cur.updatedAt||0) ? r : cur;
+    const loser=winner===r ? cur : r;
+    winner.appendNotesJson=mergeAppendNotesJson(
+      winner.appendNotesJson, loser.appendNotesJson);
+    if(!winner.trackingNo && loser.trackingNo)
+      winner.trackingNo=loser.trackingNo;
+    const wNames=parseArr(winner.photoDriveNamesJson),
+          wIds=parseArr(winner.photoDriveIdsJson),
+          lNames=parseArr(loser.photoDriveNamesJson),
+          lIds=parseArr(loser.photoDriveIdsJson);
+    const idByName={}, nameById={};
+    lNames.forEach((n,i)=>{ if(n&&lIds[i]){ idByName[n]=lIds[i];
+      nameById[lIds[i]]=n; } });
+    let photoChanged=false;
+    for(let i=0;i<Math.max(wNames.length,wIds.length);i++){
+      if(!wIds[i] && wNames[i] && idByName[wNames[i]]){
+        wIds[i]=idByName[wNames[i]]; photoChanged=true; }
+      if(!wNames[i] && wIds[i] && nameById[wIds[i]]){
+        wNames[i]=nameById[wIds[i]]; photoChanged=true; } }
+    if(photoChanged){
+      winner.photoDriveNamesJson=JSON.stringify(wNames);
+      winner.photoDriveIdsJson=JSON.stringify(wIds); }
+    byUuid.set(r.uuid,winner);
+  }
+  const users={}, deletedUuidTimes={}, badIntakes=[];
+  const delPhotoIds=new Set(), delPhotoNames=new Set(),
+        removed=new Set(), seenBad=new Set();
+  for(const sh of list){
+    for(const k in sh.users) users[k]=sh.users[k];
+    for(const k in sh.deletedUuidTimes)
+      deletedUuidTimes[k]=Math.max(deletedUuidTimes[k]||0,
+        Number(sh.deletedUuidTimes[k])||0);
+    (sh.deletedPhotoIds||[]).forEach(x=>delPhotoIds.add(x));
+    (sh.deletedPhotoNames||[]).forEach(x=>delPhotoNames.add(x));
+    (sh.removedUserEmails||[]).forEach(x=>removed.add(x));
+    for(const b of (sh.badIntakes||[])){
+      const key=JSON.stringify(b);
+      if(!seenBad.has(key)){ seenBad.add(key); badIntakes.push(b); } }
+  }
+  const intakes=order.map(u=>byUuid.get(u));
+  return { intakes, badIntakes,
+    rawCount:intakes.length+badIntakes.length, users,
+    deletedUuidTimes, deletedPhotoIds:[...delPhotoIds],
+    deletedPhotoNames:[...delPhotoNames],
+    removedUserEmails:[...removed] };
+}
+async function trashDriveFile(fileId){
+  await driveJson(DRIVE_API+"/files/"+encodeURIComponent(fileId)
+    +"?supportsAllDrives=true",
+    {method:"PATCH", headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({trashed:true})});
+}
 function rememberVerifiedSync(folderId, syncFileId, md5){
   if(!folderId || !syncFileId || !md5) return;
+  const now=Date.now();
   saveSyncCache({ folderId, syncFileId, md5,
     email:String(S.email||"").toLowerCase(),
-    localHash:localSemanticHash(), at:Date.now() });
+    localHash:localSemanticHash(), at:now, fullAt:now });
 }
 let lastSyncWasFastPath=false;
 async function runSync(){
@@ -2337,6 +2439,7 @@ async function runSync(){
         && String(S.folderAccount||"").toLowerCase()===S.email.toLowerCase()
         && String(cache.email||"").toLowerCase()===S.email.toLowerCase()
         && cache.syncFileId && cache.md5 && cache.localHash
+        && cache.fullAt && Date.now()-cache.fullAt<=FULL_SYNC_MAX_AGE_MS
         && S.usernameCreated && S.username
         && !S.pendingSync && S.lastSyncAt
         && isSyncVerifiedCurrent() && !hasPendingPhotoWork()
@@ -2368,19 +2471,27 @@ async function runSync(){
   async function fetchRemote(){
     const children=await listChildren(folderId);
     const folderFiles={}; for(const f of children) folderFiles[f.name]=f.id;
-    const syncFile=children.find(f=>f.name===SYNC_FILE_NAME) || null;
-    const syncFileId=syncFile ? syncFile.id : "";
-    let text="", shared=null;
-    if(syncFileId){
-      text=await downloadText(syncFileId);
-      if(!text.trim()) throw localError("syncUnreadable");
-      shared=parseShared(text);
-      if(!shared || (shared.rawCount>0 && !shared.intakes.length && shared.badIntakes.length))
+    // cache71: ALL duplicates, canonical first. Download+parse every
+    // one; any failure throws before any push, so a duplicate we
+    // could not read is never overwritten or trashed.
+    const syncFiles=syncFilesIn(children);
+    if(syncFiles.length) folderFiles[SYNC_FILE_NAME]=syncFiles[0].id;
+    const sharedList=[]; let text="";
+    for(const f of syncFiles){
+      const fileText=await downloadText(f.id);
+      if(!fileText.trim()) throw localError("syncUnreadable");
+      const sh=parseShared(fileText);
+      if(!sh || (sh.rawCount>0 && !sh.intakes.length && sh.badIntakes.length))
         throw localError("syncUnreadable");
-      assertNotRemoved(shared.removedUserEmails); // 被移除：下载后立刻停，绝不上传
+      assertNotRemoved(sh.removedUserEmails); // 任一副本说被移除：立刻停，绝不上传
+      sharedList.push(sh);
+      if(f===syncFiles[0]) text=fileText;
     }
-    return {children, folderFiles, syncFileId, text, shared,
-      md5:(syncFile && syncFile.md5Checksum) || ""};
+    return {children, folderFiles, syncFiles,
+      syncFileId:syncFiles.length ? syncFiles[0].id : "",
+      text, shared:unionSharedList(sharedList), sharedList,
+      setKey:syncSetKey(syncFiles),
+      md5:(syncFiles.length && syncFiles[0].md5Checksum) || ""};
   }
   /* cache70 recheck: metadata-only. Returns the fresh listing when the
      sync file is byte-identical (same id + md5) to the first download,
@@ -2389,14 +2500,20 @@ async function runSync(){
      does the original full re-download. */
   async function recheckRemoteUnchanged(first){
     if(!first.syncFileId || !first.md5) return null;
+    // cache71: the whole duplicate set (ids+md5s) must be unchanged;
+    // a missing md5 on any duplicate forces the full re-download.
+    if((first.syncFiles||[]).some(f=>!f.md5Checksum)) return null;
     const children=await listChildren(folderId);
-    const syncFile=children.find(f=>f.name===SYNC_FILE_NAME) || null;
-    if(!syncFile || syncFile.id!==first.syncFileId
-        || !syncFile.md5Checksum || syncFile.md5Checksum!==first.md5)
+    const syncFiles=syncFilesIn(children);
+    if(!syncFiles.length || syncFiles[0].id!==first.syncFileId
+        || syncSetKey(syncFiles)!==first.setKey)
       return null;
     const folderFiles={}; for(const f of children) folderFiles[f.name]=f.id;
-    return {children, folderFiles, syncFileId:first.syncFileId,
-      text:first.text, shared:first.shared, md5:first.md5, unchanged:true};
+    folderFiles[SYNC_FILE_NAME]=first.syncFileId;
+    return {children, folderFiles, syncFiles,
+      syncFileId:first.syncFileId, text:first.text,
+      shared:first.shared, sharedList:first.sharedList,
+      setKey:first.setKey, md5:first.md5, unchanged:true};
   }
   function applyRemote(shared){
     if(!shared) return 0;
@@ -2426,7 +2543,8 @@ async function runSync(){
       saveState();
       const e=localError("createUsernameFirst"); e.code="NEED_USERNAME"; throw e;
     }
-    if(remote.shared && localBefore===0 && neverSynced && !S.pendingSync
+    if(remote.shared && remote.syncFiles.length===1
+       && localBefore===0 && neverSynced && !S.pendingSync
        && Object.keys(S.deletedUuidTimes).length===0 && !badRawIntakes.length
        && S.email && remoteUsers[S.email.toLowerCase()]===S.username){
       // Pull-only fast path still verifies local vs Drive before
@@ -2457,7 +2575,7 @@ async function runSync(){
       if((deleteNameSnapshot.includes(f.name)||remoteDelPhotoNames.includes(f.name))
          && !liveIds.has(f.id) && !liveNames.has(f.name))
         idsToDelete.add(f.id);
-    if(syncFileId) idsToDelete.delete(syncFileId);
+    for(const f of remote.syncFiles) idsToDelete.delete(f.id);
     const failedDeleteIds=new Set(); let driveDeleteFailures=0, driveDeleted=0;
     const childIds=new Set(children.map(f=>f.id));
     const deleteList=[...idsToDelete].filter(fileId=>
@@ -2471,7 +2589,8 @@ async function runSync(){
     for(const id of failedDeleteIds) if(!S.deletedPhotoIds.includes(id)) S.deletedPhotoIds.push(id);
     if(driveDeleted>0){ children=await listChildren(folderId);
       for(const k in folderFiles) delete folderFiles[k];
-      for(const f of children) folderFiles[f.name]=f.id; }
+      for(const f of children) folderFiles[f.name]=f.id;
+      if(syncFileId) folderFiles[SYNC_FILE_NAME]=syncFileId; }
     let photoFailures=0, missingPhotos=0;
     const tombNames=new Set([...deleteNameSnapshot,...remoteDelPhotoNames]);
     /* cache70: uploads run 4-wide. Job collection (existing-file lookup
@@ -2536,7 +2655,8 @@ async function runSync(){
     let fresh=await recheckRemoteUnchanged(remote);
     if(!fresh){
       fresh=await fetchRemote();
-      if(fresh.text!==firstText || fresh.syncFileId!==syncFileId){
+      if(fresh.text!==firstText || fresh.syncFileId!==syncFileId
+         || fresh.setKey!==remote.setKey){
         if(fresh.shared) applyRemote(fresh.shared);
         if(!S.usernameCreated || !S.username){
           const e=localError("createUsernameFirst"); e.code="NEED_USERNAME"; throw e; }
@@ -2574,17 +2694,22 @@ async function runSync(){
        upload and no verify download - the recheck download/metadata
        is the verification. Photo/delete failures still report
        待同步 below and block the fast path next time. */
+    const mergedSemantic=semanticHashOf({fingerprint:localFpPre,
+      users:usersOut, deletedUuidTimes:S.deletedUuidTimes,
+      deletedPhotoIds:photoTombIds, deletedPhotoNames:photoTombNames,
+      removedUserEmails:removedOut});
+    // cache71: skip-upload only when EVERY duplicate already equals
+    // the merged union; a subset duplicate must still be mirrored.
     const semanticSame=!!(syncFileId && remoteShared && remoteFpPre
-      && semanticHashOf({fingerprint:localFpPre,users:usersOut,
-           deletedUuidTimes:S.deletedUuidTimes,
-           deletedPhotoIds:photoTombIds,deletedPhotoNames:photoTombNames,
-           removedUserEmails:removedOut})
-         === semanticHashOf({fingerprint:remoteFpPre,
-           users:normalizeUsersForSync(remoteUsers,remoteRemoved),
-           deletedUuidTimes:remoteShared.deletedUuidTimes,
-           deletedPhotoIds:remoteShared.deletedPhotoIds,
-           deletedPhotoNames:remoteShared.deletedPhotoNames,
-           removedUserEmails:remoteRemoved}));
+      && fresh.sharedList.length
+      && fresh.sharedList.every(sh=>mergedSemantic===semanticHashOf({
+           fingerprint:(fresh.sharedList.length===1 ? remoteFpPre
+             : syncFingerprint(sh.intakes,sh.badIntakes)),
+           users:normalizeUsersForSync(sh.users,sh.removedUserEmails),
+           deletedUuidTimes:sh.deletedUuidTimes,
+           deletedPhotoIds:sh.deletedPhotoIds,
+           deletedPhotoNames:sh.deletedPhotoNames,
+           removedUserEmails:sh.removedUserEmails })));
     let pushedId=syncFileId, pushedMd5=fresh.md5||"";
     let verified=null;
     if(semanticSame){
@@ -2626,13 +2751,57 @@ async function runSync(){
       saveState();
       throw localError("syncVerifyFail");
     }
+    /* cache71 mirror + cleanup: canonical is verified above. Mirror
+       the same union JSON to every extra duplicate (old devices
+       reading either file converge), then trash the extras - never
+       the canonical. Mirror failure = pendingSync (honest 待同步,
+       retried next sync, extra kept); trash failure keeps mirroring
+       and does not fail the sync. A duplicate set that changed
+       since the recheck is merged via the attempt loop instead of
+       being overwritten. */
+    let mirrorFailures=0, remainingSyncFiles=1;
+    const extraFiles=fresh.syncFiles.filter(f=>f.id!==pushedId);
+    if(extraFiles.length){
+      remainingSyncFiles=1+extraFiles.length;
+      let setChanged=false;
+      try{
+        const nowFiles=syncFilesIn(await listChildren(folderId));
+        const expected=fresh.syncFiles.map(f=>({id:f.id,
+          md5Checksum:f.id===pushedId
+            ? (pushedMd5 || f.md5Checksum) : f.md5Checksum}));
+        setChanged=syncSetKey(nowFiles)!==syncSetKey(expected)
+          && !(!pushedMd5
+               && nowFiles.map(f=>f.id).sort().join("|")
+                  ===fresh.syncFiles.map(f=>f.id).sort().join("|")
+               && extraFiles.every(f=>{ const n=nowFiles
+                    .find(x=>x.id===f.id);
+                  return n && n.md5Checksum===f.md5Checksum; }));
+      }catch(e){ setChanged=true; }
+      if(setChanged){
+        if(attempt<3){ saveState(); continue; }
+        mirrorFailures=extraFiles.length;
+      }else{
+        const json=listToJson(merged,usersOut,S.deletedUuidTimes,
+          photoTombIds,photoTombNames,removedOut,badRawIntakes);
+        for(const f of extraFiles){
+          if(!semanticSame){
+            try{ await updateFile(f.id,"application/json",json); }
+            catch(e){ mirrorFailures++; continue; } }
+          try{ await trashDriveFile(f.id); remainingSyncFiles--; }
+          catch(e){ /* keep mirroring it; next full sync retries */ }
+        }
+      }
+    }
     S.lastSyncAt=Date.now();
     S.lastSyncedUuids=merged.map(r=>r.uuid);
     S.users=usersOut;
-    S.pendingSync = photoFailures>0 || driveDeleteFailures>0;
+    S.pendingSync = photoFailures>0 || driveDeleteFailures>0
+      || mirrorFailures>0;
     setSyncVerifyOk(localFp,remoteFp);
     saveState();
-    if(!S.pendingSync)
+    // Fast-path cache only when exactly one sync file remains;
+    // duplicates left behind force the next sync to be a full one.
+    if(!S.pendingSync && remainingSyncFiles===1)
       rememberVerifiedSync(folderId, pushedId, pushedMd5);
     else saveSyncCache(null);
     try{ await autoShareNewUsers(folderId, usersOut); }catch(e){}
@@ -2640,6 +2809,7 @@ async function runSync(){
     if(missingPhotos>0) notes.push(t("missingPhotos",{n:missingPhotos}));
     else if(photoFailures>0) notes.push(t("photosNotUploaded"));
     if(driveDeleteFailures>0) notes.push(t("driveDeleteFailures",{n:driveDeleteFailures}));
+    if(mirrorFailures>0) notes.push(t("mirrorPending"));
     // Photos/deletes still pending: records verified, but do not
     // claim 已同步✓ — say 待同步 until everything is in Drive.
     if(notes.length) return t("pendingSync")+" ("+notes.join("; ")+")";
