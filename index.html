@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="app-version" content="66">
+<meta name="app-version" content="67">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -824,7 +824,9 @@ body.theme-i .pdfchoice-card::before{content:"";display:block;width:40px;height:
 .sheet .btnrow{display:flex;gap:10px;width:100%}
 .sheet .btnrow .btn{flex:1 1 0;min-width:0;width:auto}
 .username-btns{margin-top:16px}
-.username-sheet .btn{flex:1 1 0;min-width:0;width:auto;height:44px;min-height:44px}
+.username-sheet .btnrow .btn{flex:1 1 0;min-width:0;width:auto;height:44px;min-height:44px}
+/* code67 identity login: full-width navy primary (was shrunk grey pill, looked like a label) */
+.username-sheet .btn.identity-login{display:flex;width:100%;flex:none;height:48px;min-height:48px;margin-top:12px;background:var(--navy);color:#fff;font-size:16px}
 .pdfchoice-opt{min-height:48px}
 .pdfchoice-cancel{height:44px;min-width:88px}
 .append-note .an-btns .chip{height:44px;flex:1 1 0;min-width:0}
@@ -954,7 +956,7 @@ body.theme-p nav.bottom{background:#fff}
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "66"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-66 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
+const APP_VERSION = "67"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-67 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名
 const SYNC_FILE_NAME = "forklift-intakes.json"; // 与 Android 相同
@@ -1737,13 +1739,32 @@ async function idbDel(key){ const db=await idb(); return new Promise(res=>{
 
 /* ---------------- Google 登录（GIS token client） ---------------- */
 function clientIdReady(){ return WEB_CLIENT_ID && !WEB_CLIENT_ID.startsWith("PASTE_"); }
+let pendingLogin=false, authPolling=false, gisInjected=false, gisWaitSince=0;
+function ensureGisScript(){
+  if(window.google && google.accounts && google.accounts.oauth2) return;
+  if(gisInjected) return;
+  // Head <script> may still be loading: give it 5s before injecting a
+  // second copy (covers blocked/failed first load without duplicates).
+  if(document.querySelector('script[src*="accounts.google.com/gsi/client"]')){
+    if(!gisWaitSince){ gisWaitSince=Date.now(); return; }
+    if(Date.now()-gisWaitSince<5000) return;
+  }
+  gisInjected=true;
+  const sc=document.createElement("script");
+  sc.src="https://accounts.google.com/gsi/client"; sc.async=true;
+  sc.onload=()=>initAuth();
+  sc.onerror=()=>{ gisInjected=false; };
+  document.head.appendChild(sc);
+}
 function initAuth(){
-  if(!clientIdReady()) return;
+  if(!clientIdReady() || tokenClient || authPolling) return;
+  authPolling=true;
   const tryInit=()=>{
     if(window.google && google.accounts && google.accounts.oauth2){
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: WEB_CLIENT_ID, scope: DRIVE_SCOPE,
         callback: async resp => {
+          loginInFlight=false;
           const wasSilent = silentAuthPending; silentAuthPending = false;
           if(resp && resp.access_token){
             accessToken = resp.access_token;
@@ -1758,22 +1779,27 @@ function initAuth(){
               S.folderId=""; S.folderAccount="";
             }
             if(S.email && S.usernameCreated && !S.usernameEmail) S.usernameEmail=S.email;
-            silentAuthTried = false; persistAuth(); saveState(); renderAll();
+            silentAuthTried = false; persistAuth(); saveState();
+            if(identityPromptOpen) closeSheet(); // login kept the sheet open; close on success
+            renderAll();
             if(!wasSilent) toast(t("loggedInAs",{email:S.email||""}));
             if(pendingAfterIdentity && S.usernameCreated){
               const cb=pendingAfterIdentity; pendingAfterIdentity=null; cb(); }
             else if(!S.usernameCreated && !wasSilent) promptIdentity(()=>syncNow(true));
             else syncNow(!wasSilent);
-          } else if(!wasSilent){ pendingAfterIdentity=null; toast(t("loginIncomplete")); }
+          } else if(!wasSilent){ toast(t("loginIncomplete")); } // keep sheet+pending for retry
           else renderAll();
         },
-        error_callback: () => { const wasSilent = silentAuthPending;
+        error_callback: () => { loginInFlight=false; const wasSilent = silentAuthPending;
           silentAuthPending = false;
-          if(!wasSilent){ pendingAfterIdentity=null; toast(t("loginCancelled")); } else renderAll(); }
+          if(!wasSilent){ toast(t("loginCancelled")); } else renderAll(); }
       });
+      authPolling=false;
+      // User tapped 登录 before GIS finished loading: run it now, don't lose the tap.
+      if(pendingLogin){ pendingLogin=false; login(); }
       // 刷新后令牌过期了：用上次的账号静默续登，续不到才显示登录按钮
-      trySilentAuth();
-    } else setTimeout(tryInit, 400);
+      else trySilentAuth();
+    } else { ensureGisScript(); setTimeout(tryInit, 400); }
   };
   tryInit();
 }
@@ -1789,13 +1815,19 @@ function trySilentAuth(){
 let loginInFlight=false;
 function login(){
   if(loginInFlight) return;
-  loginInFlight=true; setTimeout(()=>{ loginInFlight=false; },3000);
   if(!clientIdReady()){ toast(t("noClientIdToast")); showPage("settings"); renderSettings(); return; }
-  if(!tokenClient){ toast(t("googleLoading")); return; }
+  if(!tokenClient){
+    // GIS script slow/blocked: queue the tap and (re)load GIS instead of
+    // silently doing nothing; initAuth runs login() once ready.
+    pendingLogin=true; toast(t("googleLoading"));
+    ensureGisScript(); initAuth(); return;
+  }
+  loginInFlight=true; setTimeout(()=>{ loginInFlight=false; },3000);
   silentAuthPending = false;
   const opts = { prompt: S.email ? "" : "consent" };
   if(S.email) opts.login_hint = S.email;
-  tokenClient.requestAccessToken(opts);
+  try{ tokenClient.requestAccessToken(opts); }
+  catch(e){ loginInFlight=false; toast(t("loginCancelled")); }
 }
 function logout(){
   const pending=!!S.pendingSync || (S.records.length>0 && !S.lastSyncAt);
@@ -2834,6 +2866,7 @@ function openSheet(html, tall=false, extraClass=""){
   return sheet;
 }
 function closeSheet(){
+  identityPromptOpen=false; // X / overlay / nav close must not block the next identity prompt
   if(typeof stopScan==="function") stopScan();
   $("overlay").classList.remove("on");
   $("overlay").classList.remove("bottomsheet-overlay");
@@ -4210,7 +4243,7 @@ function promptIdentity(after){
         +'<span class="mix-chev" aria-hidden="true">›</span></div></div>'
       : "")
     +(!isLoggedIn()
-      ? '<button type="button" class="btn" id="uLogin" style="margin-top:12px">'+esc(t("linkDrive"))+"</button>"
+      ? '<button type="button" class="btn identity-login" id="uLogin">'+esc(t("linkDrive"))+"</button>"
       : "")
     +'<div class="btnrow username-btns"><button type="button" class="btn white" id="uCancel">'+esc(t("cancel"))+"</button>"
     +'<button type="button" class="btn" id="uOk">'+esc(t("ok"))+"</button></div>", false,
@@ -4232,15 +4265,16 @@ function promptIdentity(after){
   };
   sheet.querySelector("#uCancel").onclick=()=>{
     identityPromptOpen=false; pendingAfterIdentity=null; closeSheet(); };
+  // code67: 确定 must not dead-end with a toast (users tap 确定 after
+  // typing the name, like Android 创建并登录). Both buttons save the
+  // name and trigger Google login; sheet stays open so a cancelled /
+  // blocked popup can be retried, auth callback closes it on success.
+  const startLogin=()=>{ if(saveName()) login(); };
   const loginBtn=sheet.querySelector("#uLogin");
-  if(loginBtn) loginBtn.onclick=()=>{
-    if(!saveName()) return;
-    identityPromptOpen=false; closeSheet(); renderAll();
-    login(); // auth callback runs pendingAfterIdentity / syncs
-  };
+  if(loginBtn) loginBtn.onclick=startLogin;
   sheet.querySelector("#uOk").onclick=()=>{
+    if(!isLoggedIn()){ startLogin(); return; }
     if(!saveName()) return;
-    if(!isLoggedIn()){ toast(t("loginAndUsernameFirst")); return; }
     done();
   };
 }
