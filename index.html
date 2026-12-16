@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="app-version" content="73">
+<meta name="app-version" content="74">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -40,7 +40,7 @@ input,select,textarea{font:inherit;color:var(--navy)}
 .cardcheck input{width:22px;height:22px;margin:0;flex:none}
 .countline{color:var(--muted);font-size:var(--fs-small);margin:8px 2px}
 .countline .fsum{color:var(--orange);font-weight:600}
-.monthhead{font-weight:700;font-size:var(--fs-body);margin:16px 2px 8px}
+.dayhead{font-weight:700;font-size:15px;color:#dc2626;margin:16px 2px 8px}
 /* v1.9 card = Android intake_row: top row photo column (photo, then
    priority dot + priority·status on ONE nowrap line) + sender/quantity;
    bottom row received·receiver·tracking + photo/Drive line, QR bottom-right.
@@ -216,7 +216,7 @@ main{padding:14px 14px 18px}
 .filterbtn,.sharepill{border:0;background:#f0f0f3;border-radius:999px;padding:9px 13px;color:#1c1c1e}
 .filterbtn.active{color:var(--orange)}
 .countline{margin:12px 4px 4px;color:var(--grey)}
-.monthhead{font-size:13px;color:var(--grey);font-weight:700;margin:18px 4px 8px}
+.dayhead{font-size:15px;color:#dc2626;font-weight:700;margin:18px 4px 8px}
 .card{border-radius:18px;padding:14px 12px 14px 14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .cardchev{flex:none;align-self:center;color:#c7c7cc;font-size:22px;line-height:1;padding-left:2px}
 .sender{color:#1c1c1e}
@@ -675,7 +675,7 @@ header{padding-left:16px;padding-right:16px}
 .countline{margin:10px 2px 0;font-size:13px;line-height:1.45}
 .listbtns{display:flex;gap:8px;margin-top:8px}
 .listbtns .sharepill,.listbtns .filterbtn{flex:1 1 0;min-width:0;height:36px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.monthhead{font-size:13px;margin:16px 2px 8px}
+.dayhead{font-size:15px;color:#dc2626;font-weight:700;margin:16px 2px 8px}
 /* select mode 取消/删除已选 36 */
 .batchbar{padding:8px 10px}
 .batchbar .btn{height:36px;width:auto;flex:none;padding:0 16px}
@@ -993,7 +993,7 @@ button,.chip,.mix-rowbtn,.selrow,.histitem{touch-action:manipulation}
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "73"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-73 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
+const APP_VERSION = "74"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-74 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅主人兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -1011,12 +1011,19 @@ const SEPARATOR = "━━━━━━━━━━━━";
    界面文字走 t()；记录里存的状态/急缓/寄件方式永远是中文原值（与 Android 同步格式相同），
    显示时才用 tv() 翻译，用户自己填的内容不翻译。 */
 const LANG_KEY = "forklift_web_lang";
+/* cache74: best-effort failures are logged, never silently
+   swallowed (empty catch blocks mask errors). Recoverable
+   paths keep recovering; sync-critical failures additionally
+   set pending state / throw at their call sites. */
+function logErr(ctx, e){
+  try{ console.warn("[Forklift] "+ctx, e); }catch(_){ /* console unavailable */ }
+}
 let LANG = "zh";
-try { if(localStorage.getItem(LANG_KEY)==="en") LANG="en"; } catch(e) {}
+try { if(localStorage.getItem(LANG_KEY)==="en") LANG="en"; } catch(e){ logErr("ignored error",e); }
 /* 主题风格 i风格 / P风格：localStorage 持久化，body class 立即生效。 */
 const THEME_KEY = "forklift_web_theme";
 let THEME = "i";
-try { if(localStorage.getItem(THEME_KEY)==="p") THEME="p"; } catch(e) {}
+try { if(localStorage.getItem(THEME_KEY)==="p") THEME="p"; } catch(e){ logErr("ignored error",e); }
 function applyTheme(){
   document.body.classList.toggle("theme-i", THEME==="i");
   document.body.classList.toggle("theme-p", THEME==="p");
@@ -1026,7 +1033,7 @@ function applyTheme(){
 }
 function setTheme(v){
   THEME = v==="p" ? "p" : "i";
-  try { localStorage.setItem(THEME_KEY, THEME); } catch(e) {}
+  try { localStorage.setItem(THEME_KEY, THEME); } catch(e){ logErr("ignored error",e); }
   applyTheme();
 }
 function sheetCls(){ return THEME==="i" ? "bottomsheet" : ""; }
@@ -1043,7 +1050,7 @@ function tv(v){ return LANG==="en" ? (VAL_EN[v] || v) : v; }
 function localError(k, vars){ const e=new Error(t(k,vars)); e.localized=true; return e; }
 function setLang(lang){
   LANG = lang==="en" ? "en" : "zh";
-  try { localStorage.setItem(LANG_KEY, LANG); } catch(e) {}
+  try { localStorage.setItem(LANG_KEY, LANG); } catch(e){ logErr("ignored error",e); }
   renderChrome(); renderAll();
   if(editing && $("eSender")){ collectEdit();
     renderEdit(S.records.some(x=>x.uuid===editing.uuid)); }
@@ -1075,7 +1082,7 @@ let S = {
   localUsers: [], deletedUsers: [], removedUserEmails: [],
   folderId: "", folderAccount: ""
 };
-try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) { logErr("load local state (records may look empty until sync)",e); }
 function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){ toast(t("storageFull")); } }
 function markPendingSync(){ S.pendingSync=true; }
 function boundUsername(){ const em=String(S.email||"").trim().toLowerCase();
@@ -1089,14 +1096,14 @@ let accessToken = "", tokenExpiry = 0, tokenClient = null;
 const AUTH_KEY = "forklift_web_auth_v1";
 let silentAuthPending = false, silentAuthTried = false;
 function persistAuth(){ try { localStorage.setItem(AUTH_KEY,
-  JSON.stringify({token:accessToken, expiry:tokenExpiry, email:S.email||""})); } catch(e) {} }
-function clearPersistedAuth(){ try { localStorage.removeItem(AUTH_KEY); } catch(e) {} }
+  JSON.stringify({token:accessToken, expiry:tokenExpiry, email:S.email||""})); } catch(e){ logErr("ignored error",e); } }
+function clearPersistedAuth(){ try { localStorage.removeItem(AUTH_KEY); } catch(e){ logErr("ignored error",e); } }
 function restoreAuth(){ try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
     if(a && a.token && Number(a.expiry) > Date.now()+30000){
       accessToken = a.token; tokenExpiry = Number(a.expiry);
       if(a.email && !S.email) S.email = a.email;
       return true; }
-  } catch(e) {} return false; }
+  } catch(e){ logErr("ignored error",e); } return false; }
 let syncing = false, rerunSync = false, lastIdentityDiscoveryAt = 0;
 let filter = { status:"全部", priority:"全部", month:"全部", mine:false, newNotes:false };
 /* cache70 已完成 section: status 已寄回 = completed. Default 进行中
@@ -1131,9 +1138,19 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function isDateStr(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||""); }
+/* Real calendar date (2026-02-30 is not), matching Android
+   Dates.parse strictness for day grouping. */
+function isRealDateStr(s){
+  if(!isDateStr(s)) return false;
+  const y=+s.slice(0,4), m=+s.slice(5,7), d=+s.slice(8,10);
+  if(m<1||m>12||d<1) return false;
+  const max=[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,
+    31,31,30,31,30,31][m-1];
+  return d<=max;
+}
 function newUuid(){ return (crypto.randomUUID ? crypto.randomUUID() :
   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);})); }
-function parseArr(json){ try{ const a=JSON.parse(json||"[]"); return Array.isArray(a)?a.map(x=>String(x??"")):[]; }catch(e){ return []; } }
+function parseArr(json){ try{ const a=JSON.parse(json||"[]"); return Array.isArray(a)?a.map(x=>String(x??"")):[]; }catch(e){ logErr("parseArr corrupt JSON",e); return []; } }
 /* cache70: bounded parallelism (photo upload/delete/input). Order of
    results matches input order; callers handle per-item errors inside fn
    when partial failure must not abort the rest. */
@@ -1207,7 +1224,7 @@ function noteSeenMap(){
         if(clean.length) noteSeenCache[uuid]=clean;
       }
     }
-  }catch(e){ /* 损坏 JSON 当没看过，绝不崩 */ }
+  }catch(e){ logErr("ignored error",e); /* 损坏 JSON 当没看过，绝不崩 */ }
   return noteSeenCache;
 }
 function noteSeenToken(n){ return n.id+"@"+(Number(n.updatedAt)||0); }
@@ -1228,7 +1245,7 @@ function markAppendNotesSeen(r){
   let arr=[...tokens];
   if(arr.length>1000) arr=arr.slice(arr.length-1000); // 与 Android 一样封顶，留最新
   map[r.uuid]=arr; noteSeenVersion++;
-  try{ localStorage.setItem(NOTE_SEEN_KEY, JSON.stringify(map)); }catch(e){}
+  try{ localStorage.setItem(NOTE_SEEN_KEY, JSON.stringify(map)); }catch(e){ logErr("ignored error",e); }
 }
 function appendNoteLineHtml(r){
   const n=visibleAppendNotes(r).length;
@@ -1376,9 +1393,16 @@ function trackingEntryMatches(e, queryUpper){
     return e.candidates.some(c=>c.endsWith(suf));
   return false;
 }
-function monthKey(r){
-  for(const d of [r.receiveDate, r.sendDate]) if(isDateStr(d)) return d.slice(0,7);
-  if(r.updatedAt>0){ const d=new Date(r.updatedAt); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function monthKey(r){ return dayKey(r).slice(0,7); }
+/* cache74 day grouping (replaces month grouping): receive date
+   first, else send date, else updatedAt day, else "" （未填日期，
+   sorts last). Month filter derives yyyy-MM from this key. */
+function dayKey(r){
+  for(const d of [r.receiveDate, r.sendDate])
+    if(isDateStr(d) && isRealDateStr(d)) return d.slice(0,10);
+  if(r.updatedAt>0){ const d=new Date(r.updatedAt);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")
+      +"-"+String(d.getDate()).padStart(2,"0"); }
   return "";
 }
 function photoCount(r){ return Math.max(parseArr(r.photosJson).filter(Boolean).length,
@@ -1514,7 +1538,7 @@ function syncFingerprint(records, badRawIntakes){
   }
   for(const raw of (badRawIntakes||[])){
     latestUpdatedAt=Math.max(latestUpdatedAt, Number(raw&&raw.updatedAt)||0);
-    try{ photoTotal+=parseArr(raw&&raw.photosJson).filter(Boolean).length; }catch(e){}
+    try{ photoTotal+=parseArr(raw&&raw.photosJson).filter(Boolean).length; }catch(e){ logErr("ignored error",e); }
   }
   return { count, totalCount:list.length+bad.length, latestUpdatedAt,
     photoCount:photoTotal,
@@ -1896,7 +1920,7 @@ function initAuth(){
             accessToken = resp.access_token;
             tokenExpiry = Date.now() + (Number(resp.expires_in)||3600)*1000;
             const prevEmail=String(S.email||"").toLowerCase();
-            try{ S.email = await fetchEmail(); }catch(e){}
+            try{ S.email = await fetchEmail(); }catch(e){ logErr("fetchEmail after login",e); S.email=""; }
             if(prevEmail && S.email && prevEmail!==S.email.toLowerCase()){
               // Shared device / account switch: never keep the previous
               // person's username binding for the new account.
@@ -1977,9 +2001,9 @@ function logout(){
   S.users={}; S.localUsers=[]; filter.mine=false;
   editing=null; selectMode=false; selectedUuids.clear();
   clearPersistedAuth();
-  try{ localStorage.removeItem(NOTE_SEEN_KEY); noteSeenCache=null; noteSeenVersion++; }catch(e){}
-  try{ localStorage.removeItem(NOTIFIED_KEY); }catch(e){}
-  try{ localStorage.removeItem(AUTO_SHARED_KEY); }catch(e){}
+  try{ localStorage.removeItem(NOTE_SEEN_KEY); noteSeenCache=null; noteSeenVersion++; }catch(e){ logErr("ignored error",e); }
+  try{ localStorage.removeItem(NOTIFIED_KEY); }catch(e){ logErr("ignored error",e); }
+  try{ localStorage.removeItem(AUTO_SHARED_KEY); }catch(e){ logErr("ignored error",e); }
   if(!pending){
     // Everything is safely in Drive: clear the local copy too, so the
     // next user does not see the previous user's records. Unsynced
@@ -2043,7 +2067,11 @@ async function driveFetch(url, opts={}){
 async function driveJson(url, opts={}){
   const resp = await driveFetch(url, opts);
   const text = await resp.text();
-  let json=null; try{ json=JSON.parse(text); }catch(e){}
+  let json=null;
+  try{ json=text ? JSON.parse(text) : null; }
+  catch(e){ logErr("driveJson parse",e);
+    if(resp.ok){ const err=localError("driveError",{code:resp.status});
+      err.status=resp.status; throw err; } }
   if(!resp.ok){ const e=localError("driveError",{code:resp.status});
     e.status=resp.status; throw e; }
   return json;
@@ -2120,7 +2148,7 @@ async function ensureSharedFolder(){
     try{ const meta=await driveJson(DRIVE_API+"/files/"+encodeURIComponent(S.folderId)
         +"?fields="+encodeURIComponent("id,name,trashed")+"&supportsAllDrives=true");
       if(!meta.trashed) return S.folderId;
-    }catch(e){}
+    }catch(e){ logErr("ignored error",e); }
     S.folderId=""; S.folderAccount="";
   }
   const q="name = '"+FOLDER_NAME+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
@@ -2129,7 +2157,7 @@ async function ensureSharedFolder(){
   if(folders.length===1) found=folders[0];
   else if(folders.length>1){
     for(const f of folders){ try{ const ch=await listChildren(f.id);
-      if(ch.some(c=>c.name===SYNC_FILE_NAME)){ found=f; break; } }catch(e){} }
+      if(ch.some(c=>c.name===SYNC_FILE_NAME)){ found=f; break; } }catch(e){ logErr("ignored error",e); } }
     if(!found) found=folders[0];
   }
   if(found){ S.folderId=found.id; S.folderAccount=S.email; saveState(); return found.id; }
@@ -2142,7 +2170,7 @@ async function ensureSharedFolder(){
       +"/permissions?sendNotificationEmail=false&supportsAllDrives=true",{
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({type:"user",role:"writer",emailAddress:SHARE_WITH_EMAIL})});
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   S.folderId=created.id; S.folderAccount=S.email; saveState();
   return created.id;
 }
@@ -2173,7 +2201,7 @@ async function updateFile(fileId,mime,text){
     +"&fields="+encodeURIComponent("id,name,md5Checksum,size"),
     {method:"PATCH",headers:{"Content-Type":mime},body:text,timeoutMs:60000});
   if(!resp.ok) throw localError("updateSyncFail",{code:resp.status});
-  try{ return JSON.parse(await resp.text()); }catch(e){ return null; }
+  try{ return JSON.parse(await resp.text()); }catch(e){ logErr("updateFile response parse",e); return null; }
 }
 async function deleteDriveFileVerified(fileId){
   const resp=await driveFetch(DRIVE_API+"/files/"+encodeURIComponent(fileId)+"?supportsAllDrives=true",
@@ -2211,7 +2239,7 @@ function makeUrlCache(cap){
           if(victim===null) break;
           const oldUrl=map.get(victim);
           map.delete(victim);
-          try{ URL.revokeObjectURL(oldUrl); }catch(e){}
+          try{ URL.revokeObjectURL(oldUrl); }catch(e){ logErr("ignored error",e); }
         }
         return url;
       })();
@@ -2249,7 +2277,7 @@ function loadAutoSharedEmails(){
 }
 function saveAutoSharedEmails(list){
   try{ localStorage.setItem(AUTO_SHARED_KEY,
-    JSON.stringify([...new Set(list.map(x=>String(x).toLowerCase()))])); }catch(e){}
+    JSON.stringify([...new Set(list.map(x=>String(x).toLowerCase()))])); }catch(e){ logErr("ignored error",e); }
 }
 function pendingAutoShareEmails(users, shared, owner){
   const done = new Set((shared||[]).map(x=>String(x).toLowerCase()));
@@ -2279,7 +2307,7 @@ async function autoShareNewUsers(folderId, users){
         body:JSON.stringify({type:"user",role:"writer",emailAddress:email})});
       shared.push(email); doneNow.push(email);
       saveAutoSharedEmails(shared);
-    }catch(e){ /* 静默：没记下来，下次同步再试 */ }
+    }catch(e){ logErr("ignored error",e); /* 静默：没记下来，下次同步再试 */ }
   });
   return doneNow;
 }
@@ -2359,7 +2387,7 @@ function loadSyncCache(){
 }
 function saveSyncCache(v){
   try{ if(v) localStorage.setItem(SYNC_CACHE_KEY,JSON.stringify(v));
-       else localStorage.removeItem(SYNC_CACHE_KEY); }catch(e){}
+       else localStorage.removeItem(SYNC_CACHE_KEY); }catch(e){ logErr("ignored error",e); }
 }
 function sortedStringSet(a){
   return [...new Set((a||[]).map(x=>String(x)).filter(Boolean))].sort();
@@ -2551,10 +2579,10 @@ async function runSync(){
         if(files.length===1 && files[0].id===cache.syncFileId
             && files[0].md5Checksum===cache.md5){
           S.lastSyncAt=Date.now(); lastSyncWasFastPath=true;
-          try{ await autoShareNewUsers(SHARED_FOLDER_ID,S.users); }catch(e){}
+          try{ await autoShareNewUsers(SHARED_FOLDER_ID,S.users); }catch(e){ logErr("ignored error",e); }
           return t("syncedPrefix")+recordsCount(activeRecords().length);
         }
-      }catch(e){ /* search failed: full flow gives the exact
+      }catch(e){ logErr("ignored error",e); /* search failed: full flow gives the exact
                     error / owner fallback, exactly as before */ }
     } }
   const folderId=await ensureSharedFolder();
@@ -2709,7 +2737,7 @@ async function runSync(){
         S.lastSyncAt=Date.now(); S.pendingSync=false;
         setSyncVerifyOk(localFp,remoteFp); saveState();
         rememberVerifiedSync(folderId, syncFileId, remote.md5);
-        try{ await autoShareNewUsers(folderId, S.users); }catch(e){}
+        try{ await autoShareNewUsers(folderId, S.users); }catch(e){ logErr("ignored error",e); }
         return t("syncedPrefix")+recordsCount(activeRecords().length);
       }
     }
@@ -2988,7 +3016,7 @@ async function runSync(){
           try{ await updateFile(f.id,"application/json",json); }
           catch(e){ mirrorFailures++; return; } }
         try{ await trashDriveFile(f.id); remainingSyncFiles--; }
-        catch(e){ /* keep mirroring it; next full sync retries */ }
+        catch(e){ logErr("ignored error",e); /* keep mirroring it; next full sync retries */ }
       });
     }
     S.lastSyncAt=Date.now();
@@ -3003,7 +3031,7 @@ async function runSync(){
     if(!S.pendingSync && remainingSyncFiles===1)
       rememberVerifiedSync(folderId, pushedId, pushedMd5);
     else saveSyncCache(null);
-    try{ await autoShareNewUsers(folderId, usersOut); }catch(e){}
+    try{ await autoShareNewUsers(folderId, usersOut); }catch(e){ logErr("ignored error",e); }
     const notes=[];
     if(missingPhotos>0) notes.push(t("missingPhotos",{n:missingPhotos}));
     else if(photoFailures>0) notes.push(t("photosNotUploaded"));
@@ -3023,11 +3051,11 @@ const DAILY_BACKUP_KEY="forklift_web_daily_backup"; // {enabled,lastDate,lastAt}
 function dailyBackupState(){
   try{ const v=JSON.parse(localStorage.getItem(DAILY_BACKUP_KEY)||"null");
     if(v && typeof v==="object") return {enabled:v.enabled!==false,
-      lastDate:String(v.lastDate||""), lastAt:Number(v.lastAt)||0}; }catch(e){}
+      lastDate:String(v.lastDate||""), lastAt:Number(v.lastAt)||0}; }catch(e){ logErr("ignored error",e); }
   return {enabled:true,lastDate:"",lastAt:0};
 }
 function saveDailyBackupState(v){
-  try{ localStorage.setItem(DAILY_BACKUP_KEY,JSON.stringify(v)); }catch(e){} }
+  try{ localStorage.setItem(DAILY_BACKUP_KEY,JSON.stringify(v)); }catch(e){ logErr("ignored error",e); } }
 function dailyBackupFileName(date){ return "forklift-backup-"+date+".json"; }
 function dailyBackupDue(enabled,loggedIn,lastDate,today){
   return !!enabled && !!loggedIn && lastDate!==today; }
@@ -3073,7 +3101,7 @@ async function maybeDailyBackup(){
     new Blob([json],{type:"application/json"}));
   const prune=new Set(dailyBackupNamesToPrune([...children.map(f=>f.name),name]));
   await mapPool(children.filter(f=>prune.has(f.name)), 4, async f=>{
-    try{ await deleteDriveFileVerified(f.id); }catch(e){} });
+    try{ await deleteDriveFileVerified(f.id); }catch(e){ logErr("ignored error",e); } });
   st.lastDate=today; st.lastAt=Date.now(); saveDailyBackupState(st);
   return true;
 }
@@ -3115,7 +3143,7 @@ async function doSyncNow(showToast=true){
     if(showToast) toast(msg);
   }catch(e){
     if(e && e.code==="NEED_USERNAME") needUsername=true;
-    else { syncFailed=true; markPendingSync();
+    else { syncFailed=true; markPendingSync(); logErr("sync failed",e);
       if(showToast) toast(e && e.localized ? e.message : t("syncFailLocal")); }
   }finally{
     syncing=false;
@@ -3131,8 +3159,8 @@ async function doSyncNow(showToast=true){
   }
   if(needUsername){ promptIdentity(()=>syncNow(true)); return false; }
   if(syncOk){
-    try{ if(await maybeDailyBackup()) renderAll(); }catch(e){}
-    try{ await checkUrgentNotifications(); }catch(e){} }
+    try{ if(await maybeDailyBackup()) renderAll(); }catch(e){ logErr("ignored error",e); }
+    try{ await checkUrgentNotifications(); }catch(e){ logErr("ignored error",e); } }
   tryOpenPendingRecord();
   // Callers toast 已保存并同步 only when fully synced+verified;
   // pending photos/deletes or a mismatch report as not-yet-synced.
@@ -3256,7 +3284,7 @@ let deferredInstallPrompt=null, appInstalled=false, installBarDismissed=false;
 function isStandalone(){
   try{ if(window.matchMedia
       && window.matchMedia("(display-mode: standalone)").matches) return true;
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   return typeof navigator!=="undefined" && navigator.standalone===true;
 }
 function isIPhoneSafari(ua){
@@ -3269,7 +3297,7 @@ function iosHomeDismissed(){
   try{ return localStorage.getItem(IOS_HOME_DISMISS_KEY)==="1"; }catch(e){ return false; }
 }
 function dismissIosHomeReminder(){
-  try{ localStorage.setItem(IOS_HOME_DISMISS_KEY,"1"); }catch(e){}
+  try{ localStorage.setItem(IOS_HOME_DISMISS_KEY,"1"); }catch(e){ logErr("ignored error",e); }
   renderInstallBar();
 }
 /* Which install surface applies right now:
@@ -3288,7 +3316,7 @@ async function promptInstall(){
     ev.prompt();
     const choice=ev.userChoice ? await ev.userChoice : null;
     if(choice && choice.outcome==="accepted") appInstalled=true;
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   renderInstallBar();
   if($("pageSettings").classList.contains("on")) renderSettings();
   return appInstalled;
@@ -3321,7 +3349,7 @@ window.addEventListener("appinstalled", ()=>{
 try{
   const mq=window.matchMedia && window.matchMedia("(display-mode: standalone)");
   if(mq && mq.addEventListener) mq.addEventListener("change", ()=>renderInstallBar());
-}catch(e){}
+}catch(e){ logErr("ignored error",e); }
 
 /* cache70 keep-screen-on: Wake Lock while the page is visible,
    default ON, persisted; re-acquired on visibilitychange, released
@@ -3352,10 +3380,10 @@ async function acquireWakeLock(){
 }
 async function releaseWakeLock(){
   const s=wakeLockSentinel; wakeLockSentinel=null;
-  if(s && s.release){ try{ await s.release(); }catch(e){} }
+  if(s && s.release){ try{ await s.release(); }catch(e){ logErr("ignored error",e); } }
 }
 function setWakeLockEnabled(on){
-  try{ localStorage.setItem(WAKE_LOCK_KEY, on?"1":"0"); }catch(e){}
+  try{ localStorage.setItem(WAKE_LOCK_KEY, on?"1":"0"); }catch(e){ logErr("ignored error",e); }
   if(on) acquireWakeLock(); else releaseWakeLock();
 }
 function renderAll(opts){
@@ -3369,18 +3397,19 @@ function renderAll(opts){
     renderList();
   if($("pageSettings").classList.contains("on")) renderSettings();
 }
-/* cache73 newest on top: month groups stay newest-month-first (so a
-   month heading never repeats), and INSIDE each month the newest
-   CREATED record is first. Creation time (not updatedAt) is the key,
-   so editing an old record never makes it jump to the top; legacy
-   records without createdAt fall back to updatedAt. Priority is only
-   a tie-break now, then updatedAt, then uuid for a stable order.
-   Applies to both 进行中 / 已完成 tabs (same filtered set). */
+/* cache74 newest on top: day groups stay newest-day-first (so a
+   day heading never repeats), and INSIDE each day the newest
+   CREATED record is first — each new add stacks above the last.
+   Creation time (not updatedAt) is the key, so editing an old
+   record never makes it jump to the top; legacy records without
+   createdAt fall back to updatedAt. Priority is only a tie-break
+   now, then updatedAt, then uuid for a stable order. Applies to
+   both 进行中 / 已完成 tabs (same filtered set). */
 function recordCreatedAt(r){
   return Number(r && r.createdAt) || Number(r && r.updatedAt) || 0; }
 function sortedRecords(list){
   return [...list].sort((a,b)=>{
-    const mk=monthKey(b).localeCompare(monthKey(a)); if(mk) return mk;
+    const dk=dayKey(b).localeCompare(dayKey(a)); if(dk) return dk;
     const cr=recordCreatedAt(b)-recordCreatedAt(a); if(cr) return cr;
     const pr=(PRIO_RANK[a.priority]??3)-(PRIO_RANK[b.priority]??3); if(pr) return pr;
     const up=(b.updatedAt||0)-(a.updatedAt||0); if(up) return up;
@@ -3427,7 +3456,7 @@ function filteredRecords(){
        regardless of tab; a specific status filter wins over the tab
        （已寄回 = completed, any other status = 进行中 — selecting it
        also syncs the segmented control, see openFilter). 全部
-       respects the tab. Month grouping / newest-first sort / select /
+       respects the tab. Day grouping / newest-first sort / select /
        share / print all operate on this displayed set. */
     if(!q && filter.status==="全部"){
       if(listTab==="completed" ? !isCompletedRecord(r) : isCompletedRecord(r))
@@ -3517,7 +3546,7 @@ function setSelectMode(on){
    搜索/筛选变化时才重置回 50。 */
 const LIST_PAGE=50;
 let listShown=LIST_PAGE, listCurrent=[], listRendered=0,
-    listLastMonth=null, listObserver=null, listScrollBound=false;
+    listLastDay=null, listObserver=null, listScrollBound=false;
 function thumbHtml(r){
   const ids=parseArr(r.photoDriveIdsJson).filter(Boolean);
   const photos=parseArr(r.photosJson);
@@ -3630,16 +3659,16 @@ function bindCards(box, byUuid){
        never be lost because a card node was rebound, replaced by
        the atomic list swap, or bound while detached. */
     lazyCardWork(card, ()=>{
-      try{ QrCode.draw(card.querySelector(".cardqr canvas"), trackingDisplay(r)); }catch(e){}
+      try{ QrCode.draw(card.querySelector(".cardqr canvas"), trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
       if(card.querySelector(".thumb img")) return; // cached thumb already shown
       const ids=parseArr(r.photoDriveIdsJson).filter(Boolean);
       const photos=parseArr(r.photosJson);
       const setThumb=url=>{ if(!url) return;
         const ph=card.querySelector(".thumb .ph");
         if(ph) ph.outerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">'; };
-      if(ids.length && isLoggedIn()) drivePhotoUrl(ids[0]).then(setThumb).catch(()=>{});
+      if(ids.length && isLoggedIn()) drivePhotoUrl(ids[0]).then(setThumb).catch(e=>logErr("ignored error",e));
       else if(photos.length && photos[0].startsWith("web-pending:"))
-        pendingPhotoUrl(photos[0].slice(12)).then(setThumb).catch(()=>{});
+        pendingPhotoUrl(photos[0].slice(12)).then(setThumb).catch(e=>logErr("ignored error",e));
     });
   });
 }
@@ -3682,15 +3711,15 @@ function listRenderKey(list, shownCount){
       r.photoDriveNamesJson,r.appendNotesJson,r.createdBy,
       r.createdByEmail]) ]));
 }
-function cardsHtmlFor(slice, lastMonth){
-  let html="", month=lastMonth;
+function cardsHtmlFor(slice, lastDay){
+  let html="", day=lastDay;
   for(const r of slice){
-    const mk=monthKey(r);
-    if(mk!==month){ month=mk;
-      html+='<div class="monthhead">'+esc(mk||t("noDate"))+"</div>"; }
+    const dk=dayKey(r);
+    if(dk!==day){ day=dk;
+      html+='<div class="dayhead">'+esc(dk||t("noDate"))+"</div>"; }
     html+=cardHtml(r);
   }
-  return {html, month};
+  return {html, day};
 }
 function makeSentinel(){
   const sen=document.createElement("div"); sen.id="listSentinel";
@@ -3716,7 +3745,7 @@ function appendCards(to){
   const box=$("recordList");
   const slice=listCurrent.slice(listRendered,to);
   if(!slice.length) return;
-  const built=cardsHtmlFor(slice, listLastMonth);
+  const built=cardsHtmlFor(slice, listLastDay);
   const holder=document.createElement("div");
   holder.innerHTML=built.html;
   bindCards(holder, listByUuid);
@@ -3729,7 +3758,7 @@ function appendCards(to){
   if(old){ if(listObserver) listObserver.unobserve(old); old.remove(); }
   box.appendChild(frag); // one atomic append, existing cards untouched
   listRendered=newRendered;
-  listLastMonth=built.month;
+  listLastDay=built.day;
   listShown=Math.max(listShown,listRendered);
   lastListRenderKey=listRenderKey(listCurrent, listRendered);
   observeSentinel(sen);
@@ -3780,7 +3809,7 @@ function renderList(){
   }
   try{
     const holder=document.createElement("div");
-    let sen=null, month=null;
+    let sen=null, day=null;
     if(!list.length){
       const q=$("searchBox").value.trim();
       const completedView=!q && (listTab==="completed" || filter.status==="已寄回")
@@ -3789,7 +3818,7 @@ function renderList(){
         +t(completedView ? "emptyCompleted" : "emptyList")+"</div>";
     }else{
       const built=cardsHtmlFor(list.slice(0,shownTarget), null);
-      month=built.month;
+      day=built.day;
       holder.innerHTML=built.html;
       bindCards(holder, byUuid);
       if(shownTarget<list.length) sen=makeSentinel();
@@ -3801,7 +3830,7 @@ function renderList(){
     if(old && listObserver) listObserver.unobserve(old);
     box.replaceChildren(frag); // atomic swap: never a blank list
     listCurrent=list; listByUuid=byUuid;
-    listRendered=shownTarget; listLastMonth=month;
+    listRendered=shownTarget; listLastDay=day;
     listShown=Math.max(listShown,shownTarget);
     lastListRenderKey=key;
     observeSentinel(sen);
@@ -3828,7 +3857,7 @@ function updateScrollLock(){
   }else if(!on && lockedScrollY!==null){
     const y=lockedScrollY; lockedScrollY=null;
     document.body.style.top="";
-    try{ window.scrollTo(0,y); }catch(e){}
+    try{ window.scrollTo(0,y); }catch(e){ logErr("ignored error",e); }
   }
 }
 document.addEventListener("touchmove",e=>{
@@ -4021,7 +4050,7 @@ function loadHiddenSugg(){
       for(const k of Object.keys(o)) if(Array.isArray(o[k]))
         out[k]=o[k].filter(v=>typeof v==="string" && v);
       return out;
-    } }catch(e){}
+    } }catch(e){ logErr("ignored error",e); }
   return {};
 }
 function hiddenSuggFor(key){
@@ -4037,7 +4066,7 @@ function hideSuggestion(key,value){
     if(!Array.isArray(all[k])) all[k]=[];
     if(!all[k].includes(value)) all[k].push(value);
   }
-  try{ localStorage.setItem(HIDDEN_SUGG_KEY,JSON.stringify(all)); }catch(e){}
+  try{ localStorage.setItem(HIDDEN_SUGG_KEY,JSON.stringify(all)); }catch(e){ logErr("ignored error",e); }
 }
 /* 日期清除：日期栏旁边的「清除」小药丸，有日期才显示；点了清空并
    发 input/change。只读（disabled）时不显示。 */
@@ -4295,7 +4324,7 @@ function renderEdit(isExisting){
     +'<button class="btn white" id="eBack" style="margin-top:10px">'+esc(t("back"))+"</button>"
     +((isExisting && !readOnly)?'<button class="btn red" id="eDelete" style="margin-top:10px">'+esc(t("deleteRecord"))+"</button>":"")
     +"</div>";
-  try{ QrCode.draw($("eQr"), trackingDisplay(r)); }catch(e){}
+  try{ QrCode.draw($("eQr"), trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
   attachHistory($("eSender"),"sender");
   attachHistory($("eModel"),"model");
   attachHistory($("eCourier"),"courier",historyValues("returnCourier"));
@@ -4311,14 +4340,14 @@ function renderEdit(isExisting){
   // v1.4 quantity like Android: dropdown 1-10 + 10+; 10+ shows the
   // numeric input (focus + select all, type to replace, as v1.2).
   qtyInput.addEventListener("focus",()=>setTimeout(()=>{
-    try{ qtyInput.select(); }catch(e){}
-    try{ qtyInput.setSelectionRange(0,qtyInput.value.length); }catch(e){}
+    try{ qtyInput.select(); }catch(e){ logErr("ignored error",e); }
+    try{ qtyInput.setSelectionRange(0,qtyInput.value.length); }catch(e){ logErr("ignored error",e); }
   },0));
   qtySel.addEventListener("change",()=>{
     if(qtySel.value==="10+"){
       qtyInput.style.display="block";
       qtyInput.focus();
-      setTimeout(()=>{ try{ qtyInput.select(); }catch(e){} },0);
+      setTimeout(()=>{ try{ qtyInput.select(); }catch(e){ logErr("ignored error",e); } },0);
     }else{
       qtySel.dataset.fallback=qtySel.value;
       qtyInput.style.display="none";
@@ -4424,7 +4453,7 @@ async function renderEditPhotos(readOnly){
       else if(photos[i].startsWith("web-pending:")){
         const url=await pendingPhotoUrl(photos[i].slice(12));
         if(url) img.src=url; }
-    }catch(e){}
+    }catch(e){ logErr("ignored error",e); }
     img.onclick=()=>openViewer(editing,i);
   });
   box.querySelectorAll("[data-del]").forEach(btn=>btn.onclick=()=>removePhoto(Number(btn.dataset.del)));
@@ -4479,7 +4508,7 @@ async function normalizePhotoOrientation(file){
     try{ const info=await readExifOrientation(file);
       if(info && !(info.orientation>1) && info.width && info.height
           && Math.max(info.width,info.height)<=PHOTO_MAX_DIM) return file;
-    }catch(e){}
+    }catch(e){ logErr("ignored error",e); }
   }
   const toBlob=canvas=>new Promise(res=>canvas.toBlob(res,"image/jpeg",0.92));
   const drawToBlob=(src,w,h,transform)=>{
@@ -4504,7 +4533,7 @@ async function normalizePhotoOrientation(file){
       if(bmp.close) bmp.close();
       if(blob) return blob;
     }
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   try{
     const info=await readExifOrientation(file);
     if(!info || !(info.orientation>1 && info.orientation<=8)) return file;
@@ -4529,7 +4558,7 @@ async function normalizePhotoOrientation(file){
       const blob=await drawToBlob(img,swap?h:w,swap?w:h,T);
       if(blob) return blob;
     }finally{ URL.revokeObjectURL(url); }
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   return file;
 }
 $("photoInput").addEventListener("change", async e=>{
@@ -4745,7 +4774,7 @@ const NOTIFY_KEY = "forklift_web_urgent_notify";       // "0" = off, absent/"1" 
 const NOTIFIED_KEY = "forklift_web_notified_urgent";   // JSON array of uuids
 let pendingOpenUuid = "";
 try{ const m = String(location.hash||"").match(/record=([^&]+)/);
-  if(m) pendingOpenUuid = decodeURIComponent(m[1]); }catch(e){}
+  if(m) pendingOpenUuid = decodeURIComponent(m[1]); }catch(e){ logErr("ignored error",e); }
 function urgentNotifyEnabled(){
   try{ return localStorage.getItem(NOTIFY_KEY) !== "0"; }catch(e){ return true; }
 }
@@ -4775,7 +4804,7 @@ function setNotifyWindow(mode, start, end){
     if(mode) localStorage.setItem(NOTIFY_WINDOW_KEY, mode==="work" ? "work" : "all");
     if(validTimeStr(start)) localStorage.setItem(NOTIFY_START_KEY, start);
     if(validTimeStr(end)) localStorage.setItem(NOTIFY_END_KEY, end);
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
 }
 function timeToMinutes(s){ const p=String(s).split(":"); return (+p[0])*60+(+p[1]); }
 function isWithinNotifyWindow(now){
@@ -4793,7 +4822,7 @@ function loadNotifiedUuids(){
     return Array.isArray(a) ? a.map(String) : null; }catch(e){ return null; }
 }
 function saveNotifiedUuids(list){
-  try{ localStorage.setItem(NOTIFIED_KEY, JSON.stringify(list.slice(-500))); }catch(e){}
+  try{ localStorage.setItem(NOTIFIED_KEY, JSON.stringify(list.slice(-500))); }catch(e){ logErr("ignored error",e); }
 }
 function seedNotifiedUrgent(){
   const set=new Set(loadNotifiedUuids()||[]);
@@ -4812,7 +4841,7 @@ function requestNotifyPermission(){
     const p = Notification.requestPermission();
     if(p && typeof p.then==="function")
       return p.then(()=>Notification.permission).catch(()=>Notification.permission);
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   // Older Safari: callback form, no promise.
   return new Promise(resolve=>{
     try{ Notification.requestPermission(()=>resolve(Notification.permission)); }
@@ -4821,12 +4850,12 @@ function requestNotifyPermission(){
 }
 function setUrgentNotify(on){
   const wasOn = urgentNotifyEnabled();
-  try{ localStorage.setItem(NOTIFY_KEY, on ? "1" : "0"); }catch(e){}
+  try{ localStorage.setItem(NOTIFY_KEY, on ? "1" : "0"); }catch(e){ logErr("ignored error",e); }
   if(on){
     if(!wasOn) seedNotifiedUrgent(); // records that arrived while off: no flood
     requestNotifyPermission().then(()=>{
       if($("pageSettings").classList.contains("on")) renderSettings();
-      checkUrgentNotifications().catch(()=>{});
+      checkUrgentNotifications().catch(e=>logErr("ignored error",e));
     });
   }
   if($("pageSettings").classList.contains("on")) renderSettings();
@@ -4841,7 +4870,7 @@ function tryOpenPendingRecord(){
   if(!pendingOpenUuid) return;
   if(openRecordByUuid(pendingOpenUuid)){
     pendingOpenUuid="";
-    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){ logErr("ignored error",e); }
   }
 }
 async function showUrgentNotification(title, body, uuid){
@@ -4859,12 +4888,12 @@ async function showUrgentNotification(title, body, uuid){
         return true;
       }
     }
-  }catch(e){}
+  }catch(e){ logErr("ignored error",e); }
   try{
     const n = new Notification(title, opts);
-    n.onclick = ()=>{ try{ window.focus(); }catch(e){}
+    n.onclick = ()=>{ try{ window.focus(); }catch(e){ logErr("ignored error",e); }
       if(uuid) openRecordByUuid(uuid);
-      try{ n.close(); }catch(e){} };
+      try{ n.close(); }catch(e){ logErr("ignored error",e); } };
     return true;
   }catch(e){ return false; }
 }
@@ -4902,11 +4931,11 @@ try{
     navigator.serviceWorker.addEventListener("message", e=>{
       const d = e && e.data;
       if(d && d.type==="open-record" && d.uuid){
-        try{ window.focus(); }catch(err){}
+        try{ window.focus(); }catch(err){ logErr("ignored error",err); }
         if(!openRecordByUuid(d.uuid)) pendingOpenUuid = d.uuid;
       }
     });
-}catch(e){}
+}catch(e){ logErr("ignored error",e); }
 
 /* ---------------- 设置 ---------------- */
 function renderSettingsSyncBtn(){
@@ -5145,12 +5174,12 @@ function renderSettings(force){
   const wlt=$("wakeLockToggle");
   if(wlt) wlt.onclick=()=>{ setWakeLockEnabled(!wakeLockEnabled()); renderSettings(); };
   $("notifyWindowAll").onclick=()=>{ setNotifyWindow("all"); renderSettings();
-    checkUrgentNotifications().catch(()=>{}); };
+    checkUrgentNotifications().catch(e=>logErr("ignored error",e)); };
   $("notifyWindowWork").onclick=()=>{ setNotifyWindow("work"); renderSettings();
-    checkUrgentNotifications().catch(()=>{}); };
+    checkUrgentNotifications().catch(e=>logErr("ignored error",e)); };
   const saveWindowTimes=()=>{ setNotifyWindow(null,
       $("notifyStart").value, $("notifyEnd").value);
-    checkUrgentNotifications().catch(()=>{}); };
+    checkUrgentNotifications().catch(e=>logErr("ignored error",e)); };
   if($("notifyStart")) $("notifyStart").onchange=saveWindowTimes;
   if($("notifyEnd")) $("notifyEnd").onchange=saveWindowTimes;
   const lb=$("loginBtn"); if(lb) lb.onclick=login;
@@ -5679,7 +5708,7 @@ function buildPdf(canvases){
 function doPrint(html){
 $("printArea").innerHTML=html;
 $("printArea").querySelectorAll("canvas[data-qr]").forEach(c=>{
-try{ QrCode.draw(c,c.dataset.qr);}catch(e){}});
+try{ QrCode.draw(c,c.dataset.qr);}catch(e){ logErr("ignored error",e); }});
 setTimeout(()=>window.print(),350);
 }
 function printGrid(items){
@@ -5816,7 +5845,7 @@ async function openScan(){
         const img=ctx.getImageData(0,0,canvas.width,canvas.height);
         const code=jsQR(img.data,img.width,img.height,{inversionAttempts:"attemptBoth"});
         if(code && code.data) go(code.data);
-      }catch(e){}
+      }catch(e){ logErr("ignored error",e); }
     }
   };
   scanRaf=requestAnimationFrame(loop);
@@ -5850,18 +5879,18 @@ async function checkForUpdate(){
     const resp=await fetch("index.html?update-check="+Date.now(), {cache:"no-store"});
     if(!resp.ok) return false;
     const remote=extractAppVersion(await resp.text());
-    let guard=""; try{ guard=sessionStorage.getItem(UPDATE_GUARD_KEY)||""; }catch(e){}
+    let guard=""; try{ guard=sessionStorage.getItem(UPDATE_GUARD_KEY)||""; }catch(e){ logErr("ignored error",e); }
     if(!shouldAutoUpdate(remote, APP_VERSION, guard)) return false;
-    try{ sessionStorage.setItem(UPDATE_GUARD_KEY, remote); }catch(e){}
+    try{ sessionStorage.setItem(UPDATE_GUARD_KEY, remote); }catch(e){ logErr("ignored error",e); }
     showUpdateBanner();
     try{ if(window.caches){ const keys=await caches.keys();
       await Promise.all(keys.filter(k=>k.startsWith("forklift-"))
-        .map(k=>caches.delete(k))); } }catch(e){}
+        .map(k=>caches.delete(k))); } }catch(e){ logErr("ignored error",e); }
     try{ if("serviceWorker" in navigator){
       const regs=await navigator.serviceWorker.getRegistrations();
       const ownScope=new URL("./", location.href).href;
       await Promise.all(regs.filter(r=>r.scope===ownScope)
-        .map(r=>r.unregister())); } }catch(e){}
+        .map(r=>r.unregister())); } }catch(e){ logErr("ignored error",e); }
     setTimeout(()=>location.reload(), 600);
     return true;
   }catch(e){ return false; }
@@ -5873,9 +5902,9 @@ function registerServiceWorker(){
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{
     // 首次安装 claim 不重载；已有旧 SW 控制时换上新 SW 才重载一次（守卫防循环）
     if(!hadController || refreshing) return;
-    let guard=""; try{ guard=sessionStorage.getItem(UPDATE_GUARD_KEY)||""; }catch(e){}
+    let guard=""; try{ guard=sessionStorage.getItem(UPDATE_GUARD_KEY)||""; }catch(e){ logErr("ignored error",e); }
     if(guard==="sw-reload-"+APP_VERSION) return;
-    try{ sessionStorage.setItem(UPDATE_GUARD_KEY, "sw-reload-"+APP_VERSION); }catch(e){}
+    try{ sessionStorage.setItem(UPDATE_GUARD_KEY, "sw-reload-"+APP_VERSION); }catch(e){ logErr("ignored error",e); }
     refreshing = true;
     showUpdateBanner();
     setTimeout(()=>location.reload(), 600);
