@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="app-version" content="72">
+<meta name="app-version" content="73">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -918,6 +918,33 @@ body.theme-p nav.bottom{background:#fff}
 body.theme-p .listseg{background:#f1f2f4}
 body.theme-p .listseg button.sel{background:#fff;color:var(--navy)}
 html[lang="en"] .listseg button{font-size:13px}
+
+/* ================================================================
+   cache73 iOS 主画面（standalone）点不到记录修复 + 日期左右栏。
+   1) 所有隐形层（弹窗遮罩/照片大图/更新横幅/加入桌面条/待同步条/
+      选择条/历史下拉）在未打开时一律 display:none + pointer-events:
+      none + visibility:hidden，绝不拦截点按；打开时才恢复 auto。
+      toast / 更新横幅是纯提示，永远不挡点按。
+   2) 记录卡片明确可点：pointer-events:auto + touch-action:
+      manipulation（去掉 iOS 点按延迟/双击缩放判定）+ cursor:pointer
+      （iOS 对非交互元素 div 的 click 判定依赖它）。
+   3) 日期左右两栏：收到日期左、寄出日期右，各自标签+输入+清除钮。
+   ================================================================ */
+.overlay:not(.on),#viewer:not(.on),#updateBanner:not(.on),
+.installbar:not(.on),.pendingbar:not(.on),.batchbar:not(.on),
+.histlist:not(.on){display:none!important;pointer-events:none!important;
+  visibility:hidden!important}
+.overlay.on,#viewer.on{pointer-events:auto;visibility:visible}
+#toast,#updateBanner{pointer-events:none!important}
+.card{pointer-events:auto;touch-action:manipulation;cursor:pointer}
+button,.chip,.mix-rowbtn,.selrow,.histitem{touch-action:manipulation}
+.mix-row.daterow{align-items:flex-start;gap:12px}
+.datecol{flex:1 1 0;min-width:0}
+.datecol label.f{display:block;margin:0 0 6px;font-size:13px;
+  color:var(--grey);font-weight:600}
+.datecol .datewrap{flex-direction:column;align-items:stretch;gap:6px}
+.datecol .datewrap .field{flex:none;width:100%;min-width:0;height:44px}
+.datecol .dateclear{align-self:flex-start;padding:5px 12px}
 </style>
 </head>
 <body>
@@ -952,8 +979,8 @@ html[lang="en"] .listseg button{font-size:13px}
  <button data-nav="print"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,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"></span><span data-navlabel="navPrint">打印</span></button>
  <button data-nav="settings"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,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"></span><span data-navlabel="navSettings">设置</span></button>
 </nav>
-<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
-<div id="viewer"><img id="viewerImg" alt="" decoding="async"><div class="bar"><button id="viewerPrev">‹</button><span id="viewerCount"></span><button id="viewerNext">›</button><button id="viewerClose">✕</button></div></div>
+<div class="overlay" id="overlay" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
+<div id="viewer" aria-hidden="true"><img id="viewerImg" alt="" decoding="async"><div class="bar"><button id="viewerPrev">‹</button><span id="viewerCount"></span><button id="viewerNext">›</button><button id="viewerClose">✕</button></div></div>
 <div id="updateBanner" role="status"></div>
 <div id="toast"></div>
 <div id="printArea"></div>
@@ -966,7 +993,7 @@ html[lang="en"] .listseg button{font-size:13px}
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "72"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-72 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
+const APP_VERSION = "73"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v1-73 同步）；显示版本仍为 v1。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅主人兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -1373,7 +1400,11 @@ function intakeToJson(r){
     photoDriveNamesJson:r.photoDriveNamesJson, photoDriveIdsJson:r.photoDriveIdsJson,
     createdBy:r.createdBy, createdByEmail:r.createdByEmail||"", tags:normalizeTags(r.tags), trackingNo:r.trackingNo,
     deleted:!!r.deleted, deletedAt:Number(r.deletedAt)||0,
-    appendNotesJson:JSON.stringify(parseAppendNotes(r.appendNotesJson)) };
+    appendNotesJson:JSON.stringify(parseAppendNotes(r.appendNotesJson)),
+    /* cache73: creation time for newest-first list order. Only sent
+       when known (>0) so legacy records stay byte-identical on the
+       wire; older app/web versions ignore the extra field. */
+    ...(Number(r.createdAt)>0 ? { createdAt:Number(r.createdAt) } : {}) };
 }
 function intakeFromJson(o){
   if(!o || typeof o!=="object") return null;
@@ -1396,7 +1427,7 @@ function intakeFromJson(o){
     createdBy:String(o.createdBy||"").slice(0,80), createdByEmail:String(o.createdByEmail||""), tags:normalizeTags(o.tags||""),
     trackingNo:String(o.trackingNo||""),
     deleted:(o.deleted===true||o.deleted===1||o.deleted==="true"),
-    deletedAt:Number(o.deletedAt)||0,
+    deletedAt:Number(o.deletedAt)||0, createdAt:Number(o.createdAt)||0,
     appendNotesJson:JSON.stringify(parseAppendNotes(o.appendNotesJson))
   };
   ensureIdentity(r);
@@ -1467,6 +1498,7 @@ function canonicalIntake(r){
   o.appendNotesJson=JSON.stringify(parseAppendNotes(o.appendNotesJson)
     .sort((a,b)=>String(a.id).localeCompare(String(b.id))));
   delete o.driveUploaded;
+  delete o.createdAt; // cache73 sort-only; old versions drop it, never a mismatch
   return o;
 }
 function syncFingerprint(records, badRawIntakes){
@@ -1586,6 +1618,7 @@ function mergeSharedIntoLocal(shared, remoteDeletedTimes){
     const mergedNotes = local ? mergeAppendNotesJson(local.appendNotesJson, sr.appendNotesJson) : null;
     if(!local){ S.records.push(sr); localByUuid.set(sr.uuid,sr); inserted++; }
     else if(sr.updatedAt > local.updatedAt){
+      if(!sr.createdAt && local.createdAt) sr.createdAt = local.createdAt;
       if(!sr.trackingNo) sr.trackingNo = local.trackingNo;
       const lp=parseArr(local.photosJson), sp=parseArr(sr.photosJson);
       if(lp.length===sp.length && lp.length) sr.photosJson = local.photosJson;
@@ -1609,6 +1642,7 @@ function mergeSharedIntoLocal(shared, remoteDeletedTimes){
       while(mIds.length<count) mIds.push("");
       let changed=false;
       for(let i=0;i<count;i++) if(!mIds[i] && mNames[i] && byName[mNames[i]]){ mIds[i]=byName[mNames[i]]; changed=true; }
+      if(!local.createdAt && sr.createdAt) local.createdAt = sr.createdAt;
       if(!local.trackingNo && sr.trackingNo){ local.trackingNo=sr.trackingNo; changed=true; }
       local.appendNotesJson=mergedNotes;
       if(changed){ local.photoDriveNamesJson=JSON.stringify(mNames);
@@ -1895,7 +1929,14 @@ function initAuth(){
   };
   tryInit();
 }
-function trySilentAuth(){
+function trySilentAuth(fromUser){
+  /* cache73: in iOS Home-Screen (standalone) mode the GIS silent
+     (prompt:"none") attempt runs in a hidden iframe/popup that can
+     hang invisibly over the record list and swallow every tap, and
+     its callback may never return to the standalone context. Never
+     fire it automatically there; an explicit user retry （重试同步）
+     may still try. Safari behaviour is unchanged. */
+  if(!fromUser && typeof isStandalone==="function" && isStandalone()) return false;
   if(isLoggedIn() || !S.email || !tokenClient || silentAuthTried || silentAuthPending) return false;
   silentAuthTried = true; silentAuthPending = true; renderAll();
   try{ tokenClient.requestAccessToken({ prompt:"none", login_hint:S.email }); }
@@ -3060,7 +3101,7 @@ function syncNow(showToast=true){
   return syncPromise;
 }
 async function doSyncNow(showToast=true){
-  if(!isLoggedIn()){ if(trySilentAuth()) return false;
+  if(!isLoggedIn()){ if(trySilentAuth(showToast)) return false;
     if(showToast) toast(t("loginFirstSettings")); return false; }
   if(!S.usernameCreated && !showToast
      && Date.now()-lastIdentityDiscoveryAt<10*60*1000) return false;
@@ -3328,11 +3369,22 @@ function renderAll(opts){
     renderList();
   if($("pageSettings").classList.contains("on")) renderSettings();
 }
+/* cache73 newest on top: month groups stay newest-month-first (so a
+   month heading never repeats), and INSIDE each month the newest
+   CREATED record is first. Creation time (not updatedAt) is the key,
+   so editing an old record never makes it jump to the top; legacy
+   records without createdAt fall back to updatedAt. Priority is only
+   a tie-break now, then updatedAt, then uuid for a stable order.
+   Applies to both 进行中 / 已完成 tabs (same filtered set). */
+function recordCreatedAt(r){
+  return Number(r && r.createdAt) || Number(r && r.updatedAt) || 0; }
 function sortedRecords(list){
   return [...list].sort((a,b)=>{
     const mk=monthKey(b).localeCompare(monthKey(a)); if(mk) return mk;
+    const cr=recordCreatedAt(b)-recordCreatedAt(a); if(cr) return cr;
     const pr=(PRIO_RANK[a.priority]??3)-(PRIO_RANK[b.priority]??3); if(pr) return pr;
-    return (b.updatedAt||0)-(a.updatedAt||0); });
+    const up=(b.updatedAt||0)-(a.updatedAt||0); if(up) return up;
+    return String(a.uuid||"").localeCompare(String(b.uuid||"")); });
 }
 /* cache70 已完成 section helpers. 已寄回 = completed. */
 function isCompletedRecord(r){ return !!r && r.status==="已寄回"; }
@@ -3375,7 +3427,7 @@ function filteredRecords(){
        regardless of tab; a specific status filter wins over the tab
        （已寄回 = completed, any other status = 进行中 — selecting it
        also syncs the segmented control, see openFilter). 全部
-       respects the tab. Month grouping / priority sort / select /
+       respects the tab. Month grouping / newest-first sort / select /
        share / print all operate on this displayed set. */
     if(!q && filter.status==="全部"){
       if(listTab==="completed" ? !isCompletedRecord(r) : isCompletedRecord(r))
@@ -3562,7 +3614,7 @@ function bindCards(box, byUuid){
       if(selectMode || e.pointerType==="mouse") return; // long-press menu in both themes
       lpX=e.clientX; lpY=e.clientY; lpClear();
       lpTimer=setTimeout(()=>{ lpTimer=null; lpFiredAt=Date.now();
-        openRecordMenu(r); },500);
+        card._lpFiredAt=lpFiredAt; openRecordMenu(r); },500);
     });
     card.addEventListener("pointermove",e=>{
       if(lpTimer && Math.hypot(e.clientX-lpX,e.clientY-lpY)>10) lpClear(); });
@@ -3570,18 +3622,13 @@ function bindCards(box, byUuid){
       card.addEventListener(ev,lpClear));
     card.addEventListener("contextmenu",e=>{
       if(selectMode) return;
-      e.preventDefault(); lpFiredAt=Date.now(); openRecordMenu(r);
+      e.preventDefault(); lpFiredAt=Date.now(); card._lpFiredAt=lpFiredAt;
+      openRecordMenu(r);
     });
-    card.addEventListener("click",e=>{
-      if(Date.now()-lpFiredAt<700) return;
-      if(selectMode){
-        if(e.target.closest(".cardcheck")) return; // 勾选框（含 label）自己处理 change，不重复切换
-        toggleSelected(r.uuid); return;
-      }
-      if(e.target.closest("[data-qr]")){ openQrDialog(r); return; }
-      if(e.target.closest("[data-photo]") && photoCount(r)){ openViewer(r,0); return; }
-      openEdit(r);
-    });
+    /* cache73: card taps are handled by ONE delegated listener on
+       #recordList (below), not per-card listeners, so a tap can
+       never be lost because a card node was rebound, replaced by
+       the atomic list swap, or bound while detached. */
     lazyCardWork(card, ()=>{
       try{ QrCode.draw(card.querySelector(".cardqr canvas"), trackingDisplay(r)); }catch(e){}
       if(card.querySelector(".thumb img")) return; // cached thumb already shown
@@ -3596,6 +3643,21 @@ function bindCards(box, byUuid){
     });
   });
 }
+/* cache73 delegated card tap (see bindCards note). */
+$("recordList").addEventListener("click",e=>{
+  const card=e.target.closest ? e.target.closest(".card") : null;
+  if(!card || !$("recordList").contains(card)) return;
+  if(Date.now()-(card._lpFiredAt||0)<700) return; // long-press menu just opened
+  const r=S.records.find(x=>x.uuid===card.dataset.uuid);
+  if(!r) return;
+  if(selectMode){
+    if(e.target.closest(".cardcheck")) return; // 勾选框（含 label）自己处理 change，不重复切换
+    toggleSelected(r.uuid); return;
+  }
+  if(e.target.closest("[data-qr]")){ openQrDialog(r); return; }
+  if(e.target.closest("[data-photo]") && photoCount(r)){ openViewer(r,0); return; }
+  openEdit(r);
+});
 /* cache70 flicker fix: the list is built in a detached holder and
    swapped in with one replaceChildren - the old list is never blanked
    first, so a slow QR/photo bind or a build error cannot flash an
@@ -3614,7 +3676,7 @@ function listRenderKey(list, shownCount){
     LANG, THEME, selectMode, [...selectedUuids].sort(),
     isLoggedIn(), S.email||"", boundUsername(), noteSeenVersion,
     list.length, shownCount, emptyKind,
-    slice.map(r=>[r.uuid,r.updatedAt,r.deleted?1:0,r.status,r.priority,
+    slice.map(r=>[r.uuid,r.updatedAt,r.createdAt||0,r.deleted?1:0,r.status,r.priority,
       r.sender,r.model,r.quantity,r.sendDate,r.receiveDate,r.receiver,
       r.trackingNo,r.photosJson,r.photoDriveIdsJson,
       r.photoDriveNamesJson,r.appendNotesJson,r.createdBy,
@@ -3796,6 +3858,7 @@ function openSheet(html, tall=false, extraClass=""){
     sheet.insertBefore(row, sheet.firstChild);
   }
   $("overlay").classList.add("on");
+  $("overlay").setAttribute("aria-hidden","false");
   updateScrollLock();
   closeBtn.onclick=e=>{ e.preventDefault(); e.stopPropagation(); closeSheet(); };
   return sheet;
@@ -3805,6 +3868,11 @@ function closeSheet(){
   if(typeof stopScan==="function") stopScan();
   $("overlay").classList.remove("on");
   $("overlay").classList.remove("bottomsheet-overlay");
+  $("overlay").setAttribute("aria-hidden","true");
+  /* cache73: empty the closed sheet so no stale sheet content (or a
+     leftover .pdfchoice layer inside it) can ever sit invisibly
+     over the record list intercepting taps in standalone mode. */
+  const sheetEl=$("sheet"); sheetEl.className="sheet"; sheetEl.innerHTML="";
   updateScrollLock();
   setNavSel(pageNavName()); // 关掉扫码/打印等弹窗后，高亮回到下面那一页
 }
@@ -3867,8 +3935,26 @@ async function viewerShow(){
     } else toast(t("photoNotInDrive"));
   }catch(e){ toast(t("photoDownloadFailNet")); }
 }
-function openViewer(r,idx){ viewerRec=r; viewerIdx=idx; $("viewer").classList.add("on"); updateScrollLock(); viewerShow(); }
-$("viewerClose").onclick=()=>{ $("viewer").classList.remove("on"); updateScrollLock(); };
+function openViewer(r,idx){ viewerRec=r; viewerIdx=idx; $("viewer").classList.add("on"); $("viewer").setAttribute("aria-hidden","false"); updateScrollLock(); viewerShow(); }
+$("viewerClose").onclick=()=>{ $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); };
+/* cache73 self-heal: if a sheet/viewer is not open, nothing of it may
+   remain over the list (stale content, scroll-lock, body offset).
+   Runs at boot and whenever the app returns to the foreground -
+   the iOS standalone resume path. An OPEN sheet is left untouched. */
+function healOverlays(){
+  if(!$("overlay").classList.contains("on")){
+    $("overlay").classList.remove("bottomsheet-overlay");
+    $("overlay").setAttribute("aria-hidden","true");
+    const sheetEl=$("sheet");
+    if(sheetEl.innerHTML){ sheetEl.className="sheet"; sheetEl.innerHTML=""; }
+    if(identityPromptOpen) identityPromptOpen=false;
+  }
+  if(!$("viewer").classList.contains("on")){
+    $("viewer").setAttribute("aria-hidden","true");
+    $("viewerImg").removeAttribute("src");
+  }
+  updateScrollLock();
+}
 $("viewerPrev").onclick=()=>{ viewerIdx=(viewerIdx-1+photoCount(viewerRec))%photoCount(viewerRec); viewerShow(); };
 $("viewerNext").onclick=()=>{ viewerIdx=(viewerIdx+1)%photoCount(viewerRec); viewerShow(); };
 
@@ -3885,7 +3971,7 @@ function blankRecord(){
   return { sender:"", senderType:"Dealer", model:"", quantity:1, sendDate:"", receiveDate:todayStr(),
     shipMethod:"快递", courier:"", receiver:currentUsername(), note:"", status:"待修",
     priority:"待处理", returnDate:"", returnCourier:"", photosJson:"[]", driveUploaded:0,
-    uuid:newUuid(), updatedAt:0, photoDriveNamesJson:"[]", photoDriveIdsJson:"[]",
+    uuid:newUuid(), updatedAt:0, createdAt:0, photoDriveNamesJson:"[]", photoDriveIdsJson:"[]",
     createdBy:currentUsername(), createdByEmail:S.email||"", tags:"", trackingNo:"", deleted:false, deletedAt:0,
     appendNotesJson:"[]" };
 }
@@ -4175,8 +4261,15 @@ function renderEdit(isExisting){
       +[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(r.quantity===n?" selected":"")+">"+n+"</option>").join("")
       +'<option value="10+"'+(r.quantity>10?" selected":"")+">10+</option></select>"
       +'<input class="field qtyother" id="eQty" type="number" min="1" max="9999" inputmode="numeric" placeholder="'+esc(t("qtyOtherHint"))+'" value="'+(r.quantity>10?r.quantity:"")+'" style="display:'+(r.quantity>10?"block":"none")+'"></div>')
-    +mixRow("📤",t("sendDate"),'<input class="field" id="eSend" type="date" value="'+esc(r.sendDate)+'">')
-    +mixRow("📥",t("receiveDate"),'<input class="field" id="eReceive" type="date" value="'+esc(r.receiveDate)+'">')
+    /* cache73 date order: 收到日期 LEFT, 寄出日期 RIGHT, each with
+       its own label + date input + 清除 button; ids/data binding
+       (eReceive->receiveDate, eSend->sendDate) unchanged. */
+    +'<div class="mix-row daterow">'
+    +'<div class="datecol"><label class="f">📥 '+esc(t("receiveDate"))+'</label>'
+    +'<input class="field" id="eReceive" type="date" value="'+esc(r.receiveDate)+'"></div>'
+    +'<div class="datecol"><label class="f">📤 '+esc(t("sendDate"))+'</label>'
+    +'<input class="field" id="eSend" type="date" value="'+esc(r.sendDate)+'"></div>'
+    +"</div>"
     +mixRow("🚚",t("shipMethod"),chipsHtml("method",METHODS,r.shipMethod),false)
 +'<div id="courierBox" style="display:'+(r.shipMethod==="自己送来"?"none":"block")+'">'
     +mixRow("📦",t("courier"),'<input class="field" id="eCourier" maxlength="80" autocomplete="off" value="'+esc(r.courier)+'">')
@@ -4208,8 +4301,8 @@ function renderEdit(isExisting){
   attachHistory($("eCourier"),"courier",historyValues("returnCourier"));
   attachHistory($("eReceiver"),"receiver");
   attachHistory($("eReturnCourier"),"returnCourier",historyValues("courier"));
-  attachDateClear($("eSend"));
   attachDateClear($("eReceive"));
+  attachDateClear($("eSend"));
   attachDateClear($("eReturnDate"));
   attachClearButton($("eNote"));
   attachClearButton($("eAppendInput"));
@@ -4503,7 +4596,9 @@ function saveEdit(){
   const btn=$("eSave"); if(btn) btn.disabled=true;
   try{
     ensureIdentity(r); r.updatedAt=Date.now();
-    if(!existing){ r.createdBy=currentUsername(); r.createdByEmail=S.email||""; }
+    if(!existing){ r.createdAt=r.updatedAt; // cache73 newest-first key
+      r.createdBy=currentUsername(); r.createdByEmail=S.email||""; }
+    else if(!r.createdAt && existing.createdAt) r.createdAt=existing.createdAt;
     const staged=r._pendingPhotoDeletes||{ids:[],names:[],keys:[]};
     for(const id of staged.ids) if(!S.deletedPhotoIds.includes(id)) S.deletedPhotoIds.push(id);
     for(const n of staged.names) if(!S.deletedPhotoNames.includes(n)) S.deletedPhotoNames.push(n);
@@ -5818,6 +5913,7 @@ window.addEventListener("online",()=>{ renderPendingBar(); if(S.pendingSync) syn
 window.addEventListener("offline",()=>renderPendingBar());
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){ releaseWakeLock(); return; }
+  healOverlays();
   acquireWakeLock();
   checkUrgentNotifications().catch(()=>{});
   if(S.pendingSync && isLoggedIn()) syncNow(false); });
@@ -5845,8 +5941,17 @@ initAuth();
 renderAll();
 tryOpenPendingRecord();
 if(restoredAuth && isLoggedIn()) syncNow(false);
-if(!S.usernameCreated && !S.email)
+/* cache73: never auto-open the identity sheet over the list in iOS
+   Home-Screen (standalone) mode - standalone has its own storage, so
+   this fired on first launch and covered the records, and the Google
+   popup callback may never return to the standalone context, leaving
+   the sheet (or its backdrop) blocking every tap. Records stay
+   tappable; identity is asked only on an action that needs it
+   （新增/保存/追加备注） or from Settings. Safari keeps the prompt. */
+if(!S.usernameCreated && !S.email && !isStandalone())
 setTimeout(()=>promptIdentity(()=>syncNow(true)), 600);
+healOverlays();
+window.addEventListener("pageshow",()=>healOverlays());
 setInterval(()=>{ if(document.hidden) return;
   checkUrgentNotifications().catch(()=>{}); // window catch-up
   if(isLoggedIn() && !syncing) syncNow(false); }, 15*1000);
