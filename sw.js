@@ -1,10 +1,14 @@
-// 叉车记录 web v2.8（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v2-81（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 叉车记录 web v2.9（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
+// 缓存名用独立的 forklift-web-v2-83（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v2-81";
+const CACHE = "forklift-web-v2-83";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache82: reload bypasses the HTTP cache, so an old
+  // index.html can never be stored as the new shell.
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys =>
@@ -39,9 +43,17 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
+  // cache82: network-first with a 4s timeout - a very slow
+  // (but not offline) network falls back to the cached
+  // shell instead of spinning forever.
+  const network = Promise.race([
+    fetch(e.request.url, { cache: "no-store" }),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("sw-timeout")), 4000))
+  ]);
   e.respondWith(
-    // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线才用缓存外壳
-    fetch(e.request.url, { cache: "no-store" }).then(resp => {
+    // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线/超时才用缓存外壳
+    network.then(resp => {
       if (resp.ok) {
         const copy = resp.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
