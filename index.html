@@ -7,7 +7,7 @@
 <title>叉车记录</title>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
-<meta name="app-version" content="84">
+<meta name="app-version" content="83">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -1056,65 +1056,6 @@ nav.bottom{top:calc(100vh - 69px - env(safe-area-inset-bottom));top:calc(100dvh 
 .cardcheck{width:48px;min-height:48px;justify-content:center}
 .btn{position:relative}.btn::before{content:"";position:absolute;inset:-2px 0}
 .batchbar .btn::before{inset:-6px 0}
-/* cache84: Web record list only, style 1 engineering blueprint.
-   Grid/border rgba copied verbatim from 01-记录列表.html.
-   Fonts: no WebFont (CSP font-src 'self' data:); named families
-   first, iPhone falls back to PingFang SC / ui-monospace. */
-body:has(#pageList.on){background-color:#0E2236;color:#E8F1F8;
- background-image:linear-gradient(rgba(150,200,235,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,235,.07) 1px,transparent 1px),linear-gradient(rgba(150,200,235,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(150,200,235,.035) 1px,transparent 1px);
- background-size:80px 80px,80px 80px,16px 16px,16px 16px;
- font-family:"Noto Sans CJK SC","Noto Sans CJK","PingFang SC",-apple-system,sans-serif}
-body:has(#pageList.on) header{background:transparent;border-bottom:0;color:#E8F1F8;padding:calc(10px + env(safe-area-inset-top)) 20px 0;max-width:640px;margin:0 auto}
-body:has(#pageList.on) header .title{font-size:28px;font-weight:700;letter-spacing:.5px;line-height:1.15;color:#fff}
-body:has(#pageList.on) header .title::before{content:"FORKLIFT SERVICE LOG · 维修车间";display:block;font-family:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;letter-spacing:2.4px;color:#8FB3CF;font-weight:500;margin-bottom:6px}
-body:has(#pageList.on) main{padding:0 20px 18px}
-#pageList .searchrow{background:transparent;box-shadow:none;border-radius:0;padding:0;margin-top:20px}
-#pageList .search{height:48px;border:1px solid rgba(150,200,235,.38);border-radius:4px;background:rgba(255,255,255,.03);color:#fff;font-size:14px;padding:0 16px}
-#pageList .search::placeholder{color:#8FB3CF}
-#pageList .searchclear{background:transparent;color:#8FB3CF}
-#pageList .listseg{background:transparent;border-radius:0;padding:0;gap:0;margin-top:18px;border-bottom:1px solid rgba(150,200,235,.25)}
-#pageList .listseg button{height:auto;padding:0 0 12px;border-radius:0;background:transparent;color:#8FB3CF;font-size:15px;font-weight:400;position:relative;box-shadow:none}
-#pageList .listseg button.sel{background:transparent;color:#fff;font-weight:700;box-shadow:none}
-#pageList .listseg button.sel::after{content:"";position:absolute;left:24px;right:24px;bottom:-1px;height:3px;background:#F2B33D}
-#pageList .countline{margin:16px 0 0;font-size:13px;color:#B9D2E4}
-#pageList .countline .fsum{color:#F2B33D}
-#pageList .listbtns{gap:12px;margin-top:14px}
-#pageList .listbtns .sharepill,#pageList .listbtns .filterbtn{flex:1 1 0;height:40px;border:1px solid rgba(150,200,235,.38);border-radius:4px;background:transparent;color:#DCEAF4;font-size:13px;font-weight:400;justify-content:center}
-#pageList .listbtns .filterbtn.active{color:#F2B33D;border-color:#F2B33D}
-#pageList .dayhead{padding:22px 0 14px}
-#pageList .daybar{height:auto;padding:0;background:transparent;border-radius:0;gap:12px}
-#pageList .daycal{display:none}
-#pageList .daydatetext{font-family:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;font-weight:400;color:#F2B33D;letter-spacing:.5px}
-#pageList .daybar::after{content:"";flex:1;height:1px;background:rgba(150,200,235,.22)}
-#pageList .card{position:relative;border:1px solid rgba(150,200,235,.32);border-left:4px solid #8FB3CF;border-radius:4px;background:rgba(255,255,255,.035);box-shadow:none;padding:16px 16px 14px;margin-bottom:16px;color:#E8F1F8;overflow:hidden}
-#pageList .card:has(.prio-urgent){border-left-color:#FF6B5E}
-#pageList .card:has(.prio-soon){border-left-color:#F2B33D}
-#pageList .card:has(.prio-slow){border-left-color:#6FD3A3}
-#pageList .card.selected{outline:2px solid #F2B33D;outline-offset:-2px}
-#pageList .thumb,#pageList .cardqr,#pageList .cardchev{display:none}
-#pageList .cardmain{padding-top:0}
-#pageList .sender{font-size:17px;font-weight:700;color:#fff;line-height:1.35}
-#pageList .model{margin-top:6px;font-size:14px;color:#C6DBEA}
-#pageList .qtyline{margin-top:12px;gap:10px;font-size:13px}
-#pageList .prio{font-size:13px;font-weight:600;margin-top:0}
-#pageList .prio-urgent{color:#FF6B5E}#pageList .prio-soon{color:#F2B33D}
-#pageList .prio-slow{color:#6FD3A3}#pageList .prio-pending{color:#8FB3CF}
-#pageList .qty{font-size:13px;color:#9FBED4;margin-top:0}
-#pageList .itemsdonebadge{background:transparent;color:#6FD3A3;font-size:12px;font-weight:600;padding:0;margin-top:6px;border-radius:0}
-#pageList .cardbottom{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(150,200,235,.25)}
-#pageList .meta,#pageList .photoline{font-family:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;color:#9FBED4;line-height:1.55}
-#pageList .appendnoteline{color:#F2B33D}
-#pageList .empty{background:rgba(255,255,255,.035);border:1px solid rgba(150,200,235,.32);border-radius:4px;color:#9FBED4;margin-top:16px}
-#pageList .authbar{background:rgba(255,107,94,.12);border:1px solid rgba(255,138,128,.55);border-radius:4px;color:#FFD9D5;margin-top:16px}
-#pageList .authbar .authtitle{color:#FF8A80}
-#pageList .authbar button{background:#FF6B5E;border-radius:4px}
-#pageList .pendingbar,#pageList .installbar,#pageList .batchbar{background:rgba(255,255,255,.035);border:1px solid rgba(150,200,235,.32);border-radius:4px;color:#DCEAF4;box-shadow:none}
-body:has(#pageList.on) nav.bottom{background:#0B1C2E;border-top:1px solid rgba(150,200,235,.22);box-shadow:none}
-body:has(#pageList.on) nav.bottom button{color:#7FA3BE;font-size:11px;border-radius:0}
-body:has(#pageList.on) nav.bottom button.sel{background:transparent;color:#F2B33D}
-body:has(#pageList.on) nav.bottom button .ic img{filter:brightness(0) invert(.72) sepia(.25) saturate(2) hue-rotate(175deg)}
-body:has(#pageList.on) nav.bottom button.sel .ic img{filter:brightness(0) invert(.78) sepia(.85) saturate(6) hue-rotate(2deg)}
-body:has(#pageList.on) .pluscircle{width:52px;height:52px;border-radius:6px;background:#F2B33D;color:#0E2236;border:0;box-shadow:0 0 0 6px #0B1C2E;font-weight:700}
 </style>
 </head>
 <body>
@@ -1164,7 +1105,7 @@ body:has(#pageList.on) .pluscircle{width:52px;height:52px;border-radius:6px;back
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "84"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "83"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-83 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
