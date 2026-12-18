@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="94">
+<meta name="app-version" content="95">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -501,7 +501,7 @@ html[lang="en"] .chips[data-chips="priority"] .chip{font-size:11px;letter-spacin
 .sheethead{display:flex;align-items:center;gap:12px;min-height:34px}
 .sheet h3.sheethead{margin:0 2px 12px;padding-right:0;min-height:34px}
 .sheethead-empty{margin:0 0 12px}
-.sheet .sheetclose{position:static;top:auto;right:auto;margin-left:auto;flex:none;
+.sheet .sheetclose{position:relative;top:auto;right:auto;margin-left:auto;flex:none;
   width:34px;height:34px;border-radius:50%;background:#e9e9ee;color:#555;
   display:grid;place-items:center;line-height:0;padding:0;border:0;cursor:pointer;
   -webkit-appearance:none;appearance:none}
@@ -803,6 +803,11 @@ body.theme-i .settings .mix-ic,body.theme-i .record-menu .mix-ic{border-radius:9
 /* i风格 bottom-sheet dialogs: dim backdrop, sheet hugs the bottom
    (above the nav), grab handle, slide-up. */
 body.theme-i .overlay.bottomsheet-overlay{background:rgba(0,0,0,.38)}
+/* v3.11 fix: 画廊卡片 (theme-p) 的底部弹窗与其他风格一致，从底部滑出 */
+body.theme-p .overlay.bottomsheet-overlay{background:rgba(0,0,0,.32);align-items:flex-end}
+body.theme-p .sheet.bottomsheet{height:auto;max-height:92%;width:100%;
+  border-radius:24px 24px 0 0;padding-top:10px;
+  animation:sheetUp .32s cubic-bezier(.22,.9,.28,1) both}
 body.theme-i .sheet.bottomsheet{height:auto;max-height:92%;
   border-radius:24px 24px 0 0;padding-top:10px;
   animation:sheetUp .32s cubic-bezier(.22,.9,.28,1) both}
@@ -2341,7 +2346,7 @@ main {
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "94"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "95"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -5775,7 +5780,7 @@ function renderList(){
   const ctxBar=$("activeContextBar");
   if(ctxBar){
     const chips=[];
-    if(listTab==="completed") chips.push('<button type="button" class="ctx-chip" id="ctxExitCompleted">'+esc(t("completed"))+' ('+list.length+') ✕</button>');
+    if(listTab==="completed") chips.push('<button type="button" class="ctx-chip" id="ctxExitCompleted">'+esc(t("tabCompleted"))+' ('+list.length+') ✕</button>');
     if(sum) chips.push('<button type="button" class="ctx-chip ctx-filter" id="ctxFilterChip">'+SVG_IC.filter+'<span>'+esc(sum)+'</span></button>');
     if(chips.length){
       ctxBar.style.display="flex";
@@ -8183,7 +8188,7 @@ function openOptionsSheet(){
   const compCount = activeRecords().filter(r=>isCompletedRecord(r)).length;
   const actCount = activeRecords().filter(r=>!isCompletedRecord(r)).length;
   const items = [
-    { id:"optCompleted", ic:SVG_IC.checkCircle, lbl: listTab==="completed" ? t("inProgress")+" ("+actCount+")" : t("completed")+" ("+compCount+")", active: listTab==="completed" },
+    { id:"optCompleted", ic:SVG_IC.checkCircle, lbl: listTab==="completed" ? t("tabInProgress")+" ("+actCount+")" : t("tabCompleted")+" ("+compCount+")", active: listTab==="completed" },
     { id:"optSearch", ic:SVG_IC.search, lbl: LANG==="en" ? "Search" : "搜索", active: !!$("searchBox").value.trim() },
     { id:"optFilter", ic:SVG_IC.filter, lbl: t("filter"), active: !!filterSummary() },
     { id:"optShare", ic:SVG_IC.share, lbl: t("share"), active: false },
