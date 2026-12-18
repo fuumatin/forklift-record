@@ -5,9 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://www.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
-<meta name="app-version" content="83">
+<meta name="theme-color" id="metaThemeColor" content="#ECECE9">
+<meta name="app-version" content="94">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -1056,19 +1055,1251 @@ nav.bottom{top:calc(100vh - 69px - env(safe-area-inset-bottom));top:calc(100dvh 
 .cardcheck{width:48px;min-height:48px;justify-content:center}
 .btn{position:relative}.btn::before{content:"";position:absolute;inset:-2px 0}
 .batchbar .btn::before{inset:-6px 0}
+
+/* =====================================================================
+   FORKLIFT REPAIR v3.11 DESIGN SYSTEM — 3 SWITCHABLE THEMES
+   matte (哑光胶囊 default) | swiss (时间轴极简) | gallery (画廊卡片)
+   ===================================================================== */
+:root,
+[data-theme="matte"] {
+  --v-bg: #ECECE9;
+  --v-surface: #FFFFFF;
+  --v-surface-2: #F4F4F1;
+  --v-icon-bg: #F1F1EE;
+  --v-border: #DCDCD7;
+  --v-ink: #141413;
+  --v-muted: #6E6D68;
+  --v-accent: #141413;
+  --v-accent-ink: #FFFFFF;
+  --v-urgent: #E85D04;
+  --v-soon: #D97706;
+  --v-normal: #C8C8C2;
+  --v-danger: #C93B2B;
+  --v-switch-off: #D4D4CE;
+  --v-radius: 16px;
+  --v-btn-radius: 999px;
+  --v-sheet-bg: #FFFFFF;
+  --navy: var(--v-ink);
+  --bg: var(--v-bg);
+  --surface: var(--v-surface);
+  --border: var(--v-border);
+  --muted: var(--v-muted);
+}
+[data-theme="swiss"] {
+  --v-bg: #FAF9F7;
+  --v-surface: #FFFFFF;
+  --v-surface-2: #F4F3EF;
+  --v-icon-bg: #F1F0EC;
+  --v-border: #E4E4E7;
+  --v-ink: #18181B;
+  --v-muted: #71717A;
+  --v-accent: #C2410C;
+  --v-accent-ink: #FFFFFF;
+  --v-urgent: #C2410C;
+  --v-soon: #D97706;
+  --v-normal: #A1A1AA;
+  --v-danger: #B91C1C;
+  --v-switch-off: #D4D4D8;
+  --v-radius: 10px;
+  --v-btn-radius: 10px;
+  --v-sheet-bg: #FAF9F7;
+  --navy: var(--v-ink);
+  --bg: var(--v-bg);
+  --surface: var(--v-surface);
+  --border: var(--v-border);
+  --muted: var(--v-muted);
+}
+[data-theme="gallery"] {
+  --v-bg: #FFFFFF;
+  --v-surface: #F5F5F7;
+  --v-surface-2: #EFEFF2;
+  --v-icon-bg: #FFFFFF;
+  --v-border: #E5E5EA;
+  --v-ink: #111111;
+  --v-muted: #6E6E73;
+  --v-accent: #111111;
+  --v-accent-ink: #FFFFFF;
+  --v-urgent: #DC2626;
+  --v-soon: #D97706;
+  --v-normal: #9CA3AF;
+  --v-danger: #DC2626;
+  --v-switch-off: #D9D9DE;
+  --v-radius: 18px;
+  --v-btn-radius: 999px;
+  --v-sheet-bg: #FFFFFF;
+  --navy: var(--v-ink);
+  --bg: var(--v-bg);
+  --surface: var(--v-surface);
+  --border: var(--v-border);
+  --muted: var(--v-muted);
+}
+
+html, body {
+  background: var(--v-bg) !important;
+  color: var(--v-ink) !important;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+}
+body[data-page="edit"],
+body[data-page="settings"] {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important;
+}
+body[data-page="edit"] #appHeader,
+body[data-page="settings"] #appHeader,
+body[data-page="edit"] #bottomNav,
+body[data-page="settings"] #bottomNav,
+body[data-page="edit"] .navstrip,
+body[data-page="settings"] .navstrip {
+  display: none !important;
+}
+
+#appHeader {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--v-bg) !important;
+  color: var(--v-ink) !important;
+  border-bottom: 1px solid transparent;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 10px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+[data-theme="swiss"] #appHeader {
+  border-bottom-color: var(--v-border);
+}
+#appHeader .title {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: var(--v-ink) !important;
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6px 16px 24px !important;
+}
+
+.listseg, .listbtns, .countline, .navstrip {
+  display: none !important;
+}
+
+.authbar {
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  color: var(--v-ink) !important;
+  border-radius: var(--v-radius) !important;
+  padding: 10px 12px !important;
+  margin: 0 0 14px !important;
+  box-shadow: none !important;
+}
+.authbar .authicon {
+  background: var(--v-urgent) !important;
+  color: #fff !important;
+  width: 22px; height: 22px; font-size: 13px;
+}
+.authbar .authtitle { color: var(--v-ink) !important; font-size: 13px !important; }
+.authbar .authbody { color: var(--v-muted) !important; font-size: 12px !important; }
+.authbar button {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  border-radius: var(--v-btn-radius) !important;
+  border: none !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.pendingbar, .installbar {
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  color: var(--v-ink) !important;
+  border-radius: var(--v-radius) !important;
+  margin: 0 0 12px !important;
+}
+
+.searchrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px !important;
+}
+.searchwrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.searchic {
+  position: absolute;
+  left: 12px;
+  color: var(--v-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
+.searchrow .search {
+  width: 100%;
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-btn-radius) !important;
+  color: var(--v-ink) !important;
+  padding: 10px 36px 10px 36px !important;
+  font-size: 14px !important;
+  height: 42px;
+}
+[data-theme="gallery"] .searchrow .search {
+  border-color: transparent !important;
+  background: var(--v-surface) !important;
+}
+.searchrow .searchclear {
+  position: absolute;
+  right: 8px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: var(--v-surface-2);
+  color: var(--v-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.searchcancel {
+  border: none;
+  background: transparent;
+  color: var(--v-ink);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.active-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.ctx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  color: var(--v-ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ctx-chip svg { width: 14px; height: 14px; }
+
+.batchbar {
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-radius) !important;
+  padding: 10px 12px !important;
+  margin: 0 0 14px !important;
+  gap: 8px !important;
+  align-items: center;
+}
+.batchbar .batchcount {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--v-ink);
+  flex: 1;
+}
+.batchbar .btn {
+  width: auto !important;
+  padding: 7px 12px !important;
+  font-size: 13px !important;
+  min-height: 34px !important;
+}
+
+.pdot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pdot.dot-urgent { background: var(--v-urgent); }
+.pdot.dot-soon { background: var(--v-soon); }
+.pdot.dot-low { background: #16A34A; }
+.pdot.dot-todo { background: var(--v-normal); }
+
+.st-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--v-border);
+  background: var(--v-surface-2);
+  color: var(--v-ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.st-pill.st-repairing { border-color: rgba(217,119,6,0.35); color: #B45309; background: rgba(217,119,6,0.08); }
+.st-pill.st-repaired { border-color: rgba(22,163,74,0.32); color: #15803D; background: rgba(22,163,74,0.08); }
+.st-pill.st-returned { border-color: var(--v-border); color: var(--v-muted); background: var(--v-surface-2); }
+
+.dayhead {
+  margin: 20px 0 10px !important;
+  padding: 0 2px !important;
+  background: none !important;
+}
+.dayhead .daydatetext {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-muted) !important;
+}
+[data-theme="swiss"] .dayhead {
+  border-bottom: 1px solid var(--v-border);
+  padding-bottom: 6px !important;
+  margin-bottom: 0 !important;
+}
+
+.thumb { width: auto !important; height: auto !important; flex-shrink: 0; }
+.thumbphoto {
+  width: 58px; height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--v-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+}
+.thumbphoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbphoto .ph {
+  color: var(--v-muted);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.55;
+}
+
+/* THEME 1: MATTE */
+.hero-matte {
+  display: grid !important;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 158px;
+  border-radius: 20px !important;
+  overflow: hidden;
+  background: #141413 !important;
+  border: 1px solid #141413 !important;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  box-shadow: 0 8px 24px rgba(20,20,19,0.08) !important;
+  position: relative;
+}
+.hero-matte-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+  min-width: 0;
+}
+.hero-matte .hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.75);
+}
+.hero-matte .hero-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #FFFFFF;
+  margin-top: 8px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.hero-matte .hero-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.72);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-matte .hero-foot {
+  margin-top: 12px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+}
+.hero-matte-media {
+  position: relative;
+  min-height: 158px;
+  background: #232321;
+}
+.hero-matte-media .thumb,
+.hero-matte-media .thumbphoto {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: #232321;
+}
+.hero-matte-media .thumbphoto .ph { color: rgba(255,255,255,0.35); }
+
+.matte-card {
+  position: relative;
+  background: #FFFFFF !important;
+  border: 1px solid #DCDCD7 !important;
+  border-radius: 16px !important;
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: none !important;
+  display: flex !important;
+}
+.matte-card.selected {
+  border-color: #141413 !important;
+  box-shadow: 0 0 0 1px #141413 !important;
+}
+.matte-bar {
+  width: 3px;
+  flex-shrink: 0;
+  background: var(--v-normal);
+}
+.matte-card.prio-urgent .matte-bar { background: var(--v-urgent); }
+.matte-card.prio-soon .matte-bar { background: var(--v-soon); }
+.matte-card.prio-slow .matte-bar { background: #16A34A; }
+.matte-inner {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 14px 14px 13px;
+}
+.matte-card .cardtop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.matte-card .cardmain { flex: 1; min-width: 0; }
+.matte-card .cardhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.matte-card .sender {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--v-ink) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.matte-card .model {
+  font-size: 13px !important;
+  color: var(--v-muted) !important;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.matte-card .qtyline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--v-muted);
+  flex-wrap: wrap;
+}
+.matte-card .prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  color: var(--v-ink) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+}
+.matte-card .meta-inline {
+  color: var(--v-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardqr-btn {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--v-border);
+  background: var(--v-surface-2);
+  color: var(--v-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* THEME 2: SWISS */
+.swiss-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--v-border);
+  border-bottom: 1px solid var(--v-border);
+  margin: 0 0 16px;
+}
+.sw-stat {
+  padding: 12px 8px;
+  text-align: center;
+}
+.sw-stat + .sw-stat {
+  border-left: 1px solid var(--v-border);
+}
+.sw-stat-n {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--v-ink);
+}
+.sw-stat-urgent .sw-stat-n { color: var(--v-urgent); }
+.sw-stat-l {
+  font-size: 11px;
+  color: var(--v-muted);
+  margin-top: 4px;
+}
+.hero-swiss {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0 18px !important;
+  margin: 0 0 6px !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--v-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.hero-sw-main { flex: 1; min-width: 0; }
+.hero-swiss .hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600; color: var(--v-urgent);
+}
+.hero-swiss .hero-title {
+  font-size: 19px; font-weight: 700; color: var(--v-ink);
+  margin-top: 4px; line-height: 1.25;
+}
+.hero-swiss .hero-sub {
+  font-size: 13px; color: var(--v-muted); margin-top: 4px;
+}
+.hero-swiss .hero-foot {
+  display: flex; align-items: center; gap: 8px; margin-top: 10px;
+}
+.hero-swiss .hero-date { font-size: 12px; color: var(--v-muted); }
+.hero-swiss .thumbphoto {
+  width: 88px !important; height: 88px !important;
+  border-radius: 10px !important;
+}
+
+.sw-row {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--v-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.sw-row.selected { background: rgba(194,65,12,0.05) !important; }
+.sw-rail {
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+.sw-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--v-normal);
+  flex-shrink: 0;
+}
+.sw-row.prio-urgent .sw-dot { background: var(--v-urgent); }
+.sw-row.prio-soon .sw-dot { background: var(--v-soon); }
+.sw-row.prio-slow .sw-dot { background: #16A34A; }
+.sw-line {
+  width: 1px;
+  flex: 1;
+  background: var(--v-border);
+  margin-top: 6px;
+  min-height: 24px;
+}
+.sw-body { flex: 1; min-width: 0; }
+.sw-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.sw-row .sender {
+  font-size: 15px !important; font-weight: 700 !important; color: var(--v-ink) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sw-row .model {
+  font-size: 13px !important; color: var(--v-muted) !important; margin-top: 3px;
+}
+.sw-row .meta {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  font-size: 11px !important; color: var(--v-muted) !important; margin-top: 6px;
+}
+.sw-row .thumbphoto {
+  width: 52px !important; height: 52px !important;
+  border-radius: 8px !important;
+}
+
+/* THEME 3: GALLERY */
+.hero-gallery {
+  position: relative;
+  height: 216px;
+  border-radius: 20px !important;
+  overflow: hidden;
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: #1C1C1E !important;
+  box-shadow: none !important;
+}
+.hero-gallery .thumb,
+.hero-gallery .thumbphoto {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: #2C2C2E;
+}
+.hero-gallery .thumbphoto .ph { color: rgba(255,255,255,0.35); }
+.hero-gal-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.06) 20%, rgba(0,0,0,0.72) 100%);
+  pointer-events: none;
+}
+.hero-gal-overlay {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 16px;
+  color: #FFFFFF;
+}
+.hero-gal-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px;
+}
+.hero-gal-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hero-gal-date { font-size: 11px; opacity: 0.85; }
+.hero-gal-title {
+  font-size: 20px; font-weight: 700; line-height: 1.25;
+}
+.hero-gal-sub {
+  font-size: 13px; opacity: 0.85; margin-top: 2px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.gal-card {
+  position: relative;
+  background: #F5F5F7 !important;
+  border: none !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column;
+}
+.gal-card.selected {
+  box-shadow: 0 0 0 2px #111111 !important;
+}
+.gal-card .cardcheck {
+  position: absolute; top: 8px; left: 8px; z-index: 3;
+  background: rgba(255,255,255,0.92); border-radius: 8px; padding: 3px;
+}
+.gal-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #E8E8ED;
+}
+.gal-media .thumb,
+.gal-media .thumbphoto {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background: #E8E8ED;
+}
+.gal-prio-pill {
+  position: absolute;
+  top: 8px; right: 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.92);
+  color: #111111;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.gal-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gal-body .sender {
+  font-size: 15px !important; font-weight: 700 !important; color: #111111 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gal-body .model {
+  font-size: 12px !important; color: #6E6E73 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gal-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-top: 4px;
+}
+.gal-date { font-size: 11px; color: #6E6E73; }
+.hero-check {
+  position: absolute; top: 10px; left: 10px; z-index: 4;
+  background: rgba(255,255,255,0.92); border-radius: 8px; padding: 3px;
+}
+
+/* BOTTOM BAR */
+#bottomNav.v311-nav {
+  position: fixed !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important;
+  max-width: 640px;
+  margin: 0 auto;
+  z-index: 30;
+  height: auto !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, rgba(236,236,233,0) 0%, var(--v-bg) 32%) !important;
+  border: none !important;
+}
+#bottomNav.v311-nav button {
+  flex: none !important;
+  height: 50px !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  padding: 0 20px !important;
+  width: auto !important;
+}
+#bottomNav.v311-nav .nav-svg {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+[data-theme="matte"] #bottomNav.v311-nav .nav-opt-btn {
+  flex: 1 !important;
+  background: #FFFFFF !important;
+  color: #141413 !important;
+  border: 1px solid #DCDCD7 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 20px rgba(20,20,19,0.06);
+}
+[data-theme="matte"] #bottomNav.v311-nav .nav-add-btn {
+  flex: 1.25 !important;
+  background: #141413 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #141413 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 22px rgba(20,20,19,0.16);
+}
+
+[data-theme="swiss"] #bottomNav.v311-nav {
+  background: rgba(250,249,247,0.95) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid #E4E4E7 !important;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom)) !important;
+}
+[data-theme="swiss"] #bottomNav.v311-nav .nav-opt-btn {
+  flex: 1 !important;
+  background: transparent !important;
+  color: #18181B !important;
+  border: 1px solid #E4E4E7 !important;
+  border-radius: 10px !important;
+}
+[data-theme="swiss"] #bottomNav.v311-nav .nav-add-btn {
+  flex: 1.3 !important;
+  background: #18181B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #18181B !important;
+  border-radius: 10px !important;
+}
+
+[data-theme="gallery"] #bottomNav.v311-nav {
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 36%) !important;
+}
+[data-theme="gallery"] #bottomNav.v311-nav .nav-opt-btn {
+  width: 96px !important;
+  background: #FFFFFF !important;
+  color: #111111 !important;
+  border: 1px solid #E5E5EA !important;
+  border-radius: 14px !important;
+}
+[data-theme="gallery"] #bottomNav.v311-nav .nav-add-btn {
+  flex: 1 !important;
+  background: #111111 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+
+/* TOP BAR FOR EDIT & SETTINGS */
+.v311-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 0 14px;
+  margin-bottom: 4px;
+}
+.v311-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--v-ink);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 6px 8px 6px 0;
+  cursor: pointer;
+}
+.v311-toptitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--v-ink);
+  flex: 1;
+  text-align: center;
+}
+.v311-topacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 56px;
+  justify-content: flex-end;
+}
+.v311-iconbtn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--v-border);
+  background: var(--v-surface);
+  color: var(--v-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+
+/* EDIT PAGE */
+.ed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.v311-sech {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v-muted);
+  letter-spacing: 0.03em;
+  margin: 0 0 8px 2px;
+}
+.v311-seccard {
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-theme="swiss"] .v311-seccard {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--v-border);
+  border-radius: 0;
+  padding: 14px 0 4px;
+}
+[data-theme="gallery"] .v311-seccard {
+  background: #F5F5F7;
+  border: none;
+  border-radius: 18px;
+}
+.ed-field label.f {
+  display: block;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--v-muted) !important;
+  margin: 0 0 6px !important;
+}
+.ed-field .field,
+.sheet .field {
+  width: 100%;
+  background: var(--v-surface-2) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: 12px !important;
+  color: var(--v-ink) !important;
+  padding: 10px 12px !important;
+  font-size: 15px !important;
+}
+[data-theme="gallery"] .ed-field .field {
+  background: #FFFFFF !important;
+  border-color: transparent !important;
+}
+.ed-field.daterow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px !important;
+}
+.chip {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px !important;
+  border-radius: var(--v-btn-radius) !important;
+  border: 1px solid var(--v-border) !important;
+  background: var(--v-surface-2) !important;
+  color: var(--v-ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+[data-theme="gallery"] .chip { background: #FFFFFF !important; }
+.chip.sel {
+  background: var(--v-accent) !important;
+  border-color: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+}
+.photo-act-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.photo-act-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.append-card, .an-item, .append-note-item {
+  background: var(--v-surface-2) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: 12px !important;
+  color: var(--v-ink) !important;
+}
+[data-theme="gallery"] .append-card,
+[data-theme="gallery"] .an-item {
+  background: #FFFFFF !important;
+}
+.qr-seccard { align-items: center; }
+.ed-actions {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ed-sub-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ed-sub-actions > :only-child {
+  grid-column: 1 / -1;
+}
+
+.btn {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  border: 1px solid var(--v-accent) !important;
+  border-radius: var(--v-btn-radius) !important;
+  font-weight: 600 !important;
+  min-height: 46px;
+  padding: 11px 18px !important;
+}
+.btn.white {
+  background: var(--v-surface) !important;
+  color: var(--v-ink) !important;
+  border: 1px solid var(--v-border) !important;
+}
+.btn.red, .btn.ed-del-btn {
+  background: transparent !important;
+  color: var(--v-danger) !important;
+  border: 1px solid rgba(201,59,43,0.32) !important;
+}
+
+/* SETTINGS PAGE */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.set-h {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--v-muted) !important;
+  margin: 16px 0 8px 4px !important;
+  letter-spacing: 0.03em;
+}
+.mix-card {
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-radius) !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+[data-theme="swiss"] .mix-card {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--v-border) !important;
+  border-bottom: 1px solid var(--v-border) !important;
+  border-radius: 0 !important;
+}
+[data-theme="gallery"] .mix-card {
+  background: #F5F5F7 !important;
+  border: none !important;
+  border-radius: 18px !important;
+}
+.mix-row, .mix-rowbtn {
+  border-bottom: 1px solid var(--v-border) !important;
+  padding: 13px 14px !important;
+  background: transparent !important;
+  color: var(--v-ink) !important;
+}
+.mix-row:last-child, .mix-rowbtn:last-child { border-bottom: none !important; }
+.mix-ic {
+  width: 34px !important; height: 34px !important;
+  border-radius: 10px !important;
+  background: var(--v-icon-bg) !important;
+  color: var(--v-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+.account-avatar {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  width: 44px !important; height: 44px !important;
+  border-radius: 50% !important;
+  font-weight: 700 !important;
+}
+.owner-badge {
+  background: var(--v-surface-2) !important;
+  color: var(--v-ink) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+}
+.set-namebtn {
+  background: var(--v-surface-2) !important;
+  color: var(--v-ink) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-btn-radius) !important;
+  font-weight: 600 !important;
+  padding: 7px 12px !important;
+}
+.set-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 12px 0 4px !important;
+}
+.set-search-input {
+  width: 100%;
+  background: var(--v-surface) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-btn-radius) !important;
+  padding: 10px 36px 10px 36px !important;
+  color: var(--v-ink) !important;
+  font-size: 14px !important;
+}
+[data-theme="gallery"] .set-search-input {
+  background: #F5F5F7 !important;
+  border-color: transparent !important;
+}
+.ios-seg.v311-theme-seg {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  background: var(--v-surface-2) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: 12px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  margin-top: 8px;
+}
+.ios-seg.v311-theme-seg button {
+  border: none !important;
+  background: transparent !important;
+  color: var(--v-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  padding: 8px 4px !important;
+  border-radius: 9px !important;
+  cursor: pointer;
+}
+.ios-seg.v311-theme-seg button.sel {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  box-shadow: none !important;
+}
+.set-pill {
+  background: var(--v-surface-2) !important;
+  color: var(--v-ink) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: var(--v-btn-radius) !important;
+}
+.set-pill.sel {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  border-color: var(--v-accent) !important;
+}
+.ios-switch {
+  background: var(--v-switch-off) !important;
+}
+.ios-switch.on {
+  background: var(--v-accent) !important;
+}
+.set-acts {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.set-acts .btn {
+  flex: 1;
+  min-height: 40px;
+  padding: 9px 14px !important;
+  font-size: 14px !important;
+}
+
+/* SHEETS, OPTIONS GRID & FULLSCREEN LIGHTBOX */
+.sheet {
+  background: var(--v-sheet-bg) !important;
+  color: var(--v-ink) !important;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom)) !important;
+}
+.sheet h3 {
+  color: var(--v-ink) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  margin: 0 0 14px !important;
+}
+.opt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.opt-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border-radius: 16px;
+  border: 1px solid var(--v-border);
+  background: var(--v-surface-2);
+  color: var(--v-ink);
+  cursor: pointer;
+}
+.opt-tile.active {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+  color: var(--v-accent-ink);
+}
+.opt-ic { display: inline-flex; }
+.opt-lbl { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; }
+
+#viewer.on {
+  background: rgba(12,12,12,0.96) !important;
+}
+#viewer .bar {
+  background: rgba(20,20,19,0.78) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+
+.ios-seg {
+  background: var(--v-surface-2) !important;
+  border: 1px solid var(--v-border) !important;
+  border-radius: 10px !important;
+}
+.ios-seg button.sel {
+  background: var(--v-accent) !important;
+  color: var(--v-accent-ink) !important;
+  box-shadow: none !important;
+}
+
 </style>
 </head>
 <body>
-<header>
+<header id="appHeader">
  <div class="title" id="appTitle">叉车记录</div>
+ <div class="hdr-right" id="hdrStatus"></div>
 </header>
 <main>
  <section id="pageList" class="page on">
   <div class="authbar" id="authExpiredBar" role="alert"><span class="authicon" aria-hidden="true">!</span><span class="authtext"><span class="authtitle" id="authExpiredTitle"></span><br><span class="authbody" id="authExpiredText"></span></span><button type="button" id="authExpiredBtn">重新登录</button></div>
-  <div class="searchrow">
-   <input class="search" id="searchBox" maxlength="100" placeholder="搜索寄件人 / 型号 / 编号 / 用户">
-   <button type="button" class="searchclear" id="searchClear" aria-label="清除" style="display:none">✕</button>
+  <div class="searchrow" id="searchRow" style="display:none">
+   <div class="searchwrap">
+    <span class="searchic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <input class="search" id="searchBox" maxlength="100" placeholder="搜索寄件人 / 型号 / 编号 / 备注">
+    <button type="button" class="searchclear" id="searchClear" aria-label="清除" style="display:none">✕</button>
+   </div>
+   <button type="button" class="searchcancel" id="searchCancel">取消</button>
   </div>
+  <div class="active-context-bar" id="activeContextBar" style="display:none"></div>
   <div class="listseg" id="listSeg" role="tablist"><button type="button" role="tab" data-listtab="active" class="sel" aria-selected="true">进行中 (0)</button><button type="button" role="tab" data-listtab="completed" aria-selected="false">已完成 (0)</button></div>
   <div class="pendingbar" id="pendingBar" role="status"><span id="pendingText"></span><button type="button" id="pendingRetry">重试同步</button></div>
   <div class="installbar" id="installBar"><span id="installText"></span><button type="button" class="installbtn" id="installBtn">一键加入桌面</button><button type="button" class="installdismiss" id="installDismiss" aria-label="关闭">✕</button></div>
@@ -1078,18 +2309,22 @@ nav.bottom{top:calc(100vh - 69px - env(safe-area-inset-bottom));top:calc(100dvh 
    <button class="sharepill" id="selectBtn">选择</button>
    <button class="filterbtn" id="filterBtn">筛选 ▼</button>
   </div>
-  <div class="batchbar" id="batchBar"><span class="batchcount" id="batchCount"></span><button type="button" class="btn white" id="batchCancel">取消</button><button type="button" class="btn red" id="batchDelete">删除已选</button></div>
+  <div class="batchbar" id="batchBar"><span class="batchcount" id="batchCount"></span><button type="button" class="btn white batch-all" id="batchSelectAll">全选</button><button type="button" class="btn white" id="batchCancel">取消</button><button type="button" class="btn red" id="batchDelete">删除已选</button></div>
   <div id="recordList"></div>
  </section>
  <section id="pageEdit" class="page"></section>
  <section id="pageSettings" class="page"></section>
 </main>
 <div class="navstrip" aria-hidden="true"></div>
-<nav class="bottom" id="bottomNav"><button data-nav="list" class="sel"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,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"></span><span data-navlabel="navRecords">记录</span></button>
- <button data-nav="scan"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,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"></span><span data-navlabel="navScan">扫码</span></button>
- <button data-nav="add" class="navadd" id="navAddBtn" aria-label="新增"><span class="pluscircle">+</span></button>
- <button data-nav="print"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAQkUlEQVR4nO2dfWwb533Hv5RNipL4cnonJdFiZEWyLLmSlciKLb/IL7GFOOoyI3FcJ1jaLV0DbAG8de0wtGjWYECKdU3c7MUBWqDIH3Uzx8W2ZgnQoFsUx8YSr5Hi2LNE2aFP7+aLKVI86ShSkfYHfTRfxXs/mscPYID36O6en5/73vP7Pb977jmgQIECBQoUKKBGNEobkIm33377A6VtEIunnnpqv9I2ZGKj0gZkpFhPPLK9q0tpM8RgW2dn79UrVz5R2o505K4AlkP+DRs2KG2FKOzavfdwrgqgSGkDMnH58uUPlbZBLA717z2gtA2ZyFkB/H545FOlbRALU3WNXWkbMpGzLsDr9biLinJWn6zRaDToattiNxiMBEUF/Urbk0zOtvDVK1c+0Wg0uN//MfT09u5RsDkzkrM9AACEw2GUlJQobYYotGxp6/rgv373jtJ2JJOzPQAAfPzxx0NK2yAWplJ9Tg5pcqoHeKhnx6kD/fteY7ZtNltCN3o/c/LkyZcAvDQyMvLPFy5c+H44HPYrbROQQz2AxWLpi7/4AOByuRT34WLHAtu3b/+zY8eO/ZvsDZyBnBFAf3//3yltg5Q0NjbGfttstn4zQTQpaE6MnBGAzWbrTy6bmZlRwBJ5KNHrrUrbAOSIANLdDaHlZYyOjSlhjmTozeWx3wRBtCtoSoycEEC6u4FejihhiqRYK4jYb5PJVKecJffICQHU2zb1JJfR1IISpkjG2tpawnZTU9M+hUxJICcEUG42NSeX0TQN3507SpgjCbk6nM2JPEBVVVWKP4xEIvD7/QpYIw3JPUC6oFcJcqIHSNcYi4uLClgiHRqNBvX19QlluTAUVFwAOp2OSC4LLS8rYIn85MJQUHEBVFRUpHT/+TgCSEe64FduFBeAGkYAmUgX/MqN4gLYoAGRXEbTtAKWyE+64FduFBdAuvFwJKIOFwDArrQBigsAaRoh30YAmbDZbHalbVA8D2Cz2ezzC5TSZsiCz+dD/P+1pFgLM0E0Bfx+p1I2KSYAi8XSt3nz5rc+/TRvJv9mZXhkBM4bjoSyjvb2D2/evPldl8v1KyVsUkQAtbW1X9u6detZJerONYqLixva29vPAoASIpA9BtDpdERzc/Pfy11vrtPe3n5Wicyg7AKwWq0vFBcXN8hdb64TWdOAMJuPy12v7AKorKxU7cUnb93K+DetZg0VFRVHZDQHgAICWFtbY538KCsrk9IU2ck2vC0tLZU9Myh7EFheXt7Pdl/7Aw+oJicARANCueuUVQBcgxx6OYLx8XGpzJEVisqe64isaWCxWPpu3759SQaTAMjsAvTFxb1c9v8yHJLKFNnx+XxZ99Fq1rC2trZJBnNiSNIDGAxGYuDxwROVlZXV8eXl5RUHKsqJdY9l7viNRhOarBa4qLAUJsrObESHxsZGNGx+EMZ13nfcsWvPn87P+2KxwDu/+Y9zs1OTjowHCET0iWpPnjj5wot/+e1XTCYzwfnglTB++q/vooYwoq62RmzTFCUciaxed04WdbVuxr6Hv8Lp2F+++YvTb/zj6z+U4vVyUV3Aj37y2q++97cvn+F18QFcn7wNANig1YppVk6g02qLSvV6zLrcnI995rlvnPrF2bMfGAxGQmy7RBPAX/3N9147cnTwhJBzzLg8qwBQbjSsimNVbmHQa+H2B4EV7m6tuaWt6/s/fPmM2DaJIoBtnZ29zzz3jVNCz0POuotK9XrotNpceEwtOkzPxvR0XDlydPDEts5OToF0NkRp6H/46etvCT2Hb4HCUigEgz7/un8Gpmdjejo+vPjt7/5IPItEEMD+g4cGayz1dqHnuToefSSej/6fgenZyFk373bv2dHbL2YvIFgARx47elIMQ5jgKF/9P0OpXo+lUAg+AZNgjjz2uKBYKx7BAti5Z++A0HP4Fii4/UHks/9nMBtLAQCuuTne5xj8w2NfF8kcYQLY1tnZy3fIF89tbzRLls/+n8Gg1wMArk7M8j6HyWQmnjxx8gUx7BEkALG6InI6ejeYjUYxTpfTlJVGs4Bznuyp4fU4/NjRp8WwR5AAenc+0i+GETN3G4NpnHyn9G4vMDHr4n2Onh29/XW2Ta1CbeEtgDrbptbmlrYuoQZMzLqwFArFGkUNMHEAKUAAADD41T8QPIOItwB29e0WZQ18phHU4P8ZmDiAT1o4nmNPPfnHQm3hLYCHe3pEWeFifCK6EJQa/D8D4+rc/qCg4WCNpd6+/+ChQSG28BaA0Lw/cC/7B6jH/zMwLo8ZAfFFaB6GlwCEqo6BGQuryf8zxOKAaf75ACB6IwoJBnkJQKzs3y1XVP1MY6gJJg6YETgcBITFY7wEsP2h7kf4VhhjJYwbU9FkiEGFPQDj8oSmhQHgmy9866/5HstZANs6O3vFePgz4Z6P/Vab/2dgXJ9jghR0nhpLvZ3vAyLOAti1e+9hPhUlMz4xvQqo0/8zMK5vak74cnjP/NHXT/E5jrMADh05fIxPRckwj0TV6P8ZGNc35/HxmiUUz5Gjgyf4TBnjJACxsn/xwz81+n+GeNcX7xL5MvA496E5JwGIlf2LfxSqVv/PwLhAxiUK4emTX/sW12M4CUCs7N9nNycAqNv/MzApcCGzhBiaW9q6uAaDnCoVY/IHVsLRmbFQt/9nYFLgYgwHAe7BIGsB7D94aFCMyR/xM2LV7P8Z4l2gkFlCDDv37B3gEgyyFsBDO3pF+fypkBmx+Q6TGRWCyWQmuASDrAXw6JHDT/CyKIl4X0eF8uflT74sLt1bFFOMtDDAbbYQKwGIlf2LH/4BQCC4JPSU9z3xF30pFBI0S4iBy2whVm8Ht7a1b4/f9i1QCFLcF264O9SJiW4pFMJnji9QQxhVNR8AiPZ+geBSwg0BpLYRW4yGMlSYDLHtXX27959/62zWt4pZCYDpUnwLFBwTJMLL/Nz4fJBK+x9z+4OxkYHamQ9SRXyniumKi9DaaEeFyYCHe3r2nX/r7BvZjmGltJ4dvf2+BQpXx528L34B6Qkvr+LquBO+BYr1kD2rAAwGI8Fc/AL3B1fHnVjBBoLNvlkF8MDmplYxxqcF5MU1Nwc2gSArF+AOqmP9/nzCHaRRmW09HrAQAB3+Ut1Pa3KQIoMHRQZP1v3YXDvFl4svwJ6NtdehtY4mlEXm2rDi2sr7nHn9Jm4+UWTwpFx8ANBaR6Er5n8ZCwK4Tygqy9zlrxLX+J+X95E8yPfFH8RA7jaSVQA6rbaohlBXypcLNYQx4wIZgcWxjMf5Z1d41ym7C6irrSnMBEpDqV6/7uKY1OR+eG+mruvpvamBZvlB3vUqMgpoaazHrMtdyP/fhc3KqLUV5Zi5ZIWHHEe1PdqLesggjFQvKu38R+qKDQPramtQVVG+mukBkdike/KWiVK9XrbpauVGwyrbdZHqO3dicakL3v+9AQCobnwQZVXC0jSK5gF0Wm1RbUW5LHWVGw2r152TrBraXlfD+qKIAKd6ykpLUNbGba3h9VBNIkin1RY9aKtDIBgEFUr/ZVKDXguzMXMglo+oRgDA3btH5e8hJKMapRdIT0EAKqcgAJWjaAywuETj1qcXQU5NY5lW1wzh4pJS2G0NeOCh3YrGJYoJYOyzT/Dhu79BSMXvBnwxeg36C0PYd/Sr2NIl6mcAWKOIC5gY/Ry//fU5VV98hlAohN/++hwmRj9XpH5FBPDBu/+uRLU5jVJtIrsAZl1uBAIBuavNeQKBgOCVQ/kguwB841fkrvK+QYm2kT0IJKems+7z7J98E9YKQnJb6uvrYTAYsu8oMs8//3zacnJqGh0y2yK7AL4YXX/6kl6vR/9OZSJiuWhpaUn7TeRsbSMFsgrgDjmGBnsTtJo1zM3NpR0FdHd3J2xTFIWLFy/KZaLo6M3lKYJuaW1NEIBer4fVakVkTYM75Bgq7Vtks09WAVB0GM326LeRrVYrhoeHU0Rw/PhxbN9+72XkUCiEjg65O0ZxKS9PfeT9n++8AyB68bu7u6HT6QBE26hSRttkFUDQe++tV51OhypLHabJxHcO9+zZk7bB8okDB+4ttlJlqYtdfCCxjeRAtlHA4hKd8jn44HziCpkHDw/k/cVnYHq15Db4MhxKWDVEamTrAbwTN1LKkvMBfY/sSNh2Op1wOCT7crpsWDfZ0dXellC2ZcsWXLt2LW1OxDtxQ9RZP+shmwBWgonr36T7jx86dCilzGq1SmaTXJhKilPKqi11sd+BQABmszm2ndxWUpJVAJ656UmhlSwu0aCCiTOAFxcTl5jp6OhAQ0NDQllTU5PQqhWBpmmUlKz/hG9v306c+afXAUTbIl4AVDCIxSVa8FNCNtcuqwACfr/T53GRFdW1dr6GhNwTKWVL4cSXGbp6d/I9fc5A0zQcThI+1xw2btyIhoaGjCIuNphiv5PbAoi2WZmA4aDP4yIDfn/WVT1YuYDLHw29OXDs6Zf4GhMKpC6EnBz8HHviiYRtp9OJhYUFvlXKS4kRJq0GJEnGilZWVkCSJKanp9HQ0ACr1ZrQK1SZ770hFZy/A9wdHjOkazMuXP5o6E02+7ESwMX33zu9Y0//c3x6gXAksur1elNGG/ExgNlsTgmSSJLE8vIy1+pkJRKJzi42GAzI5LUZIZAkibKyMlRXV8PhcODMmTOxfdIGgl4vqiMRXtPTfR4XefH9906z2ZeVACgq6P/5q68MnHr5x9e5GuT1za978QHg0UcfTTkufqycizidTkxPT2Nlhf17ee/+7r9x+aMP06aBkwNBINp22d4YSiYciaz+/NVXBigq6GezP+tRwOzUpOP0D76zlasIIr7bKWXJAeDAgPA1qOWApmnMzc1xuvCTk5O49PFlXLowtO4EmORAELjbdhwEEI5EVk//4DtbZ6cmWY+dOQ0DZ6cmHS+/+Hzl7sOPnWLrEtJltpKDnvjUby7idrsx67kDn4vdYlkOhwPDV67i95/8D+u5D+kCQbZZQZ/HRV7+aOjNi++/d5rtnc+Q+ropB+psm1pLDaaMA3WzobTrKx3tryWXj4yMxBrm4OEB/OyNfxFihiTMz89jfn4eHo8npceKh6IozMzMYHRsDOMOR9runQ1mszntjfD5tf/7iwC19Fmm45aohTkud3wyghJBdyvOWHl3d/eT6crj74rk7J+SuN1uUBSV8aI7HA5Q9DKmJm5hZnoaTqdTtNlNmc6z9uVK883Ra6dFqSQNkmYCW1pajiaXhcOJH0e6fv06fvzq6dj23j758gE+nw+RSAQ+nw80TWN07N4iDL47d+D1egGA913NlXA4nPBgCIi24fDw8J9LVadkArBYLH0lJSX25HKaTnzQcf78+YRtJjumRmiaThFASUmJ3WKx9N2+ffuSFHVK9jSQIIj2dOV+v1+qKu97MrVNprYUA8kEYLfbRfm+cAFp21ISAeh0OsJqtab9whhBEFJUmRdkahur1bpPp9Ol/6NAJBFAU1PT8Ux/M5vN6OjoSEl6qBk2bbJemwpBkiDQZDLVrff3qqoqVFVVSVF13pKtTfkiSQ+wsLAwK8V51YxUbSqJAJxO5zmapkkpzq1GaJomnU7nOSnOLYkAwuGwf2ho6NmCCIRD0zQ5NDT0bDgc9ktxfkHPArKh0+mIpqam44UhIT9IkjzrdDrPSXXxCxQoUKBAgQLq5f8BvcClg9U9z30AAAAASUVORK5CYII="></span><span data-navlabel="navPrint">打印</span></button>
- <button data-nav="settings"><span class="ic" aria-hidden="true"><img alt="" src="data:image/png;base64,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"></span><span data-navlabel="navSettings">设置</span></button>
+<nav class="bottom v311-nav" id="bottomNav" aria-label="主操作栏">
+ <button type="button" data-nav="options" class="nav-opt-btn" id="navOptionsBtn">
+  <span class="nav-svg" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg></span>
+  <span class="nav-lbl" id="navOptionsLabel">选项</span>
+ </button>
+ <button type="button" data-nav="add" class="nav-add-btn" id="navAddBtn">
+  <span class="nav-svg" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+  <span class="nav-lbl" id="navAddLabel">新增记录</span>
+ </button>
 </nav>
 <div class="overlay" id="overlay" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
 <div id="viewer" aria-hidden="true"><img id="viewerImg" alt="" decoding="async"><div class="bar"><button id="viewerPrev">‹</button><span id="viewerCount"></span><button id="viewerNext">›</button><button id="viewerClose">✕</button></div></div>
@@ -1097,6 +2332,7 @@ nav.bottom{top:calc(100vh - 69px - env(safe-area-inset-bottom));top:calc(100dvh 
 <div id="toast"></div>
 <div id="printArea"></div>
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
+<input type="file" id="photoCameraInput" accept="image/*" capture="environment" hidden>
 <script>
 "use strict";
 /* ================================================================
@@ -1105,7 +2341,7 @@ nav.bottom{top:calc(100vh - 69px - env(safe-area-inset-bottom));top:calc(100dvh 
    OAuth 客户端后，把它的 Client ID 粘贴到这里（见 SETUP.md）。
    ================================================================ */
 const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleusercontent.com";
-const APP_VERSION = "83"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-83 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "94"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -1143,25 +2379,77 @@ function logErr(ctx, e){
 }
 let LANG = "zh";
 try { if(localStorage.getItem(LANG_KEY)==="en") LANG="en"; } catch(e){ logErr("ignored error",e); }
-/* 主题风格 i风格 / P风格：localStorage 持久化，body class 立即生效。 */
+/* v3.11 三套可切换风格：matte (哑光胶囊 默认) / swiss (时间轴极简) / gallery (画廊卡片) */
 const THEME_KEY = "forklift_web_theme";
-let THEME = "i";
-try { if(localStorage.getItem(THEME_KEY)==="p") THEME="p"; } catch(e){ logErr("ignored error",e); }
+function normalizeTheme(v){
+  if(v==="swiss" || v==="timeline") return "swiss";
+  if(v==="gallery" || v==="p") return "gallery";
+  return "matte";
+}
+let THEME = "matte";
+try { THEME = normalizeTheme(localStorage.getItem(THEME_KEY)); } catch(e){ logErr("ignored error",e); }
 function applyTheme(){
-  document.body.classList.toggle("theme-i", THEME==="i");
-  document.body.classList.toggle("theme-p", THEME==="p");
+  document.documentElement.dataset.theme = THEME;
+  document.body.dataset.theme = THEME;
+  document.body.classList.toggle("theme-matte", THEME==="matte");
+  document.body.classList.toggle("theme-swiss", THEME==="swiss");
+  document.body.classList.toggle("theme-gallery", THEME==="gallery");
+  document.body.classList.toggle("theme-i", THEME!=="gallery");
+  document.body.classList.toggle("theme-p", THEME==="gallery");
+  const mc = document.getElementById("metaThemeColor");
+  if(mc) mc.content = THEME==="swiss" ? "#FAF9F7" : THEME==="gallery" ? "#FFFFFF" : "#ECECE9";
   document.querySelectorAll("[data-theme-btn]").forEach(b=>{
     const on=b.dataset.themeBtn===THEME;
     b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on)); });
 }
 function setTheme(v){
-  THEME = v==="p" ? "p" : "i";
+  const next = normalizeTheme(v);
+  if(next===THEME){ applyTheme(); return; }
+  THEME = next;
   try { localStorage.setItem(THEME_KEY, THEME); } catch(e){ logErr("ignored error",e); }
   applyTheme();
+  if(typeof lastListRenderKey!=="undefined") lastListRenderKey="";
+  if(typeof renderList==="function") renderList();
 }
-function sheetCls(){ return THEME==="i" ? "bottomsheet" : ""; }
+function sheetCls(){ return "bottomsheet"; }
 applyTheme();
-const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeClassic": "经典风", "themeSimple": "简洁风", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v3.0", "createUsernameTitle": "创建用户名", "usernameWarn": "⚠️ 必须先创建用户名才能保存记录。用户名会跟你的 Google 账号绑定，换手机或删掉重装，登录同一个账号就能恢复用户名和记录。没创建就保存，记录分不清是谁的，也恢复不了。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加备注", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "先创建用户名并连接 Google Drive", "identityWarn": "第一次使用：请先创建用户名，并登录你自己的 Google Drive。完成前不会同步，也不会把记录记在别人名下。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员账号（orbitcomm1@gmail.com）可以导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已彻底删除 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改用户名后，旧记录仍显示旧名字；记录归属按 Google 邮箱算，不会变成别人的。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存并同步", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "有记录还没同步。退出后本地记录会保留在这台设备，但用户名和登录会清除。确定退出吗？"}, en: {"appTitle": "Forklift Records", "themeStyle": "Style", "themeClassic": "Classic", "themeSimple": "Simple", "ownerBadge": "Admin", "adminBadge": "Admin", "readOnlyNote": "This record was created by {who}. You can view it and append Notes; an admin can edit it.", "searchSettings": "Search settings", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "tabInProgress": "In progress", "tabCompleted": "Completed", "emptyCompleted": "No completed records yet", "accessRemoved": "Your access has been removed", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "Sync mismatch: local and Drive do not match. Tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "addDesktopBtn": "Add to Desktop", "addDesktopText": "Add to Desktop and open it like an app", "addDesktopDone": "Added to Desktop / Home Screen ✓ — open it from the icon", "addDesktopUnsupported": "This browser does not support one-tap Add to Desktop. Use the browser menu's “Add to Home Screen / Install app”.", "iosHomeReminder": "Add to Home Screen: tap Share at the bottom of Safari → “Add to Home Screen”, then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v3.0", "createUsernameTitle": "Create username", "usernameWarn": "⚠️ You must create a username before saving records. The username is linked to your Google account, so signing in with the same account on a new phone or after reinstalling restores your username and records. Saving without one makes records impossible to attribute or recover.", "username": "Username", "usernamePh": "Enter username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced ✓: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Import merges with current records: the newer version of each record wins, other people's newer records are not overwritten, and permanently deleted records stay deleted. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes", "dailyBackup": "Daily auto-backup", "dailyBackupNever": "Not backed up yet", "dailyBackupLast": "Last: {time} · Drive backup folder", "userMgmt": "User management", "removeAccess": "Remove", "confirmRemoveUser": "Remove access for {who}? They will no longer see the shared folder or records.", "removedUser": "Removed {email}", "removeUserFail": "Remove failed, please try again", "noOtherUsers": "No other users yet", "loadUsersFail": "Could not load users; sync and try again", "viewRecord": "View record", "onlyOwnDelete": "You can only delete your own records", "skippedOthers": "Deleted {n}, skipped {m} record(s) from others", "onlyOwnSkipped": "You can only delete your own records; skipped {m} record(s) from others", "identityTitle": "Create a username and link Google Drive first", "identityWarn": "First use: create a username and sign in to your own Google Drive. Until then nothing syncs and no record is attributed to anyone else.", "linkDrive": "Sign in to Google Drive", "createUsernameFirst": "Create a username first; sync happens after that", "loginAndUsernameFirst": "Create a username and sign in to Google Drive before saving / syncing", "photoRemovedOnSave": "Photo marked for removal. The Drive copy is deleted only after you save; cancelling the edit deletes nothing.", "importOwnerOnly": "Only the admin account (orbitcomm1@gmail.com) can import a backup", "inTrashScan": "Record {code} is in Trash. Restore it in Settings → Trash.", "ambiguousScan": "Tracking number {code} matches more than one record. Pick one:", "emptyTrash": "Empty Trash", "confirmEmptyTrash": "Permanently delete your {n} record(s) in Trash? This cannot be undone.", "emptiedTrash": "Permanently deleted {n} record(s)", "emptyTrashNone": "No records of your own in Trash to empty", "pendingSync": "Pending sync: some records have not synced to Drive yet", "mirrorPending": "Duplicate sync files are still being merged; sync will retry", "duplicateCleanupFailed": "Duplicate sync file cleanup failed; retry on next sync", "clockSkewWarn": " (Phone time differs greatly from the Drive server; check automatic date & time)", "syncFileMissingAdmin": "Pending sync: no sync file found; only an admin account can create the first sync file. Local records were kept; ask an admin to sync first", "syncFileExistsRetry": "A sync file already exists in Drive; local records were kept, tap Sync to retry", "offlinePending": "Offline. Pending sync: some records have not synced yet; sync retries when you are back online.", "syncVerified": "Synced ✓ · Local and Drive match ({n} records · {p} photos)", "syncMismatch": "Sync mismatch (local {ln} records · {lp} photos / Drive {rn} records · {rp} photos). Please retry.", "retrySync": "Retry sync", "syncTimeout": "Sync timed out. Local records are kept; please retry.", "recordChangedConfirm": "This record was just updated by someone else. Overwrite it with what you typed? Cancel keeps your input so you can go back and view the latest version.", "unsavedShareConfirm": "You have unsaved changes. Share / print will use the saved version without them. Continue?", "leaveUnsavedConfirm": "You have unsaved changes. Leave anyway? They will be lost.", "dateWarn": "The dates look wrong: {detail}. Save anyway?", "dateSendAfterReceive": "sent date is after received date", "dateReceiveAfterReturn": "received date is after return date", "dateFuture": "a date is in the future", "dateInvalid": "a date has an invalid format", "renameWarn": "After renaming, old records still show the old name. Ownership is by Google email, so records never become someone else's.", "usernameTaken": "That username is already used by another account. Pick another.", "savedPending": "Saved on this phone, not synced to Drive yet. Sync will retry.", "noteSavedSynced": "Note saved and synced", "noteSavedPending": "Note saved on this phone, not synced yet. Sync will retry.", "othersCannotSelect": "Other people's records cannot be selected for batch delete", "itemsTitle":"Items (name/model + repaired)","itemsSummary":"Repaired {done}/{qty} (ticked items show in Completed; still In progress until Returned, which is a separate status)","itemN":"Item {n}","itemNamePh":"Item name/model","itemsMore":"Large quantity: showing first {n} items","repairedBadge":"Repaired {done}/{qty}","returnedRepairedBadge":"Returned · Repaired {done}/{qty}","repairedLine":"Repaired","itemsLine":"Items","itemRepairedSuffix":" (repaired)","keepScreenOn":"Keep screen on","authExpiredTitle":"Sign-in expired","authExpiringTitle":"Sign-in expiring soon","authNotLoggedTitle":"Not signed in","authExpiredBody":"New records cannot arrive for now. Tap Sign in again.","authExpiringBody":"New records may stop arriving. Tap Sign in again to renew.","authRelogin":"Sign in again","authNotLoggedBody":"Sign in to receive records","authLogin":"Sign in","logoutPendingConfirm": "Some records have not synced yet. Signing out keeps them on this device but clears the username and sign-in. Sign out anyway?", "printScopeAll": "All records", "printScopeFiltered": "Filter: {scope}", "searchScope": "search “{q}”"}};
+
+const SVG_IC = {
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  filter: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+  select: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m9 12 2 2 4-4"/></svg>',
+  scan: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  print: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 3 18 3 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  checkCircle: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  image: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 0 18 13 13 0 0 1 0-18z"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
+  note: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4h11l-1.5 4L15 12H4"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3"/></svg>'
+};
+function prioDotHtml(p){
+  const cls = p==="urgent" ? "dot-urgent" : p==="soon" ? "dot-soon" : p==="low" ? "dot-low" : "dot-todo";
+  return '<span class="pdot '+cls+'" aria-hidden="true"></span>';
+}
+const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "themeClassic": "哑光胶囊", "themeSimple": "画廊卡片", "navOptions": "选项", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号 / 用户", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录还在", "loginExpired": "Google 登录过期了，请在设置里重新登录", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>按底部中间的 + 新增，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "寄件人或型号至少填一个", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存并同步", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "（还没创建）", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "language": "语言 / Language", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v3.4", "createUsernameTitle": "Create username", "usernameWarn": "Sign in with Google to sync and restore your records.", "username": "用户名", "usernamePh": "Username", "enterUsername": "请填用户名", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以分享", "noRecordsPrint": "没有记录可以打印", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "先选要分享的记录", "selectPrintFirst": "先选要打印的记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码", "scanHint": "把 QR 对准相机…", "manualNo": "或手动打编号", "findRecord": "找记录", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "{dot} 急件：{sender}", "urgentNotifySummaryTitle": "🔔 {n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始", "notifyEnd": "结束", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶，可在设置里还原", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "最后4–6位", "manualSuffixHint": "请输入编号最后4–6位", "appendNotes": "追加备注", "addMyNote": "添加我的 Note", "appendNotePh": "写一条追加备注…", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加备注", "noteEmpty": "请先写内容", "confirmDeleteNote": "确定删除这条追加备注？", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加备注", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "Create username", "identityWarn": "Sign in with Google to sync and restore your records.", "linkDrive": "Sign in with Google", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员账号（orbitcomm1@gmail.com）可以导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已彻底删除 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改用户名后，旧记录仍显示旧名字；记录归属按 Google 邮箱算，不会变成别人的。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存并同步", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "有记录还没同步。退出后本地记录会保留在这台设备，但用户名和登录会清除。确定退出吗？"}, en: {"appTitle": "Forklift Records", "themeStyle": "Style", "themeMatte": "Matte", "themeSwiss": "Timeline", "themeGallery": "Gallery", "themeClassic": "Matte", "themeSimple": "Gallery", "navOptions": "Options", "takePhoto": "Camera", "pickGallery": "Gallery", "selectAll": "Select All", "deselectAll": "Deselect All", "secStatusPrio": "Status & Priority", "secPhotos": "Photos", "secBasic": "Basic Info", "secNotes": "Notes", "secDateShip": "Dates & Shipping", "secQr": "Tracking / QR", "latestRecord": "Latest", "statActive": "Active", "statUrgent": "Urgent", "statPending": "Pending", "ownerBadge": "Admin", "adminBadge": "Admin", "readOnlyNote": "This record was created by {who}. You can view it and append Notes; an admin can edit it.", "searchSettings": "Search settings", "signingIn": "Signing in…", "notLoggedIn": "Not signed in", "add": "Add", "searchPh": "Search sender / Model / tracking no. / user", "tabInProgress": "In progress", "tabCompleted": "Completed", "emptyCompleted": "No completed records yet", "accessRemoved": "Your access has been removed", "filter": "Filter", "navRecords": "Records", "navScan": "Scan", "navShare": "Share", "navPrint": "Print", "navSettings": "Settings", "storageFull": "Not enough storage on this phone; the record may not be saved", "qrTooLong": "QR text is too long", "loggedInAs": "Signed in: {email}", "loginIncomplete": "Sign-in did not finish. Please try again.", "loginCancelled": "Sign-in was cancelled or failed. Please try again.", "noClientIdToast": "Web Client ID is not set yet. See the instructions in Settings.", "googleLoading": "Google sign-in is still loading. Wait a moment and tap again.", "loggedOut": "Signed out. Local records are still here.", "loginExpired": "Google sign-in has expired. Please sign in again in Settings.", "driveError": "Drive error {code}", "sharedFolderNotFound": "Shared folder “{folder}” was not found yet. Ask {owner} to sign in once to create and share the folder, then sync with this account.", "downloadSyncFail": "Failed to download the sync file ({code})", "uploadNoId": "Upload to Drive failed: no file ID was returned", "updateSyncFail": "Failed to update the sync file ({code})", "deleteDrivePhotoFail": "Failed to delete a Drive photo ({code})", "photoDownloadFail": "Photo download failed", "loginFirstDrive": "Please sign in to Google Drive first", "syncUnreadable": "The sync file on Drive could not be read. Local records were kept and the file was not overwritten.", "syncVerifyFail": "Sync mismatch: local and Drive do not match. Tap Sync to retry.", "missingPhotos": "{n} photos are missing / deleted and cannot be uploaded", "photosNotUploaded": "Some photos have not been uploaded to Drive; sync will retry", "driveDeleteFailures": "{n} Drive photos could not be deleted; the next sync will retry", "loginFirstSettings": "Please sign in to Google in Settings first", "syncFailLocal": "Sync failed. Local records are still here.", "onlyMine": "Mine only", "uploadedDrive": "Uploaded to Drive", "partlyUploaded": "Partly uploaded to Drive", "notUploaded": "Not uploaded to Drive", "photoLine": "({n} photos · {label})", "lastSync": "Last synced {time}", "emptyList": "No records yet<br>Tap + at the bottom centre to add one, or sign in to Google in Settings to sync", "noDate": "No date", "notFilled": "(blank)", "units": "{n} pcs", "receivedShort": "Received", "receiverShort": "Receiver", "filterTitle": "Filter", "status": "Status", "priority": "Priority", "month": "Month", "onlyMineRecords": "Show only my records", "clear": "Clear", "ok": "OK", "cancel": "Cancel", "photoMissing": "Photo is missing / deleted", "photoNotInDrive": "This photo has not been uploaded to Drive yet. Sync first, then view it.", "photoDownloadFailNet": "Photo download failed. Check the network or sign in again.", "editRecord": "Edit record", "newRecord": "New record", "share": "Share", "shareRecords": "Share records", "select": "Select", "deleteSelected": "Delete selected", "confirmDeleteSelected": "Move the {n} selected records to Trash?\nThis syncs to other phones. Photos are kept, and records can be restored from Trash in Settings.", "print": "Print", "sender": "Sender", "model": "Model", "quantity": "Quantity (pcs)", "qtyOtherHint": "Enter quantity", "sendDate": "Sent date", "receiveDate": "Received date", "shipMethod": "Delivery method", "courier": "Courier", "receiver": "Receiver", "returnDate": "Return date", "returnCourier": "Return courier", "note": "Note", "photos": "Photos", "addPhoto": "📷 Take / choose photos", "save": "Save", "back": "Back", "deleteRecord": "Delete record", "noPhotos": "No photos yet", "photoAdded": "Photos added. They will upload to Drive after saving.", "photoRemoved": "Photo removed. The Drive copy will be deleted on sync.", "senderOrModel": "Enter at least a sender or a Model", "savedSyncing": "Saved. Syncing…", "savedLocal": "Saved on this phone. It will sync to Drive after sign-in.", "savedSynced": "Saved and synced", "confirmDelete": "Move this record to Trash?\n{who} · {no}\nThis syncs to other phones. Photos are kept, and the record can be restored from Trash in Settings.", "deletedSyncing": "Deleted. Syncing…", "syncing": "Syncing…", "syncRecords": "Sync records", "sharedFolder": "Shared folder “{folder}”", "logout": "Sign out", "notLoggedInSettings": "Not signed in. Sign in with the same Google account to use the same records as Android.", "loginGoogle": "Sign in to Google Drive", "user": "User", "currentUser": "Current user: {name}", "currentUserTitle": "Current user", "notCreated": "(not created yet)", "usernameBound": "Your username is linked to your Google account. Signing in with the same account on another phone restores it automatically.", "changeUsername": "Change username", "createUsername": "Create username", "addHomeTitle": "Add to Home Screen (use it like an app)", "addHomeBody": "Open this link in iPhone Safari → tap the Share button at the bottom centre → “Add to Home Screen” → Done. Then open it from the Home Screen icon.", "addDesktopBtn": "Add to Desktop", "addDesktopText": "Add to Desktop and open it like an app", "addDesktopDone": "Added to Desktop / Home Screen ✓ — open it from the icon", "addDesktopUnsupported": "This browser does not support one-tap Add to Desktop. Use the browser menu's “Add to Home Screen / Install app”.", "iosHomeReminder": "Add to Home Screen: tap Share at the bottom of Safari → “Add to Home Screen”, then open it from the Home Screen icon.", "aboutTitle": "About", "language": "语言 / Language", "securityNote": "Security: the sign-in token is stored in this phone's browser so refreshing keeps you signed in. Sign out after using a shared phone.", "aboutBody": "Forklift Records v3.4", "createUsernameTitle": "Create username", "usernameWarn": "Sign in with Google to sync and restore your records.", "username": "Username", "usernamePh": "Username", "enterUsername": "Please enter a username", "sent": "Sent", "received": "Received", "trackingNo": "Tracking No.", "quantityPlain": "Quantity", "listTitle": "Forklift Records", "recordN": "[Record {n}]", "copied": "Copied. Paste it into WhatsApp.", "copyPrompt": "Copy the text below:", "qrDownloaded": "QR image downloaded", "noRecordsShare": "No records to share", "noRecordsPrint": "No records to print", "selectAll": "Select all", "selectedCount": "{n} selected", "printRecords": "Print records", "printQr": "Print QR", "shareQr": "Share QR", "selectShareFirst": "Select the records to share first", "selectPrintFirst": "Select the records to print first", "printListTitle": "Forklift Records List", "colNo": "No.", "colTracking": "Tracking No.", "colSender": "Sender", "colModel": "Model", "colQty": "Qty", "colStatus": "Status", "colReceived": "Received", "scan": "Scan", "scanHint": "Point the camera at the QR code…", "manualNo": "Or type the tracking number", "findRecord": "Find record", "close": "Close", "notFoundNo": "Tracking number {code} not found. Sync first, then try again.", "cameraError": "Could not open the camera (permission may have been denied). Type the tracking number below.", "cameraUnsupported": "This phone's browser cannot open the camera. Type the tracking number below.", "noSender": "(No sender)", "noPhotosCard": "📷 No photos", "driveUploadedLine": "{n} photos · in Drive", "drivePartialLine": "{n} photos · {u} in Drive, the rest retry on sync", "driveNotUploadedLine": "📷 {n} photos · not in Drive yet, retry on sync", "driveLocalOnlyLine": "📷 {n} photos · on this phone only", "urgentNotifyTitle": "Urgency notifications", "on": "On", "off": "Off", "urgentNotifyLimit": "Only while this page is open: you are notified after a sync finds new Urgent / Soon records; nothing is sent while the page is closed. iPhone Safari is limited — open from the Home Screen and allow notifications, or nothing will pop up.", "notifyPermGranted": "Notification permission: allowed", "notifyPermDenied": "Notification permission: denied — allow it in browser / system settings", "notifyPermDefault": "Notification permission: not allowed yet — turn the switch on to allow", "notifyPermUnsupported": "This browser does not support notifications", "urgentNotifyMsgTitle": "{dot} Urgent: {sender}", "urgentNotifySummaryTitle": "🔔 {n} new urgent records", "urgentNotifySummaryBody": "Tap to open Forklift Records", "syncedPrefix": "Synced ✓: ", "countOne": "1 record", "countMany": "{n} records", "sharePdf": "Share PDF", "recordsListPdf": "Records list PDF", "qrLabelsPdf": "QR labels PDF", "creatingPdf": "Creating PDF…", "pdfDownloaded": "PDF downloaded", "pdfShareFallback": "This browser cannot share files directly, so the PDF was downloaded — share it from Downloads.", "pdfFailed": "Could not create the PDF, please try again", "notSyncedYet": "Not synced yet", "backupTitle": "Backup and restore", "backupExport": "Export backup", "backupImport": "Import backup", "backupExportOk": "Backup exported", "backupImportOk": "Imported {n} records", "backupImportEmpty": "No records in the backup file", "importFailed": "Import failed: wrong file format", "confirmImportTitle": "Import backup", "confirmImportMsg": "Import merges with current records: the newer version of each record wins, other people's newer records are not overwritten, and permanently deleted records stay deleted. Continue?", "backupContains": "The backup contains {n} records.", "aboutWarning": "⚠️ Unsynced records are lost if website data is cleared.", "notifyWindowTitle": "Notification time", "notifyAllDay": "All day", "notifyWorkHours": "Work hours", "notifyStart": "Start", "notifyEnd": "End", "updateBanner": "New version, updating…", "trash": "Trash", "trashEmpty": "Trash is empty", "restore": "Restore", "permanentDelete": "Delete forever", "confirmPermanentDelete": "Permanently delete this record?\n{who} · {no}\nThis also deletes it on other phones and deletes its Drive photos. It cannot be undone.", "movedToTrash": "Moved to Trash — restore it in Settings", "movedToTrashSyncing": "Moved to Trash. Syncing…", "restoredRecord": "Restored", "permanentDeleted": "Permanently deleted", "trashedOn": "Deleted {time}", "manualSuffixPh": "Last 4–6", "manualSuffixHint": "Enter the last 4–6 characters", "appendNotes": "Append Notes", "addMyNote": "Add my Note", "appendNotePh": "Write an append note…", "editNote": "Edit", "deleteNote": "Delete", "noAppendNotes": "No append notes yet", "noteEmpty": "Write something first", "confirmDeleteNote": "Delete this append note?", "appendNoteCount": "💬 {n} appended notes", "appendNoteCountOne": "💬 1 appended note", "newBadge": "New", "newAppendNotes": "New appended notes", "dailyBackup": "Daily auto-backup", "dailyBackupNever": "Not backed up yet", "dailyBackupLast": "Last: {time} · Drive backup folder", "userMgmt": "User management", "removeAccess": "Remove", "confirmRemoveUser": "Remove access for {who}? They will no longer see the shared folder or records.", "removedUser": "Removed {email}", "removeUserFail": "Remove failed, please try again", "noOtherUsers": "No other users yet", "loadUsersFail": "Could not load users; sync and try again", "viewRecord": "View record", "onlyOwnDelete": "You can only delete your own records", "skippedOthers": "Deleted {n}, skipped {m} record(s) from others", "onlyOwnSkipped": "You can only delete your own records; skipped {m} record(s) from others", "identityTitle": "Create username", "identityWarn": "Sign in with Google to sync and restore your records.", "linkDrive": "Sign in with Google", "createUsernameFirst": "Create a username first; sync happens after that", "loginAndUsernameFirst": "Create a username and sign in to Google Drive before saving / syncing", "photoRemovedOnSave": "Photo marked for removal. The Drive copy is deleted only after you save; cancelling the edit deletes nothing.", "importOwnerOnly": "Only the admin account (orbitcomm1@gmail.com) can import a backup", "inTrashScan": "Record {code} is in Trash. Restore it in Settings → Trash.", "ambiguousScan": "Tracking number {code} matches more than one record. Pick one:", "emptyTrash": "Empty Trash", "confirmEmptyTrash": "Permanently delete your {n} record(s) in Trash? This cannot be undone.", "emptiedTrash": "Permanently deleted {n} record(s)", "emptyTrashNone": "No records of your own in Trash to empty", "pendingSync": "Pending sync: some records have not synced to Drive yet", "mirrorPending": "Duplicate sync files are still being merged; sync will retry", "duplicateCleanupFailed": "Duplicate sync file cleanup failed; retry on next sync", "clockSkewWarn": " (Phone time differs greatly from the Drive server; check automatic date & time)", "syncFileMissingAdmin": "Pending sync: no sync file found; only an admin account can create the first sync file. Local records were kept; ask an admin to sync first", "syncFileExistsRetry": "A sync file already exists in Drive; local records were kept, tap Sync to retry", "offlinePending": "Offline. Pending sync: some records have not synced yet; sync retries when you are back online.", "syncVerified": "Synced ✓ · Local and Drive match ({n} records · {p} photos)", "syncMismatch": "Sync mismatch (local {ln} records · {lp} photos / Drive {rn} records · {rp} photos). Please retry.", "retrySync": "Retry sync", "syncTimeout": "Sync timed out. Local records are kept; please retry.", "recordChangedConfirm": "This record was just updated by someone else. Overwrite it with what you typed? Cancel keeps your input so you can go back and view the latest version.", "unsavedShareConfirm": "You have unsaved changes. Share / print will use the saved version without them. Continue?", "leaveUnsavedConfirm": "You have unsaved changes. Leave anyway? They will be lost.", "dateWarn": "The dates look wrong: {detail}. Save anyway?", "dateSendAfterReceive": "sent date is after received date", "dateReceiveAfterReturn": "received date is after return date", "dateFuture": "a date is in the future", "dateInvalid": "a date has an invalid format", "renameWarn": "After renaming, old records still show the old name. Ownership is by Google email, so records never become someone else's.", "usernameTaken": "That username is already used by another account. Pick another.", "savedPending": "Saved on this phone, not synced to Drive yet. Sync will retry.", "noteSavedSynced": "Note saved and synced", "noteSavedPending": "Note saved on this phone, not synced yet. Sync will retry.", "othersCannotSelect": "Other people's records cannot be selected for batch delete", "itemsTitle":"Items (name/model + repaired)","itemsSummary":"Repaired {done}/{qty} (ticked items show in Completed; still In progress until Returned, which is a separate status)","itemN":"Item {n}","itemNamePh":"Item name/model","itemsMore":"Large quantity: showing first {n} items","repairedBadge":"Repaired {done}/{qty}","returnedRepairedBadge":"Returned · Repaired {done}/{qty}","repairedLine":"Repaired","itemsLine":"Items","itemRepairedSuffix":" (repaired)","keepScreenOn":"Keep screen on","authExpiredTitle":"Sign-in expired","authExpiringTitle":"Sign-in expiring soon","authNotLoggedTitle":"Not signed in","authExpiredBody":"New records cannot arrive for now. Tap Sign in again.","authExpiringBody":"New records may stop arriving. Tap Sign in again to renew.","authRelogin":"Sign in again","authNotLoggedBody":"Sign in to receive records","authLogin":"Sign in","logoutPendingConfirm": "Some records have not synced yet. Signing out keeps them on this device but clears the username and sign-in. Sign out anyway?", "printScopeAll": "All records", "printScopeFiltered": "Filter: {scope}", "searchScope": "search “{q}”"}};
 const VAL_ZH = {"pending":"待修","repairing":"修理中","repaired":"已修好","returned":"已寄回","urgent":"急","soon":"较急","low":"慢","todo":"待处理","courier":"快递","self":"自己送来","pickup":"上门取","other":"其他"};
 const VAL_EN = {"pending": "Pending", "repairing": "Repairing", "repaired": "Repaired", "returned": "Returned", "urgent": "Urgent", "soon": "Soon", "low": "Low", "todo": "To do", "courier": "Courier", "self": "Self-delivered", "pickup": "Pickup", "other": "Other", "全部": "All"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
@@ -1175,7 +2463,7 @@ function localError(k, vars){ const e=new Error(t(k,vars)); e.localized=true; re
 function setLang(lang){
   LANG = lang==="en" ? "en" : "zh";
   try { localStorage.setItem(LANG_KEY, LANG); } catch(e){ logErr("ignored error",e); }
-  renderChrome(); renderAll();
+  renderChrome(); document.body.dataset.page="list"; renderAll();
   if(editing && $("eSender")){ collectEdit();
     renderEdit(S.records.some(x=>x.uuid===editing.uuid)); }
 }
@@ -1185,6 +2473,9 @@ const selectedUuids = new Set();
 function renderChrome(){
   document.documentElement.lang = LANG==="en" ? "en" : "zh";
   document.title = t("appTitle");
+  if($("navOptionsLabel")) $("navOptionsLabel").textContent=t("navOptions");
+  if($("navAddLabel")) $("navAddLabel").textContent=t("newRecord");
+  if($("searchCancel")) $("searchCancel").textContent=t("cancel");
   $("appTitle").textContent = t("appTitle");
   $("navAddBtn").setAttribute("aria-label", t("add"));
   $("viewerClose").setAttribute("aria-label", t("close"));
@@ -2329,7 +3620,9 @@ function initAuth(){
             if(!wasSilent) toast(t("loggedInAs",{email:S.email||""}));
             if(pendingAfterIdentity && S.usernameCreated){
               const cb=pendingAfterIdentity; pendingAfterIdentity=null; cb(); }
-            else if(!S.usernameCreated && !wasSilent) promptIdentity(()=>syncNow(true));
+            // cache85: never prompt for a username right after login:
+            // sync first so mergeUsers can restore the name bound to
+            // this email; doSyncNow prompts only if still missing.
             else syncNow(!wasSilent);
           } else if(!wasSilent){ toast(t("loginIncomplete")); } // keep sheet+pending for retry
           else { silentAuthTried = false; renderAll(); } // cache79: retry after cooldown / on foreground
@@ -3711,6 +5004,7 @@ async function doSyncNow(showToast=true){
     }
   }
   if(needUsername){ promptIdentity(()=>syncNow(true)); return false; }
+  if(identityPromptOpen && isIdentityReady()) closeSheet(); // cache85: sync restored username, sheet must not stay
   if(syncOk){
     try{ if(await maybeDailyBackup()) renderAll(); }catch(e){ logErr("ignored error",e); }
     try{ await checkUrgentNotifications(); }catch(e){ logErr("ignored error",e); } }
@@ -3785,6 +5079,7 @@ function pageNavName(){
 }
 function showPage(name){
   for(const p of ["List","Edit","Settings"]) $("page"+p).classList.toggle("on", p.toLowerCase()===name);
+  document.body.dataset.page = name;
   setNavSel(name==="settings" ? "settings" : name==="edit" ? "add" : "list");
   window.scrollTo(0,0);
 }
@@ -3811,16 +5106,16 @@ function renderPendingBar(){
         {n:verify.local.count, p:verify.local.photoCount});
       retry.style.display="none";
     }else if(mismatch){
-      $("pendingText").textContent=syncing ? t("syncing") : t("syncMismatch",{
+      $("pendingText").textContent=t("syncMismatch",{
         ln:verify.local.count, lp:verify.local.photoCount,
         rn:verify.remote.count, rp:verify.remote.photoCount});
       retry.style.display="";
-      retry.textContent=syncing ? t("syncing") : t("retrySync");
+      retry.textContent=t("retrySync");
       retry.disabled=!!syncing;
     }else{
       $("pendingText").textContent=offline ? t("offlinePending") : t("pendingSync");
       retry.style.display="";
-      retry.textContent=syncing ? t("syncing") : t("retrySync");
+      retry.textContent=t("retrySync");
       retry.disabled=!!syncing;
     }
   }
@@ -4072,6 +5367,12 @@ function renderBatchBar(){
   bar.classList.toggle("on", selectMode);
   $("batchCount").textContent = t("selectedCount",{n:selectedUuids.size});
   $("batchCancel").textContent = t("cancel");
+  const sa=$("batchSelectAll");
+  if(sa){
+    const delN=listCurrent.filter(r=>canDeleteRecord(r)).length;
+    const allSel=delN>0 && listCurrent.filter(r=>canDeleteRecord(r)).every(r=>selectedUuids.has(r.uuid));
+    sa.textContent = allSel ? t("deselectAll") : t("selectAll");
+  }
   const del=$("batchDelete");
   del.textContent = t("deleteSelected");
   del.disabled = !selectedUuids.size;
@@ -4114,11 +5415,13 @@ function thumbHtml(r){
   const photos=parseArr(r.photosJson);
   let url="";
   if(ids.length) url=drivePhotoCache.peek(ids[0]);
+  else if(photos.length && (photos[0].startsWith("data:") || photos[0].startsWith("blob:")))
+    url=photos[0];
   else if(photos.length && photos[0].startsWith("web-pending:"))
     url=pendingPhotoCache.peek(photos[0].slice(12));
   const inner=url
     ? '<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async">'
-    : '<div class="ph">📷</div>';
+    : '<div class="ph">'+SVG_IC.camera+'</div>';
   return '<div class="thumb"><div class="thumbphoto" data-photo="'
     +esc(r.uuid)+'">'+inner+'</div></div>';
 }
@@ -4132,27 +5435,104 @@ function itemsBadgeHtml(r){
     : t("repairedBadge",{done:done,qty:r.quantity});
   return '<div><span class="itemsdonebadge">'+esc(label)+"</span></div>";
 }
+function statusPillHtml(r){
+  const stCls = "st-" + (r.status || "pending");
+  return '<span class="st-pill '+stCls+'">'+esc(tv(r.status))+'</span>';
+}
+function heroCardHtml(r){
+  const prioCls = r.priority==="urgent" ? "prio-urgent" : r.priority==="soon" ? "prio-soon"
+                : r.priority==="low" ? "prio-slow" : "prio-pending";
+  const chk = selectMode?'<label class="cardcheck hero-check"><input type="checkbox" data-check="'+esc(r.uuid)+'"'+(selectedUuids.has(r.uuid)?" checked":"")+(canDeleteRecord(r)?"":" disabled")+' aria-label="'+esc(t("select"))+'"></label>':"";
+  const selCls = selectMode && selectedUuids.has(r.uuid) ? " selected" : "";
+  const sub = [r.model, t("units",{n:r.quantity})].filter(Boolean).join(" · ");
+  const dateStr = r.receiveDate || dayKey(r) || "";
+  if(THEME==="swiss"){
+    return '<div class="card hero-card hero-swiss '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+      +chk
+      +'<div class="hero-sw-main">'
+      +'<div class="hero-eyebrow">'+prioDotHtml(r.priority)+'<span>'+esc(t("latestRecord"))+' · '+esc(tv(r.priority))+'</span></div>'
+      +'<div class="hero-title">'+esc(r.sender||t("noSender"))+'</div>'
+      +(sub?'<div class="hero-sub">'+esc(sub)+'</div>':"")
+      +'<div class="hero-foot">'+statusPillHtml(r)+(dateStr?'<span class="hero-date">'+esc(dateStr)+'</span>':"")+'</div>'
+      +'</div>'
+      +thumbHtml(r)
+      +'</div>';
+  }
+  if(THEME==="gallery"){
+    return '<div class="card hero-card hero-gallery '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+      +chk
+      +thumbHtml(r)
+      +'<div class="hero-gal-scrim"></div>'
+      +'<div class="hero-gal-overlay">'
+      +'<div class="hero-gal-top"><span class="hero-gal-badge">'+prioDotHtml(r.priority)+esc(tv(r.priority))+' · '+esc(tv(r.status))+'</span>'+(dateStr?'<span class="hero-gal-date">'+esc(dateStr)+'</span>':"")+'</div>'
+      +'<div class="hero-gal-title">'+esc(r.sender||t("noSender"))+'</div>'
+      +(sub?'<div class="hero-gal-sub">'+esc(sub)+'</div>':"")
+      +'</div></div>';
+  }
+  return '<div class="card hero-card hero-matte '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+    +chk
+    +'<div class="hero-matte-info">'
+    +'<div class="hero-eyebrow">'+prioDotHtml(r.priority)+'<span>'+esc(tv(r.priority))+' · '+esc(tv(r.status))+'</span></div>'
+    +'<div class="hero-title">'+esc(r.sender||t("noSender"))+'</div>'
+    +(sub?'<div class="hero-sub">'+esc(sub)+'</div>':"")
+    +'<div class="hero-foot"><span class="hero-date">'+esc(dateStr || trackingDisplay(r))+'</span></div>'
+    +'</div>'
+    +'<div class="hero-matte-media">'+thumbHtml(r)+'</div>'
+    +'</div>';
+}
 function cardHtml(r){
   const prioCls = r.priority==="urgent" ? "prio-urgent" : r.priority==="soon" ? "prio-soon"
                 : r.priority==="low" ? "prio-slow" : "prio-pending";
+  const chk = selectMode?'<label class="cardcheck"><input type="checkbox" data-check="'+esc(r.uuid)+'"'+(selectedUuids.has(r.uuid)?" checked":"")+(canDeleteRecord(r)?"":" disabled")+' aria-label="'+esc(t("select"))+'"></label>':"";
+  const selCls = selectMode && selectedUuids.has(r.uuid) ? " selected" : "";
+  const sub = [r.model, t("units",{n:r.quantity})].filter(Boolean).join(" · ");
   const metaParts=[];
-  if(r.receiveDate) metaParts.push("<b>"+esc(t("receivedShort"))+"</b> "+esc(r.receiveDate));
-  if(r.receiver) metaParts.push("<b>"+esc(t("receiverShort"))+"</b> "+esc(r.receiver));
+  if(r.receiveDate) metaParts.push(esc(r.receiveDate));
+  if(r.receiver) metaParts.push(esc(r.receiver));
   metaParts.push(esc(trackingDisplay(r)));
-  return '<div class="card'+(selectMode&&selectedUuids.has(r.uuid)?" selected":"")+'" data-uuid="'+esc(r.uuid)+'">'
+  if(THEME==="swiss"){
+    return '<div class="card sw-row '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+      +'<div class="sw-rail"><span class="sw-dot"></span><span class="sw-line"></span></div>'
+      +chk
+      +'<div class="sw-body">'
+      +'<div class="sw-top"><div class="sender">'+esc(r.sender||t("noSender"))+'</div>'+statusPillHtml(r)+'</div>'
+      +(sub?'<div class="model">'+esc(sub)+'</div>':"")
+      +'<div class="meta">'+prioDotHtml(r.priority)+'<span>'+esc(tv(r.priority))+'</span> · '+metaParts.join(" · ")+'</div>'
+      +itemsBadgeHtml(r)
+      +appendNoteLineHtml(r)
+      +'</div>'
+      +thumbHtml(r)
+      +'</div>';
+  }
+  if(THEME==="gallery"){
+    return '<div class="card gal-card '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+      +chk
+      +'<div class="gal-media">'+thumbHtml(r)
+      +'<span class="gal-prio-pill">'+prioDotHtml(r.priority)+esc(tv(r.priority))+'</span></div>'
+      +'<div class="gal-body">'
+      +'<div class="sender">'+esc(r.sender||t("noSender"))+'</div>'
+      +(sub?'<div class="model">'+esc(sub)+'</div>':"")
+      +'<div class="gal-foot">'+statusPillHtml(r)+'<span class="gal-date">'+esc(r.receiveDate||"")+'</span></div>'
+      +itemsBadgeHtml(r)
+      +'</div></div>';
+  }
+  return '<div class="card matte-card '+prioCls+selCls+'" data-uuid="'+esc(r.uuid)+'">'
+    +'<span class="matte-bar" aria-hidden="true"></span>'
+    +'<div class="matte-inner">'
     +'<div class="cardtop">'
-    +(selectMode?'<label class="cardcheck"><input type="checkbox" data-check="'+esc(r.uuid)+'"'+(selectedUuids.has(r.uuid)?" checked":"")+(canDeleteRecord(r)?"":" disabled")+' aria-label="'+esc(t("select"))+'"></label>':"")
+    +chk
     +thumbHtml(r)
-    +'<div class="cardmain"><div class="sender">'+esc(r.sender||t("noSender"))+"</div>"
-    +(r.model?'<div class="model">'+esc(t("model"))+(LANG==="en"?": ":"：")+esc(r.model)+"</div>":"")
-    +'<div class="qtyline"><span class="prio '+prioCls+'">'+(PRIO_DOT[r.priority]||"⚪")+" "+esc(tv(r.priority))+"·"+esc(tv(r.status))+'</span>'
-    +'<span class="qty">'+esc(t("units",{n:r.quantity}))+"</span></div>"
-    +itemsBadgeHtml(r)+"</div>"+(selectMode?"":'<span class="cardchev" aria-hidden="true">›</span>')+'</div>'
-    +'<div class="cardbottom"><div class="cardmeta">'
-    +'<div class="meta">'+metaParts.join(" · ")+"</div>"
-    +drivePhotoLineHtml(r)
+    +'<div class="cardmain">'
+    +'<div class="cardhead"><div class="sender">'+esc(r.sender||t("noSender"))+'</div>'+statusPillHtml(r)+'</div>'
+    +(sub?'<div class="model">'+esc(sub)+'</div>':"")
+    +'<div class="qtyline"><span class="prio '+prioCls+'">'+prioDotHtml(r.priority)+' '+esc(tv(r.priority))+'</span>'
+    +'<span class="meta-inline">'+metaParts.join(" · ")+'</span></div>'
+    +itemsBadgeHtml(r)
     +appendNoteLineHtml(r)
-    +'</div><div class="cardqr" data-qr="'+esc(r.uuid)+'"><canvas></canvas></div></div></div>';
+    +'</div>'
+    +'<button type="button" class="cardqr-btn" data-qr="'+esc(r.uuid)+'" aria-label="QR">'+SVG_IC.qr+'</button>'
+    +'</div>'
+    +'</div></div>';
 }
 let lastRecordMenuAt=0, lastRecordMenuUuid="";
 function openRecordMenu(r){
@@ -4165,9 +5545,9 @@ function openRecordMenu(r){
     +esc(label)+'</span><span class="mix-chev" aria-hidden="true">›</span></button>';
   const sheet=openSheet("<h3>"+esc(r.sender||r.model||t("noSender"))+"</h3>"
     +'<div class="mix-card record-menu-card">'
-    +menuRow("rmEdit","✏️","ic-c0",t("editRecord"))
-    +menuRow("rmShare","📤","ic-c1",t("share"))
-    +(can?menuRow("rmDelete","🗑️","ic-c2",t("deleteRecord"),"record-menu-del"):"")
+    +menuRow("rmEdit",SVG_IC.edit,"ic-c0",t("editRecord"))
+    +menuRow("rmShare",SVG_IC.share,"ic-c1",t("share"))
+    +(can?menuRow("rmDelete",SVG_IC.trash,"ic-c2",t("deleteRecord"),"record-menu-del"):"")
     +"</div>", false, "bottomsheet record-menu");
   sheet.querySelector("#rmEdit").onclick=()=>{ closeSheet(); openEdit(r); };
   sheet.querySelector("#rmShare").onclick=()=>{ closeSheet(); shareRecords([r]); };
@@ -4179,7 +5559,7 @@ function openRecordMenu(r){
     const stored=S.records.find(x=>x.uuid===r.uuid);
     if(stored) trashRecord(stored);
     markPendingSync(); saveState(); renderAll();
-    toast(isLoggedIn()?t("movedToTrashSyncing"):t("movedToTrash"));
+    toast(t("movedToTrash"));
     if(isLoggedIn()) syncNow(false);
   };
 }
@@ -4232,7 +5612,7 @@ function bindCards(box, byUuid){
        never be lost because a card node was rebound, replaced by
        the atomic list swap, or bound while detached. */
     lazyCardWork(card, ()=>{
-      try{ QrCode.draw(card.querySelector(".cardqr canvas"), trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
+      const qrc=card.querySelector(".cardqr canvas"); if(qrc) try{ QrCode.draw(qrc, trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
       if(card.querySelector(".thumb img")) return; // cached thumb already shown
       const ids=parseArr(r.photoDriveIdsJson).filter(Boolean);
       const photos=parseArr(r.photosJson);
@@ -4285,18 +5665,32 @@ function listRenderKey(list, shownCount){
       r.photoDriveNamesJson,r.appendNotesJson,r.createdBy,
       r.createdByEmail]) ]));
 }
-function cardsHtmlFor(slice, lastDay){
+function cardsHtmlFor(slice, lastDay, stats){
   let html="", day=lastDay;
-  for(const r of slice){
+  let items = slice;
+  if(lastDay===null && slice.length){
+    if(THEME==="swiss" && stats){
+      html+='<div class="swiss-stats">'
+        +'<div class="sw-stat"><div class="sw-stat-n">'+stats.total+'</div><div class="sw-stat-l">'+esc(t("statActive"))+'</div></div>'
+        +'<div class="sw-stat sw-stat-urgent"><div class="sw-stat-n">'+stats.urgent+'</div><div class="sw-stat-l">'+esc(t("statUrgent"))+'</div></div>'
+        +'<div class="sw-stat"><div class="sw-stat-n">'+stats.pending+'</div><div class="sw-stat-l">'+esc(t("statPending"))+'</div></div>'
+        +'</div>';
+    }
+    html+=heroCardHtml(slice[0]);
+    items = slice.slice(1);
+  }
+  let gridOpen = false;
+  for(const r of items){
     const dk=dayKey(r);
-    if(dk!==day){ day=dk;
-      /* cache78 style A: red bar + white calendar icon + white
-         bold date (Android day_header.xml), wider group spacing. */
-      html+='<div class="dayhead"><div class="daybar">'
-        +'<svg class="daycal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg>'
-        +'<span class="daydatetext">'+esc(dk||t("noDate"))+"</span></div></div>"; }
+    if(dk!==day){
+      if(gridOpen){ html+='</div>'; gridOpen=false; }
+      day=dk;
+      html+='<div class="dayhead"><span class="daydatetext">'+esc(dk||t("noDate"))+'</span></div>';
+      if(THEME==="gallery"){ html+='<div class="gallery-grid">'; gridOpen=true; }
+    }
     html+=cardHtml(r);
   }
+  if(gridOpen) html+='</div>';
   return {html, day};
 }
 function makeSentinel(){
@@ -4378,6 +5772,21 @@ function renderList(){
       : "共 "+list.length+" 笔 · "+pendingN+" 笔待修 · "+urgentN+" 笔急") +
     (sum ? ' · <span class="fsum">'+esc(sum)+"</span>" : "");
   if($("countLine").innerHTML!==countHtml) $("countLine").innerHTML=countHtml;
+  const ctxBar=$("activeContextBar");
+  if(ctxBar){
+    const chips=[];
+    if(listTab==="completed") chips.push('<button type="button" class="ctx-chip" id="ctxExitCompleted">'+esc(t("completed"))+' ('+list.length+') ✕</button>');
+    if(sum) chips.push('<button type="button" class="ctx-chip ctx-filter" id="ctxFilterChip">'+SVG_IC.filter+'<span>'+esc(sum)+'</span></button>');
+    if(chips.length){
+      ctxBar.style.display="flex";
+      ctxBar.innerHTML=chips.join("");
+      const ec=$("ctxExitCompleted"); if(ec) ec.onclick=()=>{ setListTab("active"); };
+      const fc=$("ctxFilterChip"); if(fc) fc.onclick=()=>openFilter();
+    }else{
+      ctxBar.style.display="none";
+      ctxBar.innerHTML="";
+    }
+  }
   const shownTarget=Math.min(Math.max(listShown,LIST_PAGE),list.length);
   const key=listRenderKey(list, shownTarget);
   if(key===lastListRenderKey && box.children.length
@@ -4399,7 +5808,7 @@ function renderList(){
             +esc(t("authLogin"))+"</button>" : "")
         +"</div>";
     }else{
-      const built=cardsHtmlFor(list.slice(0,shownTarget), null);
+      const built=cardsHtmlFor(list.slice(0,shownTarget), null, {total:list.length, pending:pendingN, urgent:urgentN});
       day=built.day;
       holder.innerHTML=built.html;
       bindCards(holder, byUuid);
@@ -4499,11 +5908,11 @@ function openFilter(){
     +'<span class="mix-chev" aria-hidden="true">›</span></div>';
   const sheet=openSheet("<h3>"+esc(t("filterTitle"))+"</h3>"
     +'<div class="mix-card">'
-    +fRow("🔧",t("status"),'<select class="field" id="fStatus">'+opts(["全部",...STATUSES],filter.status)+"</select>")
-    +fRow("🚦",t("priority"),'<select class="field" id="fPriority">'+opts(["全部",...PRIORITIES],filter.priority)+"</select>")
-    +fRow("📅",t("month"),'<select class="field" id="fMonth">'+opts(["全部",...months],filter.month)+"</select>")
-    +'<label class="selrow mix-checkrow"><span class="mix-ic" aria-hidden="true">👤</span><input type="checkbox" id="fMine"'+(filter.mine?" checked":"")+"><span>"+esc(t("onlyMineRecords"))+"</span></label>"
-    +'<label class="selrow mix-checkrow"><span class="mix-ic" aria-hidden="true">💬</span><input type="checkbox" id="fNewNotes"'+(filter.newNotes?" checked":"")+"><span>"+esc(t("newAppendNotes"))+"</span></label>"
+    +fRow(SVG_IC.wrench,t("status"),'<select class="field" id="fStatus">'+opts(["全部",...STATUSES],filter.status)+"</select>")
+    +fRow(SVG_IC.flag,t("priority"),'<select class="field" id="fPriority">'+opts(["全部",...PRIORITIES],filter.priority)+"</select>")
+    +fRow(SVG_IC.calendar,t("month"),'<select class="field" id="fMonth">'+opts(["全部",...months],filter.month)+"</select>")
+    +'<label class="selrow mix-checkrow"><span class="mix-ic" aria-hidden="true">'+SVG_IC.user+'</span><input type="checkbox" id="fMine"'+(filter.mine?" checked":"")+"><span>"+esc(t("onlyMineRecords"))+"</span></label>"
+    +'<label class="selrow mix-checkrow"><span class="mix-ic" aria-hidden="true">'+SVG_IC.note+'</span><input type="checkbox" id="fNewNotes"'+(filter.newNotes?" checked":"")+"><span>"+esc(t("newAppendNotes"))+"</span></label>"
     +"</div>"
     +'<div class="btnrow" style="margin-top:16px"><button class="btn white" id="fClear">'+esc(t("clear"))+"</button>"
     +'<button class="btn" id="fOk">'+esc(t("ok"))+"</button></div>", false, sheetCls());
@@ -4541,7 +5950,10 @@ async function viewerShow(){
   $("viewerCount").textContent=(viewerIdx+1)+" / "+photoCount(r);
   const img=$("viewerImg"); img.removeAttribute("src");
   try{
-    if(ids[viewerIdx] && isLoggedIn()) img.src=await drivePhotoUrl(ids[viewerIdx]);
+    const peekUrl = ids[viewerIdx] ? drivePhotoCache.peek(ids[viewerIdx]) : "";
+    if(peekUrl) img.src=peekUrl;
+    else if(ids[viewerIdx] && isLoggedIn()) img.src=await drivePhotoUrl(ids[viewerIdx]);
+    else if(photos[viewerIdx] && (photos[viewerIdx].startsWith("data:") || photos[viewerIdx].startsWith("blob:"))) img.src=photos[viewerIdx];
     else if(photos[viewerIdx] && photos[viewerIdx].startsWith("web-pending:")){
       const url=await pendingPhotoUrl(photos[viewerIdx].slice(12));
       if(url) img.src=url; else toast(t("photoMissing"));
@@ -4549,7 +5961,9 @@ async function viewerShow(){
   }catch(e){ toast(t("photoDownloadFailNet")); }
 }
 function openViewer(r,idx){ viewerRec=r; viewerIdx=idx; $("viewer").classList.add("on"); $("viewer").setAttribute("aria-hidden","false"); updateScrollLock(); viewerShow(); }
-$("viewerClose").onclick=()=>{ $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); };
+function closeViewer(){ $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); }
+$("viewerClose").onclick=closeViewer;
+$("viewer").onclick=e=>{ if(e.target===$("viewer")) closeViewer(); };
 /* cache73 self-heal: if a sheet/viewer is not open, nothing of it may
    remain over the list (stale content, scroll-lock, body offset).
    Runs at boot and whenever the app returns to the foreground -
@@ -4973,67 +6387,86 @@ function prefillEditItemsFromModel(){
 function renderEdit(isExisting){
   const r=editing;
   const readOnly = false;
-  // v2.1 Mixue rows: white rounded cards, thin dividers, icon+label+›.
-  // Every field/button/id from v2.0 is kept, only the layout changed.
-  const mixRow=(icon,label,inner,chev=true,cls="")=>
-    '<div class="mix-row'+(cls?' '+cls:'')+'"><span class="mix-ic" aria-hidden="true">'+icon+'</span>'
-    +'<div class="mix-main"><label class="f">'+esc(label)+'</label>'+inner+'</div>'
-    +(chev?'<span class="mix-chev" aria-hidden="true">›</span>':"")+"</div>";
+  const fieldBlock=(label,inner,cls="")=>
+    '<div class="ed-field'+(cls?' '+cls:'')+'"><label class="f">'+esc(label)+'</label>'+inner+'</div>';
+  const prioChips = '<div class="chips" data-chips="priority">'
+    + PRIORITIES.map(p=>'<button type="button" class="chip'+(r.priority===p?' sel':'')+'" data-v="'+esc(p)+'">'+prioDotHtml(p)+'<span>'+esc(tv(p))+'</span></button>').join("")
+    + '</div>';
   $("pageEdit").innerHTML =
-    '<div class="panel mix-panel"><div class="mix-head">'
-    +'<h3>'+esc(readOnly?t("viewRecord"):isExisting?t("editRecord"):t("newRecord"))+"</h3>"
-    +(isExisting?'<button class="chip" id="eShare">'+esc(t("share"))+'</button><button class="chip" id="ePrint">'+esc(t("print"))+"</button>":"")
-    +"</div>"
-    +'<div class="mix-card">'
-    +mixRow("👤",t("sender"),'<input class="field" id="eSender" maxlength="80" autocomplete="off" value="'+esc(r.sender)+'">')
-    +mixRow("🚜",t("model"),'<input class="field" id="eModel" maxlength="80" autocomplete="off" value="'+esc(r.model)+'">')
-    +mixRow("🔢",t("quantity"),'<div class="qtyrow"><select class="field qtyselect" id="eQtySel" aria-label="'+esc(t("quantity"))+'" data-fallback="'+r.quantity+'">'
+    '<div class="v311-topbar">'
+    +'<button type="button" class="v311-back" id="eBackTop">'+SVG_IC.back+'<span>'+esc(t("back"))+'</span></button>'
+    +'<div class="v311-toptitle">'+esc(readOnly?t("viewRecord"):isExisting?t("editRecord"):t("newRecord"))+'</div>'
+    +'<div class="v311-topacts">'
+    +(isExisting?'<button type="button" class="v311-iconbtn" id="eShare" aria-label="'+esc(t("share"))+'">'+SVG_IC.share+'</button><button type="button" class="v311-iconbtn" id="ePrint" aria-label="'+esc(t("print"))+'">'+SVG_IC.print+'</button>':"")
+    +'</div></div>'
+    +'<div class="ed-stack">'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secStatusPrio"))+'</div>'
+    +'<div class="v311-seccard">'
+    +fieldBlock(t("priority"), prioChips)
+    +fieldBlock(t("status"), chipsHtml("status",STATUSES,r.status))
+    +'<div id="returnBox" style="display:'+(r.status==="returned"?"block":"none")+'">'
+    +fieldBlock(t("returnDate"), '<input class="field" id="eReturnDate" type="date" value="'+esc(r.returnDate)+'">')
+    +fieldBlock(t("returnCourier"), '<input class="field" id="eReturnCourier" maxlength="80" autocomplete="off" value="'+esc(r.returnCourier)+'">')
+    +'</div></div></section>'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secPhotos"))+'</div>'
+    +'<div class="v311-seccard">'
+    +'<div class="photos" id="ePhotos"></div>'
+    +'<div class="photo-act-row">'
+    +'<button type="button" class="btn white photo-act-btn" id="eCameraPhoto">'+SVG_IC.camera+'<span>'+esc(t("takePhoto"))+'</span></button>'
+    +'<button type="button" class="btn white photo-act-btn" id="eAddPhoto">'+SVG_IC.image+'<span>'+esc(t("pickGallery"))+'</span></button>'
+    +'</div></div></section>'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secBasic"))+'</div>'
+    +'<div class="v311-seccard">'
+    +fieldBlock(t("sender"), '<input class="field" id="eSender" maxlength="80" autocomplete="off" value="'+esc(r.sender)+'">')
+    +fieldBlock(t("model"), '<input class="field" id="eModel" maxlength="80" autocomplete="off" value="'+esc(r.model)+'">')
+    +fieldBlock(t("quantity"), '<div class="qtyrow"><select class="field qtyselect" id="eQtySel" aria-label="'+esc(t("quantity"))+'" data-fallback="'+r.quantity+'">'
       +[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(r.quantity===n?" selected":"")+">"+n+"</option>").join("")
       +'<option value="10+"'+(r.quantity>10?" selected":"")+">10+</option></select>"
-      +'<input class="field qtyother" id="eQty" type="number" min="1" max="9999" inputmode="numeric" placeholder="'+esc(t("qtyOtherHint"))+'" value="'+(r.quantity>10?r.quantity:"")+'" style="display:'+(r.quantity>10?"block":"none")+'"></div>',false,"qty-mixrow")
-    /* cache78 per-item rows (Android activity_edit items section,
-       right under quantity): checkbox 物品N + editable name/model
-       per item, summary 已修好 x/y. Rows built by renderItemsSection
-       (cap 100 shown). Ticking never changes status. */
+      +'<input class="field qtyother" id="eQty" type="number" min="1" max="9999" inputmode="numeric" placeholder="'+esc(t("qtyOtherHint"))+'" value="'+(r.quantity>10?r.quantity:"")+'" style="display:'+(r.quantity>10?"block":"none")+'"></div>', "qty-mixrow")
     +'<div class="items-section" id="eItemsSection">'
-    +'<div class="items-title">'+esc(t("itemsTitle"))+"</div>"
+    +'<div class="items-title">'+esc(t("itemsTitle"))+'</div>'
     +'<div class="items-summary" id="eItemsSummary"></div>'
     +'<div id="eItems"></div></div>'
-    /* cache73 date order: 收到日期 LEFT, 寄出日期 RIGHT, each with
-       its own label + date input + 清除 button; ids/data binding
-       (eReceive->receiveDate, eSend->sendDate) unchanged. */
-    +'<div class="mix-row daterow">'
-    +'<div class="datecol"><label class="f">'+esc(t("receiveDate"))+'</label>'
-    +'<input class="field" id="eReceive" type="date" value="'+esc(r.receiveDate)+'"></div>'
-    +'<div class="datecol"><label class="f">'+esc(t("sendDate"))+'</label>'
-    +'<input class="field" id="eSend" type="date" value="'+esc(r.sendDate)+'"></div>'
-    +"</div>"
-    +mixRow("🚚",t("shipMethod"),chipsHtml("method",METHODS,r.shipMethod),false)
-+'<div id="courierBox" style="display:'+(r.shipMethod==="self"?"none":"block")+'">'
-    +mixRow("📦",t("courier"),'<input class="field" id="eCourier" maxlength="80" autocomplete="off" value="'+esc(r.courier)+'">')
-    +"</div>"
-    +mixRow("🙋",t("receiver"),'<input class="field" id="eReceiver" maxlength="80" autocomplete="off" value="'+esc(r.receiver)+'">')
-    +mixRow("📝",t("note"),'<textarea class="field" id="eNote" maxlength="2000">'+esc(r.note)+"</textarea>",false)
-    +(isExisting?mixRow("🗒️",t("appendNotes"),'<div class="append-section"><div id="eAppendNotes"></div>'
+    +'</div></section>'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secNotes"))+'</div>'
+    +'<div class="v311-seccard">'
+    +fieldBlock(t("note"), '<textarea class="field" id="eNote" maxlength="2000">'+esc(r.note)+'</textarea>')
+    +(isExisting?'<div class="ed-field append-row"><label class="f">'+esc(t("appendNotes"))+'</label>'
+      +'<div class="append-section"><div id="eAppendNotes"></div>'
       +'<textarea class="field" id="eAppendInput" maxlength="2000" placeholder="'+esc(t("appendNotePh"))+'">'
-      +esc(r._appendDraft||"")+"</textarea>"
-      +'<button type="button" class="btn white" id="eAppendAdd" style="margin-top:10px">'
-      +esc(t("addMyNote"))+"</button></div>",false,"append-row"):"")
-    +mixRow("🚦",t("priority"),chipsHtml("priority",PRIORITIES,r.priority,p=>PRIO_DOT[p]+" "+tv(p)),false)
-    +mixRow("🔧",t("status"),chipsHtml("status",STATUSES,r.status),false)
-    +'<div id="returnBox" style="display:'+(r.status==="returned"?"block":"none")+'">'
-    +mixRow("↩️",t("returnDate"),'<input class="field" id="eReturnDate" type="date" value="'+esc(r.returnDate)+'">')
-    +mixRow("📦",t("returnCourier"),'<input class="field" id="eReturnCourier" maxlength="80" autocomplete="off" value="'+esc(r.returnCourier)+'">')
-    +"</div>"
-    +'<div class="mix-row qrrow"><div class="mix-main"><label class="f">'+esc(t("trackingNo"))+'</label>'
-    +'<div class="qrbig"><canvas id="eQr"></canvas><div class="no">'+esc(trackingDisplay(r))+"</div></div></div></div>"
-    +mixRow("📷",t("photos"),'<div class="photos" id="ePhotos"></div>'
-      +'<button class="btn white" id="eAddPhoto" style="margin-top:10px">'+esc(t("addPhoto"))+"</button>",false)
-    +"</div>"
-    +'<button class="btn" id="eSave" style="margin-top:24px">'+esc(t("save"))+"</button>"
-    +'<button class="btn white" id="eBack" style="margin-top:10px">'+esc(t("back"))+"</button>"
-    +((isExisting && canDeleteRecord(r))?'<button class="btn red" id="eDelete" style="margin-top:10px">'+esc(t("deleteRecord"))+"</button>":"")
-    +"</div>";
+      +esc(r._appendDraft||"")+'</textarea>'
+      +'<button type="button" class="btn white" id="eAppendAdd" style="margin-top:12px">'+esc(t("addMyNote"))+'</button></div></div>':"")
+    +'</div></section>'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secDateShip"))+'</div>'
+    +'<div class="v311-seccard">'
+    +'<div class="ed-field daterow">'
+    +'<div class="datecol"><label class="f">'+esc(t("receiveDate"))+'</label><input class="field" id="eReceive" type="date" value="'+esc(r.receiveDate)+'"></div>'
+    +'<div class="datecol"><label class="f">'+esc(t("sendDate"))+'</label><input class="field" id="eSend" type="date" value="'+esc(r.sendDate)+'"></div>'
+    +'</div>'
+    +fieldBlock(t("shipMethod"), chipsHtml("method",METHODS,r.shipMethod))
+    +'<div id="courierBox" style="display:'+(r.shipMethod==="self"?"none":"block")+'">'
+    +fieldBlock(t("courier"), '<input class="field" id="eCourier" maxlength="80" autocomplete="off" value="'+esc(r.courier)+'">')
+    +'</div>'
+    +fieldBlock(t("receiver"), '<input class="field" id="eReceiver" maxlength="80" autocomplete="off" value="'+esc(r.receiver)+'">')
+    +'</div></section>'
+    +'<section class="v311-sec">'
+    +'<div class="v311-sech">'+esc(t("secQr"))+'</div>'
+    +'<div class="v311-seccard qr-seccard">'
+    +'<div class="qrbig"><canvas id="eQr"></canvas><div class="no">'+esc(trackingDisplay(r))+'</div></div>'
+    +'</div></section>'
+    +'<div class="ed-actions">'
+    +'<button type="button" class="btn ed-save-btn" id="eSave">'+esc(t("save"))+'</button>'
+    +'<div class="ed-sub-actions">'
+    +'<button type="button" class="btn white" id="eBack">'+esc(t("cancel"))+'</button>'
+    +((isExisting && canDeleteRecord(r))?'<button type="button" class="btn ed-del-btn" id="eDelete">'+esc(t("deleteRecord"))+'</button>':"")
+    +'</div></div>'
+    +'</div>';
+
   try{ QrCode.draw($("eQr"), trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
   attachHistory($("eSender"),"sender");
   attachHistory($("eModel"),"model");
@@ -5049,8 +6482,6 @@ function renderEdit(isExisting){
   attachClearButton($("eAppendInput"));
   attachClearButton($("eQty"));
   const qtyInput=$("eQty"), qtySel=$("eQtySel");
-  // v1.4 quantity like Android: dropdown 1-10 + 10+; 10+ shows the
-  // numeric input (focus + select all, type to replace, as v1.2).
   qtyInput.addEventListener("focus",()=>setTimeout(()=>{
     try{ qtyInput.select(); }catch(e){ logErr("ignored error",e); }
     try{ qtyInput.setSelectionRange(0,qtyInput.value.length); }catch(e){ logErr("ignored error",e); }
@@ -5065,16 +6496,13 @@ function renderEdit(isExisting){
       qtyInput.style.display="none";
     }
     qtyInput.dispatchEvent(new Event("input",{bubbles:true}));
-    renderItemsSection(); // cache78 item rows follow quantity
+    renderItemsSection();
   });
   qtyInput.addEventListener("input",()=>{
     if(qtySel.value!=="10+") return;
     const v=parseInt(qtyInput.value,10);
     if(v>=1) renderItemsSection();
   });
-  // v1.4 note auto-expand: grow to fit all text, on input and on
-  // open (rAF: renderEdit runs before showPage, so measure after
-  // the page becomes visible or scrollHeight would be 0).
   const noteInput=$("eNote");
   noteInput.addEventListener("input",()=>autoGrowNote(noteInput));
   requestAnimationFrame(()=>autoGrowNote(noteInput));
@@ -5088,24 +6516,14 @@ function renderEdit(isExisting){
         $("courierBox").style.display = ch.dataset.v==="self" ? "none" : "block";
     });
   });
-  if(readOnly){
-    document.querySelectorAll("#pageEdit input,#pageEdit select,#pageEdit textarea")
-      .forEach(el=>{ if(el.id!=="eAppendInput" && el.id!=="anEditText"){
-        el.disabled=true; el.style.opacity="0.55"; } });
-    document.querySelectorAll("#pageEdit [data-chips] .chip")
-      .forEach(el=>{ el.disabled=true; el.style.opacity="0.55"; });
-    // 只读：清除钮（日期药丸 + 栏内 ✕）全部藏起，update 也查 disabled 不会再冒出来
-    document.querySelectorAll("#pageEdit .dateclear,#pageEdit .fieldclear")
-      .forEach(el=>{ const inp=el.parentNode && el.parentNode.querySelector("input,textarea");
-        if(!inp || inp.disabled){ el.style.display="none"; el.disabled=true; } });
-    const ap=$("eAddPhoto"); if(ap) ap.style.display="none";
-  }
   renderEditPhotos(readOnly);
   renderAppendNotes();
   if($("eAppendAdd")) $("eAppendAdd").onclick=addAppendNote;
   $("eAddPhoto").onclick=()=>$("photoInput").click();
-  $("eBack").onclick=()=>{ if(!confirmLeaveEdit()) return;
-    editing=null; showPage("list"); renderList(); };
+  if($("eCameraPhoto")) $("eCameraPhoto").onclick=()=>$("photoCameraInput").click();
+  const leaveEdit=()=>{ if(!confirmLeaveEdit()) return; editing=null; showPage("list"); renderList(); };
+  $("eBack").onclick=leaveEdit;
+  if($("eBackTop")) $("eBackTop").onclick=leaveEdit;
   $("eSave").onclick=saveEdit;
   if(isExisting){
     const savedVersion=()=>S.records.find(x=>x.uuid===editing.uuid) || editing;
@@ -5174,7 +6592,8 @@ async function renderEditPhotos(readOnly){
     const i=Number(img.dataset.i);
     try{
       if(ids[i] && isLoggedIn()) img.src=await drivePhotoUrl(ids[i]);
-      else if(photos[i].startsWith("web-pending:")){
+      else if(photos[i] && (photos[i].startsWith("data:") || photos[i].startsWith("blob:"))) img.src=photos[i];
+      else if(photos[i] && photos[i].startsWith("web-pending:")){
         const url=await pendingPhotoUrl(photos[i].slice(12));
         if(url) img.src=url; }
     }catch(e){ logErr("ignored error",e); }
@@ -5285,7 +6704,7 @@ async function normalizePhotoOrientation(file){
   }catch(e){ logErr("ignored error",e); }
   return file;
 }
-$("photoInput").addEventListener("change", async e=>{
+async function handlePhotoFilesChange(e){
   const files=[...e.target.files]; e.target.value="";
   if(!editing || !files.length) return;
   const photos=parseArr(editing.photosJson), names=parseArr(editing.photoDriveNamesJson),
@@ -5304,7 +6723,10 @@ $("photoInput").addEventListener("change", async e=>{
   editing.driveUploaded=0;
   renderEditPhotos();
   toast(t("photoAdded"));
-});
+}
+$("photoInput").addEventListener("change", handlePhotoFilesChange);
+if($("photoCameraInput")) $("photoCameraInput").addEventListener("change", handlePhotoFilesChange);
+
 function removePhoto(i){
   // Staged only: Drive tombstones are written on Save. Cancelling /
   // leaving the edit deletes nothing.
@@ -5329,7 +6751,7 @@ function saveEdit(){
     if(!requireIdentity(()=>saveEdit())) return;
     persistAppendNotes();
     editing=null; showPage("list"); renderAll();
-    toast(t("savedSyncing"));
+    toast(t("savedSynced"));
     syncNow(false).then(ok=>toast(ok?t("savedSynced"):t("savedPending")));
     return;
   }
@@ -5364,7 +6786,7 @@ function saveEdit(){
     if(idx>=0) S.records[idx]=clean; else S.records.push(clean);
     markPendingSync(); saveState();
     editing=null; showPage("list"); renderAll();
-    toast(t("savedSyncing"));
+    toast(t("savedSynced"));
     syncNow(false).then(ok=>toast(ok?t("savedSynced"):t("savedPending")));
   }finally{ savingEdit=false; if(btn) btn.disabled=false; }
 }
@@ -5391,7 +6813,7 @@ function deleteEdit(){
   if(stored) trashRecord(stored);
   markPendingSync(); editing=null;
   saveState(); showPage("list"); renderAll();
-  toast(isLoggedIn()?t("movedToTrashSyncing"):t("movedToTrash"));
+  toast(t("movedToTrash"));
   if(isLoggedIn()) syncNow(false);
 }
 let deletingSelected=false;
@@ -5410,7 +6832,7 @@ function deleteSelected(){
   markPendingSync(); saveState(); renderAll();
   deletingSelected=false;
   toast(skipped>0 ? t("skippedOthers",{n:targets.length,m:skipped})
-    : isLoggedIn()?t("movedToTrashSyncing"):t("movedToTrash"));
+    : t("movedToTrash"));
   if(isLoggedIn()) syncNow(false);
 }
 /* ---------------- 垃圾桶 / Trash (v1.1) ----------------
@@ -5424,7 +6846,7 @@ function openTrash(){
     '<div class="trash-row" data-trash-uuid="'+esc(r.uuid)+'">'
     +'<div class="trash-main"><div class="trash-title">'
     +esc(r.sender||r.model||t("noSender"))+" · "+esc(t("units",{n:r.quantity}))+"</div>"
-    +'<div class="trash-sub">'+esc((PRIO_DOT[r.priority]||"⚪")+" "+tv(r.priority)+"·"+tv(r.status)
+    +'<div class="trash-sub">'+prioDotHtml(r.priority)+" "+esc(tv(r.priority)+" · "+tv(r.status)
       +" · "+trackingDisplay(r))+"</div>"
     +(r.deletedAt?'<div class="trash-sub">'+esc(t("trashedOn",{time:fmtTime(r.deletedAt)}))+"</div>":"")
     +'</div>'
@@ -5436,7 +6858,7 @@ function openTrash(){
       : "")
     +"</div>").join("");
   const ownCount=items.filter(r=>canDeleteRecord(r)).length;
-  const sheet=openSheet("<h3>🗑️ "+esc(t("trash"))+"</h3>"
+  const sheet=openSheet("<h3>"+esc(t("trash"))+"</h3>"
     +(items.length
       ? '<div class="mix-card" id="trashList">'+rows+"</div>"
         +'<button type="button" class="btn red" id="emptyTrashBtn" style="margin-top:12px"'
@@ -5665,8 +7087,8 @@ try{
 /* ---------------- 设置 ---------------- */
 function renderSettingsSyncBtn(){
   const b=$("syncBtn"); if(!b) return;
-  b.textContent = syncing? t("syncing"): t("syncRecords");
-  b.className = "set-pill" + (syncing? " syncing": " outline");
+  b.textContent = t("syncRecords");
+  b.className = "set-pill outline";
   b.disabled = syncing;
 }
 function fmtSyncTime(ms){
@@ -5770,48 +7192,51 @@ function renderSettings(force){
   const pill=(id,label,sel)=>'<button type="button" class="set-pill'+(sel?" sel":"")
     +'" id="'+id+'" aria-pressed="'+!!sel+'">'+esc(label)+"</button>";
   $("pageSettings").innerHTML =
-  '<div class="settings">'
-  /* 账号卡（置顶）：头像首字母 + 用户名 + 邮箱，管理员有徽章；
-     改用户名按钮保留在卡内。P风格时整卡变灰（CSS）。 */
+  '<div class="v311-topbar">'
+  +'<button type="button" class="v311-back" id="settingsBackBtn">'+SVG_IC.back+'<span>'+esc(t("back"))+'</span></button>'
+  +'<div class="v311-toptitle">'+esc(t("navSettings"))+'</div>'
+  +'<div class="v311-topacts"></div></div>'
+  +'<div class="settings">'
   +'<div class="mix-card account-card" data-nofilter="1"><div class="account-row">'
-  +'<span class="account-avatar" aria-hidden="true">'+esc(acctInitial)+"</span>"
-  +'<div class="mix-main"><div class="account-name">'+esc(curName)+ownerBadge+"</div>"
-  +'<div class="account-email">'+esc(S.email || t("notLoggedIn"))+"</div></div>"
-  +'<button type="button" class="set-namebtn" id="nameBtn">'+esc(S.usernameCreated?t("changeUsername"):t("createUsername"))+"</button>"
-  +"</div></div>"
-  +'<div class="set-search" data-nofilter="1"><input class="set-search-input" id="setSearch" maxlength="100"'
+  +'<span class="account-avatar" aria-hidden="true">'+esc(acctInitial)+'</span>'
+  +'<div class="mix-main"><div class="account-name">'+esc(curName)+ownerBadge+'</div>'
+  +'<div class="account-email">'+esc(S.email || t("notLoggedIn"))+'</div></div>'
+  +'<button type="button" class="set-namebtn" id="nameBtn">'+esc(S.usernameCreated?t("changeUsername"):t("createUsername"))+'</button>'
+  +'</div></div>'
+  +'<div class="set-search" data-nofilter="1">'
+  +'<span class="searchic" aria-hidden="true">'+SVG_IC.search+'</span>'
+  +'<input class="set-search-input" id="setSearch" maxlength="100"'
   +' placeholder="'+esc(t("searchSettings"))+'" autocomplete="off"'
   +' value="'+esc(settingsSearchQuery)+'">'
   +'<button type="button" class="setsearchclear" id="setSearchClear" aria-label="'+esc(t("clear"))+'"'
   +' style="display:'+(settingsSearchQuery?"":"none")+'">✕</button></div>'
-  +'<div class="set-h">'+esc(t("themeStyle"))+"</div>"
-  +'<div class="mix-card">'+row("🎨",t("themeStyle"),
-      '<div class="ios-seg theme-seg" role="group" aria-label="'+esc(t("themeStyle"))+'">'
-      +'<button type="button" data-theme-btn="i">'+esc(t("themeClassic"))+'</button>'
-      +'<button type="button" data-theme-btn="p">'+esc(t("themeSimple"))+'</button></div>')+"</div>"
-  +'<div class="set-h">'+esc(t("language"))+"</div>"
-  +'<div class="mix-card">'+row("🌐",t("language"),
-      pair(pill("langZh","中文",LANG==="zh"),pill("langEn","English",LANG==="en")))+"</div>"
-  +'<div class="set-h">'+esc(t("keepScreenOn"))+"</div>"
-  +'<div class="mix-card"><div class="mix-row"><span class="mix-ic" aria-hidden="true">💡</span>'
-  +'<div class="mix-main"><div class="mix-label">'+esc(t("keepScreenOn"))+"</div></div>"
+  +'<div class="set-h">'+esc(t("themeStyle"))+'</div>'
+  +'<div class="mix-card">'+row(SVG_IC.palette,t("themeStyle"),
+      '<div class="ios-seg theme-seg v311-theme-seg" role="group" aria-label="'+esc(t("themeStyle"))+'">'
+      +'<button type="button" data-theme-btn="matte">'+esc(t("themeMatte"))+'</button>'
+      +'<button type="button" data-theme-btn="swiss">'+esc(t("themeSwiss"))+'</button>'
+      +'<button type="button" data-theme-btn="gallery">'+esc(t("themeGallery"))+'</button></div>')+'</div>'
+  +'<div class="set-h">'+esc(t("language"))+'</div>'
+  +'<div class="mix-card">'+row(SVG_IC.globe,t("language"),
+      pair(pill("langZh","中文",LANG==="zh"),pill("langEn","English",LANG==="en")))+'</div>'
+  +'<div class="set-h">'+esc(t("keepScreenOn"))+'</div>'
+  +'<div class="mix-card"><div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.sun+'</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("keepScreenOn"))+'</div></div>'
   +'<button type="button" class="ios-switch'+(wakeLockEnabled()?" on":"")+'" id="wakeLockToggle"'
   +' role="switch" aria-checked="'+wakeLockEnabled()+'" aria-label="'+esc(t("keepScreenOn"))+'"></button></div></div>'
-  +'<div class="set-h">'+esc(t("urgentNotifyTitle"))+"</div>"
+  +'<div class="set-h">'+esc(t("urgentNotifyTitle"))+'</div>'
   +'<div class="mix-card">'
-  /* v1 iPhone 风：急件通知 = 右边 iOS 开关（同一 NOTIFY_KEY 持久化）；
-     通知时间 = 右边小分段控件，开始/结束只在上班时间时显示。 */
-  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">🔔</span>'
-  +'<div class="mix-main"><div class="mix-label">'+esc(t("urgentNotifyTitle"))+"</div></div>"
+  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.bell+'</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("urgentNotifyTitle"))+'</div></div>'
   +'<button type="button" class="ios-switch'+(notifyOn?" on":"")+'" id="notifyToggle"'
   +' role="switch" aria-checked="'+notifyOn+'" aria-label="'+esc(t("urgentNotifyTitle"))+'"></button></div>'
-  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">🕘</span>'
-  +'<div class="mix-main"><div class="mix-label">'+esc(t("notifyWindowTitle"))+"</div></div>"
+  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("notifyWindowTitle"))+'</div></div>'
   +'<div class="ios-seg" role="group" aria-label="'+esc(t("notifyWindowTitle"))+'">'
   +'<button type="button" id="notifyWindowAll" class="'+(winMode==="all"?"sel":"")+'"'
-  +' aria-pressed="'+(winMode==="all")+'">'+esc(t("notifyAllDay"))+"</button>"
+  +' aria-pressed="'+(winMode==="all")+'">'+esc(t("notifyAllDay"))+'</button>'
   +'<button type="button" id="notifyWindowWork" class="'+(winMode==="work"?"sel":"")+'"'
-  +' aria-pressed="'+(winMode==="work")+'">'+esc(t("notifyWorkHours"))+"</button></div></div>"
+  +' aria-pressed="'+(winMode==="work")+'">'+esc(t("notifyWorkHours"))+'</button></div></div>'
   +(winMode==="work"
     ? '<div class="mix-timerow set-timerow">'
       +'<label class="mix-time"><span>'+esc(t("notifyStart"))+'</span>'
@@ -5819,68 +7244,69 @@ function renderSettings(force){
       +'<span class="mix-time-sep" aria-hidden="true">–</span>'
       +'<label class="mix-time"><span>'+esc(t("notifyEnd"))+'</span>'
       +'<input class="field" type="time" id="notifyEnd" value="'+esc(notifyWindowEnd())+'"></label>'
-      +"</div>"
+      +'</div>'
     : "")
-  +row("ℹ️",t("urgentNotifyTitle"),
+  +row(SVG_IC.info,t("urgentNotifyTitle"),
       '<div class="set-note" id="notifyPermHint">'+esc(
         notifyPermissionState()==="granted" ? t("notifyPermGranted")
         : notifyPermissionState()==="denied" ? t("notifyPermDenied")
         : notifyPermissionState()==="unsupported" ? t("notifyPermUnsupported")
         : t("notifyPermDefault"))+'</div>'
-      +'<div class="set-note">'+esc(t("urgentNotifyLimit"))+"</div>")
-  +"</div>"
-  +'<div class="set-h">'+esc(t("addHomeTitle"))+"</div>"
-  +'<div class="mix-card">'+row("📱",t("addHomeTitle"),
+      +'<div class="set-note">'+esc(t("urgentNotifyLimit"))+'</div>')
+  +'</div>'
+  +'<div class="set-h">'+esc(t("addHomeTitle"))+'</div>'
+  +'<div class="mix-card">'+row(SVG_IC.phone,t("addHomeTitle"),
       installSurface()==="installed"
-        ? '<div class="set-note">'+esc(t("addDesktopDone"))+"</div>"
+        ? '<div class="set-note">'+esc(t("addDesktopDone"))+'</div>'
         : installSurface()==="prompt"
           ? '<div class="set-pair"><button type="button" class="set-pill sel" id="installBtnSettings">'
-            +esc(t("addDesktopBtn"))+"</button></div>"
+            +esc(t("addDesktopBtn"))+'</button></div>'
           : isIPhoneSafari()
-            ? '<div class="set-note">'+esc(t("addHomeBody"))+"</div>"
-            : '<div class="set-note">'+esc(t("addDesktopUnsupported"))+"</div>")+"</div>"
+            ? '<div class="set-note">'+esc(t("addHomeBody"))+'</div>'
+            : '<div class="set-note">'+esc(t("addDesktopUnsupported"))+'</div>')+'</div>'
   +'<div class="set-h">Google Drive</div>'
   +'<div class="mix-card">'
-  +row("☁️","Google Drive",
-      '<div class="set-note" style="margin-top:2px">'+esc(driveInfo)+"</div>"
+  +row(SVG_IC.cloud,"Google Drive",
+      '<div class="set-note" style="margin-top:2px">'+esc(driveInfo)+'</div>'
       +(logged
-        ? pair('<button type="button" class="set-pill sel" id="logoutBtn">'+esc(t("logout"))+"</button>",
-               '<button type="button" class="set-pill outline" id="syncBtn">'+esc(t("syncRecords"))+"</button>")
-        : '<div class="set-pair"><button type="button" class="set-pill sel" id="loginBtn">'+esc(t("loginGoogle"))+"</button></div>"))
-  +"</div>"
+        ? pair('<button type="button" class="set-pill sel" id="logoutBtn">'+esc(t("logout"))+'</button>',
+               '<button type="button" class="set-pill outline" id="syncBtn">'+esc(t("syncRecords"))+'</button>')
+        : '<div class="set-pair"><button type="button" class="set-pill sel" id="loginBtn">'+esc(t("loginGoogle"))+'</button></div>'))
+  +'</div>'
   +(isOwnerLoggedIn()
-    ? '<div class="set-h">'+esc(t("userMgmt"))+"</div>"
+    ? '<div class="set-h">'+esc(t("userMgmt"))+'</div>'
       +'<div class="mix-card" id="userMgmtList"></div>'
     : "")
-  +'<div class="set-h">'+esc(t("backupTitle"))+"</div>"
+  +'<div class="set-h">'+esc(t("backupTitle"))+'</div>'
   +'<div class="mix-card">'
-  +'<button type="button" class="mix-rowbtn" id="exportBtn"><span class="mix-ic" aria-hidden="true">📤</span>'
+  +'<button type="button" class="mix-rowbtn" id="exportBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.upload+'</span>'
   +'<span class="mix-rowbtn-label">'+esc(t("backupExport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
   +(isOwnerLoggedIn()
-    ? '<button type="button" class="mix-rowbtn" id="importBtn"><span class="mix-ic" aria-hidden="true">📥</span>'
+    ? '<button type="button" class="mix-rowbtn" id="importBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.download+'</span>'
       +'<span class="mix-rowbtn-label">'+esc(t("backupImport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
       +'<input type="file" id="importFile" accept="application/json,.json" hidden>'
     : "")
-  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">🕐</span>'
-  +'<div class="mix-main"><div class="mix-label">'+esc(t("dailyBackup"))+"</div>"
-  +'<div class="set-sub">'+esc(dailyBackupSubtitle())+"</div></div>"
+  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("dailyBackup"))+'</div>'
+  +'<div class="set-sub">'+esc(dailyBackupSubtitle())+'</div></div>'
   +'<button type="button" class="ios-switch'+(dailyBackupState().enabled?" on":"")+'" id="dailyBackupToggle"'
   +' role="switch" aria-checked="'+dailyBackupState().enabled+'" aria-label="'+esc(t("dailyBackup"))+'"></button></div>'
-  +"</div>"
-  +'<div class="set-h">'+esc(t("trash"))+"</div>"
+  +'</div>'
+  +'<div class="set-h">'+esc(t("trash"))+'</div>'
   +'<div class="mix-card">'
-  +'<button type="button" class="mix-rowbtn" id="trashBtn"><span class="mix-ic" aria-hidden="true">🗑️</span>'
+  +'<button type="button" class="mix-rowbtn" id="trashBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.trash+'</span>'
   +'<span class="mix-rowbtn-label">'+esc(t("trash"))+'</span>'
   +'<span class="trash-count" id="trashCount">'+esc(recordsCount(trashedRecords().length))+'</span>'
   +'<span class="mix-chev" aria-hidden="true">›</span></button>'
-  +"</div>"
-  +'<div class="set-h">'+esc(t("aboutTitle"))+"</div>"
+  +'</div>'
+  +'<div class="set-h">'+esc(t("aboutTitle"))+'</div>'
   +'<div class="mix-card">'
   +'<div class="mix-row"><img class="about-icon" src="icon-192.png" alt="'+esc(t("appTitle"))+'">'
-  +'<div class="mix-main"><div class="mix-label">'+esc(t("aboutBody"))+"</div>"
-  +'<div class="set-warn">'+esc(t("aboutWarning"))+"</div></div></div>"
-  +"</div>"
-  +"</div>";
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("aboutBody"))+'</div>'
+  +'<div class="set-warn">'+esc(t("aboutWarning"))+'</div></div></div>'
+  +'</div>'
+  +'</div>';
+  if($("settingsBackBtn")) $("settingsBackBtn").onclick=()=>{ showPage("list"); renderList(); };
   document.querySelectorAll("[data-theme-btn]").forEach(b=>
     b.onclick=()=>setTheme(b.dataset.themeBtn));
   applyTheme();
@@ -6730,8 +8156,57 @@ else if(nav==="add"){ setNavSel("add");
   if(!requireIdentity(()=>openEdit(null))) return;
   openEdit(null); }
 else if(nav==="print") openSelect("print");
-animateNavIcon(nav); // code49: after page/sheet change, tap only
+else if(nav==="options") openOptionsSheet();
+animateNavIcon(nav);
 });
+function openSearchBar(){
+  const row=$("searchRow");
+  if(row) row.style.display="flex";
+  const box=$("searchBox");
+  if(box){ setTimeout(()=>{ box.focus(); }, 60); }
+}
+function closeSearchBar(){
+  const box=$("searchBox"), row=$("searchRow");
+  if(box && box.value){ box.value=""; listShown=LIST_PAGE; renderList(); }
+  if($("searchClear")) $("searchClear").style.display="none";
+  if(row) row.style.display="none";
+}
+if($("searchCancel")) $("searchCancel").onclick=closeSearchBar;
+if($("batchSelectAll")) $("batchSelectAll").onclick=()=>{
+  const deletable = listCurrent.filter(r=>canDeleteRecord(r));
+  const allSel = deletable.length>0 && deletable.every(r=>selectedUuids.has(r.uuid));
+  if(allSel) selectedUuids.clear();
+  else deletable.forEach(r=>selectedUuids.add(r.uuid));
+  updateSelectionUI();
+};
+function openOptionsSheet(){
+  const compCount = activeRecords().filter(r=>isCompletedRecord(r)).length;
+  const actCount = activeRecords().filter(r=>!isCompletedRecord(r)).length;
+  const items = [
+    { id:"optCompleted", ic:SVG_IC.checkCircle, lbl: listTab==="completed" ? t("inProgress")+" ("+actCount+")" : t("completed")+" ("+compCount+")", active: listTab==="completed" },
+    { id:"optSearch", ic:SVG_IC.search, lbl: LANG==="en" ? "Search" : "搜索", active: !!$("searchBox").value.trim() },
+    { id:"optFilter", ic:SVG_IC.filter, lbl: t("filter"), active: !!filterSummary() },
+    { id:"optShare", ic:SVG_IC.share, lbl: t("share"), active: false },
+    { id:"optSelect", ic:SVG_IC.select, lbl: t("select"), active: selectMode },
+    { id:"optScan", ic:SVG_IC.scan, lbl: t("navScan"), active: false },
+    { id:"optPrint", ic:SVG_IC.print, lbl: t("navPrint"), active: false },
+    { id:"optSettings", ic:SVG_IC.settings, lbl: t("navSettings"), active: false }
+  ];
+  const grid = '<div class="opt-grid">' + items.map(it=>
+    '<button type="button" class="opt-tile'+(it.active?' active':'')+'" id="'+it.id+'">'
+    +'<span class="opt-ic" aria-hidden="true">'+it.ic+'</span>'
+    +'<span class="opt-lbl">'+esc(it.lbl)+'</span></button>'
+  ).join("") + '</div>';
+  const sheet = openSheet('<h3>'+esc(t("navOptions"))+'</h3>'+grid, false, "bottomsheet options-sheet");
+  sheet.querySelector("#optCompleted").onclick=()=>{ closeSheet(); setListTab(listTab==="completed"?"active":"completed"); };
+  sheet.querySelector("#optSearch").onclick=()=>{ closeSheet(); openSearchBar(); };
+  sheet.querySelector("#optFilter").onclick=()=>{ closeSheet(); openFilter(); };
+  sheet.querySelector("#optShare").onclick=()=>{ closeSheet(); openSelect("share"); };
+  sheet.querySelector("#optSelect").onclick=()=>{ closeSheet(); setSelectMode(!selectMode); };
+  sheet.querySelector("#optScan").onclick=()=>{ closeSheet(); openScan(); };
+  sheet.querySelector("#optPrint").onclick=()=>{ closeSheet(); openSelect("print"); };
+  sheet.querySelector("#optSettings").onclick=()=>{ closeSheet(); showPage("settings"); renderSettings(true); };
+}
 renderChrome();
 const restoredAuth = restoreAuth();
 initAuth();
