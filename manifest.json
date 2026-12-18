@@ -1,1 +1,32 @@
-{"background_color":"#f4f4f6","display":"standalone","icons":[{"sizes":"192x192","src":"icon-192.png","type":"image/png"},{"sizes":"512x512","src":"icon-512.png","type":"image/png"}],"name":"叉车记录","short_name":"叉车记录","start_url":".","theme_color":"#ffffff"}
+{
+  "name": "叉车记录",
+  "short_name": "叉车记录",
+  "lang": "zh",
+  "dir": "ltr",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ECECE9",
+  "theme_color": "#ECECE9",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
