@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="110">
+<meta name="app-version" content="112">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -1339,16 +1339,16 @@ main {
 
 .pdot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   vertical-align: middle;
   flex-shrink: 0;
 }
-.pdot.dot-urgent { background: var(--v-urgent); }
-.pdot.dot-soon { background: var(--v-soon); }
-.pdot.dot-low { background: #16A34A; }
-.pdot.dot-todo { background: var(--v-normal); }
+.pdot.dot-urgent { background: #DC2626; }
+.pdot.dot-soon { background: #F97316; }
+.pdot.dot-low { background: #2563EB; }
+.pdot.dot-todo { background: #9CA3AF; }
 
 .st-pill {
   display: inline-flex;
@@ -1366,6 +1366,13 @@ main {
 .st-pill.st-repairing { border-color: #DCDCD7; color: #141413; background: #F7F7F5; }
 .st-pill.st-repaired { border-color: #DCDCD7; color: #141413; background: #F7F7F5; }
 .st-pill.st-returned { border-color: #DCDCD7; color: #141413; background: #F7F7F5; }
+/* cache112: list card right column, priority pill above status pill (preview approved) */
+.pillcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.prio-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:600;border:1px solid var(--v-border);
+  background:#F7F7F5;color:#141413;white-space:nowrap;flex-shrink:0}
+.prio-pill .pdot{margin-right:5px}
+.gal-foot .pillcol{align-items:flex-start}
 
 .dayhead {
   margin: 20px 0 10px !important;
@@ -1657,9 +1664,9 @@ main {
   background: var(--v-normal);
   flex-shrink: 0;
 }
-.sw-row.prio-urgent .sw-dot { background: var(--v-urgent); }
-.sw-row.prio-soon .sw-dot { background: var(--v-soon); }
-.sw-row.prio-slow .sw-dot { background: #16A34A; }
+.sw-row.prio-urgent .sw-dot { background: #DC2626; }
+.sw-row.prio-soon .sw-dot { background: #F97316; }
+.sw-row.prio-slow .sw-dot { background: #2563EB; }
 .sw-line {
   width: 1px;
   flex: 1;
@@ -2688,7 +2695,7 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 #pageEdit .v311-textpill{width:84px;min-width:84px;height:36px;font-size:11px;
   padding:0 4px;background:#FFFFFF;border:1px solid #E6E6E0}
 #pageEdit .v311-topacts{gap:6px}
-.pdot.dot-low{background:#9CA3AF}
+.pdot.dot-low{background:#2563EB}
 #pageEdit .append-note{border-left:0!important;position:relative;
   padding:10px 12px 10px 16px}
 #pageEdit .append-note::before{content:"";position:absolute;left:0;
@@ -2921,7 +2928,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "110"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "112"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3471,7 +3478,7 @@ function itemsMergePreserve(winnerJson,winnerDoneJson,
     itemsDoneJsonOf(merged)];
 }
 /* cache78 autocomplete (Android AutocompleteLogic): only values
-   matching the typed text (substring, case-insensitive), sorted
+   matching the typed text (prefix only, case-insensitive), sorted
    A-Z case-insensitive, deduped case-insensitively. Empty/blank
    input shows NOTHING (never the whole history). */
 function autocompleteFilter(history, query){
@@ -3485,7 +3492,7 @@ function autocompleteFilter(history, query){
   }
   out.sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())
     || a.localeCompare(b));
-  return out.filter(v=>v.toLowerCase().includes(q));
+  return out.filter(v=>v.toLowerCase().startsWith(q));
 }
 
 /* v1.1 垃圾桶：deleted/deletedAt 跟记录一起同步；垃圾桶里的记录仍留在
@@ -6125,11 +6132,17 @@ function itemsBadgeHtml(r){
     : t("repairedBadge",{done:done,qty:r.quantity});
   return ""; // cache106: App card has no green repaired badge
 }
-function statusPillHtml(r){
+function statusPillHtml(r, plain){
   const stCls = "st-" + (r.status || "pending");
-  const dot = '<span class="pdot" aria-hidden="true"></span>'; // cache103: App card pill always has dot
+  const dot = plain ? "" : '<span class="pdot" aria-hidden="true"></span>'; // cache103: App card pill always has dot; cache112 list column status plain per preview
   const lbl=(LANG==="zh" && r.status==="repairing") ? "维修中" : tv(r.status); // App card pill wording
   return '<span class="st-pill '+stCls+'">'+dot+esc(lbl)+'</span>';
+}
+function prioPillHtml(r){
+  return '<span class="prio-pill">'+prioDotHtml(r.priority)+esc(tv(r.priority))+'</span>';
+}
+function pillColHtml(r){
+  return '<span class="pillcol">'+prioPillHtml(r)+statusPillHtml(r,true)+'</span>';
 }
 function heroCardHtml(r){
   const prioCls = r.priority==="urgent" ? "prio-urgent" : r.priority==="soon" ? "prio-soon"
@@ -6188,9 +6201,9 @@ function cardHtml(r){
       +'<div class="sw-rail"><span class="sw-dot"></span><span class="sw-line"></span></div>'
       +chk
       +'<div class="sw-body">'
-      +'<div class="sw-top"><div class="sender">'+esc(r.sender||t("noSender"))+'</div>'+statusPillHtml(r)+'</div>'
+      +'<div class="sw-top"><div class="sender">'+esc(r.sender||t("noSender"))+'</div>'+pillColHtml(r)+'</div>'
       +(sub?'<div class="model">'+esc(sub)+'</div>':"")
-      +'<div class="meta">'+prioDotHtml(r.priority)+'<span>'+esc(tv(r.priority))+'</span> · '+metaParts.join(" · ")+'</div>'
+      +'<div class="meta">'+metaParts.join(" · ")+'</div>'
       +itemsBadgeHtml(r)
       +appendNoteLineHtml(r)
       +'</div>'
@@ -6204,7 +6217,7 @@ function cardHtml(r){
       +'<div class="gal-body">'
       +'<div class="sender">'+esc(r.sender||t("noSender"))+'</div>'
       +(sub?'<div class="model">'+esc(sub)+'</div>':"")
-      +'<div class="gal-foot">'+statusPillHtml(r)+'<span class="gal-date">'+esc(r.receiveDate||"")+'</span></div>'
+      +'<div class="gal-foot">'+pillColHtml(r)+'<span class="gal-date">'+esc(r.receiveDate||"")+'</span></div>'
       +itemsBadgeHtml(r)
       +'</div></div>';
   }
@@ -6215,12 +6228,13 @@ function cardHtml(r){
     +chk
     +thumbHtml(r)
     +'<div class="cardmain">'
-    +'<div class="cardhead"><div class="sender">'+esc(r.sender||t("noSender"))+'</div>'+statusPillHtml(r)+'</div>'
+    +'<div class="cardhead"><div class="sender">'+esc(r.sender||t("noSender"))+'</div></div>'
     +(r.model?'<div class="model">'+esc(r.model)+'</div>':"")
     +'<div class="orbline">'+esc(trackingDisplay(r))+'</div>'
     +itemsBadgeHtml(r)
     +appendNoteLineHtml(r)
     +'</div>'
+    +pillColHtml(r)
     +'</div>'
     +'</div></div>';
 }
@@ -6821,7 +6835,7 @@ function attachDateClear(input){
   update();
 }
 /* 输入历史下拉（自制，iPhone 也能点）cache78: 只弹与输入有关的
-   （substring 不分大小写）、ABC 排序，空输入不弹（不把全部历史
+   （只显示输入字母开头的，不分大小写）、ABC 排序，空输入不弹（不把全部历史
    都弹出来，与 Android AutocompleteLogic 一致）。点选填入；栏内
    右边 ✕ 清空文字；每条建议右边 ✕ 永久删掉这条建议（下拉留着
    刷新，记录不动）。 */
