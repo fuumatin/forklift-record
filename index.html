@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="106">
+<meta name="app-version" content="107">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2731,8 +2731,11 @@ body.select-mode .matte-card .matte-inner{padding-left:8px!important}
 .dayhead::after{background:#F0B8B8}
 
 /* ===== cache106: align to App v3.12 (compare report) ===== */
-/* hero: square corners like App screenshot, urgent badge orange */
-.hero-matte{border-radius:0!important}
+/* hero radius per App v3.12 source (MainActivity updateFocusCard):
+   matte 18dp, timeline 12dp, gallery 20dp (cache107, Fuu approved rounded) */
+.hero-matte{border-radius:18px!important}
+.hero-swiss{border-radius:12px!important}
+.hero-gallery{border-radius:20px!important}
 .hero-badge-urgent{background:#E85D04!important;color:#fff!important}
 .hero-badge-soon{background:#D97706!important;color:#fff!important}
 .hero-latest-badge{background:#2E2E2B}
@@ -2874,7 +2877,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "106"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "107"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
