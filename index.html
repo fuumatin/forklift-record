@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="107">
+<meta name="app-version" content="108">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2877,7 +2877,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "107"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "108"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4269,7 +4269,13 @@ function workerLogout(){
   try{ fetch(authWorkerBase()+"/auth/logout", { method:"POST", credentials:"include", keepalive:true, cache:"no-store" }).catch(e=>logErr("worker logout",e)); }
   catch(e){ logErr("worker logout",e); }
 }
-function workerLogin(){
+function markLoginJumping(btn){
+  if(!btn || btn.dataset.jumping) return;
+  btn.dataset.jumping="1"; btn.disabled=true;
+  btn.textContent = LANG==="en" ? "Redirecting…" : "跳转中…";
+}
+function workerLogin(btn){
+  markLoginJumping(btn);
   const back = location.origin + location.pathname + location.search;
   location.href = authWorkerBase()+"/auth/start?return_to="+encodeURIComponent(back);
 }
@@ -4285,9 +4291,9 @@ async function workerStartupAuth(){
 }
 
 let loginInFlight=false;
-function login(){
+function login(btn){
   if(loginInFlight) return;
-  if(authWorkerEnabled()){ workerLogin(); return; }
+  if(authWorkerEnabled()){ loginInFlight=true; workerLogin(btn); return; }
   if(!clientIdReady()){ toast(t("noClientIdToast")); showPage("settings"); renderSettings(true); return; }
   if(!tokenClient){
     // GIS script slow/blocked: queue the tap and (re)load GIS instead of
@@ -6449,7 +6455,7 @@ function renderList(){
     if(old && listObserver) listObserver.unobserve(old);
     box.replaceChildren(frag); // atomic swap: never a blank list
     const elb=box.querySelector("#emptyLoginBtn");
-    if(elb) elb.onclick=()=>login();
+    if(elb) elb.onclick=e=>login(e.currentTarget);
     listCurrent=list; listByUuid=byUuid;
     listRendered=shownTarget; listLastDay=day;
     listShown=Math.max(listShown,shownTarget);
@@ -8008,7 +8014,7 @@ function renderSettings(force){
     checkUrgentNotifications().catch(e=>logErr("ignored error",e)); };
   if($("notifyStart")) $("notifyStart").onchange=saveWindowTimes;
   if($("notifyEnd")) $("notifyEnd").onchange=saveWindowTimes;
-  const lb=$("loginBtn"); if(lb) lb.onclick=login;
+  const lb=$("loginBtn"); if(lb) lb.onclick=e=>login(e.currentTarget);
   const lo=$("logoutBtn"); if(lo) lo.onclick=logout;
   const sb=$("syncBtn"); if(sb){ sb.onclick=()=>syncNow(); renderSettingsSyncBtn(); }
   const ib=$("installBtnSettings"); if(ib) ib.onclick=()=>promptInstall();
@@ -8190,11 +8196,19 @@ function promptIdentity(after){
     const cb=pendingAfterIdentity; pendingAfterIdentity=null;
     if(cb) cb();
   };
-  const saveName=()=>{
+  const saveName=(forLogin)=>{
     if(!needName) return true;
     const input=sheet.querySelector("#uName");
     const name=input?input.value.trim():"";
-    if(!name){ toast(t("enterUsername")); return false; }
+    if(!name){
+      // cache108: empty username must not block Google login; the
+      // username bound to the account is restored from Drive after
+      // login (sync), and new users can create one afterwards.
+      if(forLogin) return true;
+      if(input){ input.style.borderColor="#D32F2F";
+        input.style.boxShadow="0 0 0 2px rgba(211,47,47,.35)";
+        input.focus(); }
+      toast(t("enterUsername")); return false; }
     if(usernameTakenByOther(name)){ toast(t("usernameTaken")); return false; }
     applyUsername(name);
     return true;
@@ -8205,7 +8219,7 @@ function promptIdentity(after){
   // typing the name, like Android 创建并登录). Both buttons save the
   // name and trigger Google login; sheet stays open so a cancelled /
   // blocked popup can be retried, auth callback closes it on success.
-  const startLogin=()=>{ if(saveName()) login(); };
+  const startLogin=e=>{ if(saveName(true)) login(e&&e.currentTarget); };
   const loginBtn=sheet.querySelector("#uLogin");
   if(loginBtn) loginBtn.onclick=startLogin;
   sheet.querySelector("#uOk").onclick=()=>{
@@ -8231,8 +8245,11 @@ function promptUsername(after){
   let submitted=false;
   sheet.querySelector("#uOk").onclick=()=>{
     if(submitted) return;
-    const name=sheet.querySelector("#uName").value.trim();
-    if(!name){ toast(t("enterUsername")); return; }
+    const nameInput=sheet.querySelector("#uName");
+    const name=nameInput.value.trim();
+    if(!name){ nameInput.style.borderColor="#D32F2F";
+      nameInput.style.boxShadow="0 0 0 2px rgba(211,47,47,.35)";
+      nameInput.focus(); toast(t("enterUsername")); return; }
     if(usernameTakenByOther(name)){ toast(t("usernameTaken")); return; }
     if(S.usernameCreated && name!==S.username && !confirm(t("renameWarn"))) return;
     submitted=true;
@@ -8773,7 +8790,7 @@ $("searchBox").addEventListener("input",()=>{
 $("searchClear").onclick=()=>{ $("searchBox").value=""; renderPendingBar();
   listShown=LIST_PAGE; renderList(); $("searchBox").focus(); };
 $("pendingRetry").onclick=()=>syncNow(true);
-$("authExpiredBtn").onclick=()=>login();
+$("authExpiredBtn").onclick=e=>login(e.currentTarget);
 /* cache79: token lifecycle check, run on the 15s tick and whenever
    the page returns to the foreground. Expired -> red banner state;
    inside the 5-minute renew window -> Safari silent-renews,
