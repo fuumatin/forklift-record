@@ -96,11 +96,13 @@ function withAuthFlag(returnTo, flag) {
 }
 
 // ---------- Cookie ----------
+// 不要加 Partitioned：callback 是 workers.dev 顶层导航设 Cookie，
+// Web 在 github.io 跨站 POST /auth/refresh 时分区不同，分区 Cookie 读不到 → 登录循环。
 function cookieHeader(name, value, maxAge) {
-  return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
+  return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None`;
 }
 function clearCookieHeader(name) {
-  return `${name}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`;
+  return `${name}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None`;
 }
 function readCookie(request, name) {
   const header = request.headers.get("Cookie") || "";
