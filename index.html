@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="108">
+<meta name="app-version" content="109">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2816,6 +2816,36 @@ body.theme-i .pdfchoice-card::before{display:none!important;content:none!importa
 /* edit save/delete heights like App */
 #pageEdit .ed-save-btn{height:50px!important;min-height:50px}
 #pageEdit .ed-sub-actions .btn{height:48px!important;min-height:48px}
+
+/* ===== cache109: scroll ghosting / checkerboard fix =====
+   Recording: fast scroll -> whole list blank/grey (raster lag),
+   cards ghosting. Causes in scroll area: hero big soft shadow,
+   swiss bottom bar backdrop-filter over scrolling content,
+   gallery badge backdrop-filter, permanent will-change layers,
+   and 58px thumbs decoding full-size Drive originals (JS below
+   now downscales thumbs). Matte cards were already solid/no
+   shadow; keep layout sizes untouched. */
+*{-webkit-tap-highlight-color:transparent}
+main{scroll-behavior:auto}
+.hero-matte,.hero-swiss,.hero-gallery{box-shadow:none!important}
+.matte-card{background:#FFFFFF!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  content-visibility:auto;contain-intrinsic-size:auto 96px}
+.sw-row{box-shadow:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  content-visibility:auto;contain-intrinsic-size:auto 96px}
+.gal-card{background:#F5F5F7!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  content-visibility:auto;contain-intrinsic-size:auto 240px}
+.gal-card.selected{box-shadow:0 0 0 2px #111111!important}
+[data-theme="swiss"] #bottomNav.v311-nav{background:#FAF9F7!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hero-gal-badge{background:rgba(20,20,19,.72)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav.bottom,.navpill{will-change:auto!important}
+.thumbphoto{contain:strict}
+.hero-matte-media .thumbphoto,.hero-swiss .thumbphoto,.hero-gallery .thumbphoto,
+.gal-media .thumbphoto{contain:none}
 </style>
 </head>
 <body>
@@ -2877,7 +2907,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "108"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "109"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4604,12 +4634,34 @@ function makeUrlCache(cap){
   };
 }
 const drivePhotoCache=makeUrlCache(150);
+const driveThumbCache=makeUrlCache(150);
 const pendingPhotoCache=makeUrlCache(60);
+async function drivePhotoBlob(fileId){
+  const resp=await driveFetch(DRIVE_API+"/files/"+encodeURIComponent(fileId)+"?alt=media&supportsAllDrives=true");
+  if(!resp.ok) throw localError("photoDownloadFail");
+  return resp.blob();
+}
 async function drivePhotoUrl(fileId){
-  return drivePhotoCache.load(fileId, async()=>{
-    const resp=await driveFetch(DRIVE_API+"/files/"+encodeURIComponent(fileId)+"?alt=media&supportsAllDrives=true");
-    if(!resp.ok) throw localError("photoDownloadFail");
-    return resp.blob();
+  return drivePhotoCache.load(fileId, ()=>drivePhotoBlob(fileId));
+}
+/* cache109: list thumbs are 58px but were decoding full-size Drive
+   originals -> scroll checkerboarding/ghosting on real phones.
+   Downscale to 240px wide once, cache the small blob; viewer and
+   edit page still load the original via drivePhotoUrl. Any failure
+   falls back to the original blob. */
+async function driveThumbUrl(fileId){
+  return driveThumbCache.load(fileId, async()=>{
+    const blob=await drivePhotoBlob(fileId);
+    try{
+      if(typeof createImageBitmap!=="function") return blob;
+      const bmp=await createImageBitmap(blob,{resizeWidth:240,resizeQuality:"medium"});
+      const cv=document.createElement("canvas");
+      cv.width=bmp.width; cv.height=bmp.height;
+      cv.getContext("2d").drawImage(bmp,0,0);
+      if(bmp.close) bmp.close();
+      const small=await new Promise(res=>cv.toBlob(res,"image/jpeg",0.82));
+      return small && small.size<blob.size ? small : blob;
+    }catch(e){ logErr("ignored error",e); return blob; }
   });
 }
 async function pendingPhotoUrl(key){
@@ -6038,7 +6090,7 @@ function thumbHtml(r){
   const ids=parseArr(r.photoDriveIdsJson).filter(Boolean);
   const photos=parseArr(r.photosJson);
   let url="";
-  if(ids.length) url=drivePhotoCache.peek(ids[0]);
+  if(ids.length) url=driveThumbCache.peek(ids[0])||drivePhotoCache.peek(ids[0]);
   else if(photos.length && (photos[0].startsWith("data:") || photos[0].startsWith("blob:")))
     url=photos[0];
   else if(photos.length && photos[0].startsWith("web-pending:"))
@@ -6250,7 +6302,7 @@ function bindCards(box, byUuid){
       const setThumb=url=>{ if(!url) return;
         const ph=card.querySelector(".thumb .ph");
         if(ph) ph.outerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" decoding="async" draggable="false">'; };
-      if(ids.length && isLoggedIn()) drivePhotoUrl(ids[0]).then(setThumb).catch(e=>logErr("ignored error",e));
+      if(ids.length && isLoggedIn()) driveThumbUrl(ids[0]).then(setThumb).catch(e=>logErr("ignored error",e));
       else if(photos.length && photos[0].startsWith("web-pending:"))
         pendingPhotoUrl(photos[0].slice(12)).then(setThumb).catch(e=>logErr("ignored error",e));
     });
