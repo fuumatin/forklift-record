@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="109">
+<meta name="app-version" content="110">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -1005,8 +1005,8 @@ body.theme-p #pageEdit .mix-row .field,body.theme-p #pageEdit .field{background:
 #pageEdit .qty-mixrow .mix-main{display:flex;align-items:center;gap:10px}
 #pageEdit .qty-mixrow label.f{margin:0;flex:none}
 #pageEdit .qtyrow{display:flex;gap:8px;flex:none}
-#pageEdit .qtyrow .qtyselect{flex:none;width:90px}
-#pageEdit .qtyrow .qtyother{flex:none;width:90px}
+#pageEdit .qtyrow .qtyselect{flex:none;width:72px}
+#pageEdit .qtyrow .qtyother{flex:none;width:72px}
 #pageEdit .mix-row.daterow{display:flex;align-items:flex-start;gap:12px}
 #pageEdit .datecol{flex:1 1 0;min-width:0}
 #pageEdit .datecol label.f{margin:0 0 6px;font-size:13px;font-weight:700;color:#1c1c1e}
@@ -1018,7 +1018,7 @@ body.theme-p #pageEdit .chip.sel{background:var(--navy);color:#fff}
 #pageEdit .qrbig{padding:8px 0 0;text-align:center}
 #pageEdit .qrbig canvas{width:180px;height:180px;max-width:100%}
 #pageEdit .qrbig .no{margin:8px 0 0;font-weight:700}
-#pageEdit .mix-row.append-row{padding-top:0;border-top:0}
+#pageEdit .ed-field.append-row{margin-top:16px}
 #pageEdit .append-section{margin-top:0}
 /* cache78 v2.5 per-item rows + green 已修好 x/y card badge (Android
    EditActivity.renderItemsDone / intake_row row_items_done). */
@@ -1027,11 +1027,11 @@ body.theme-p #pageEdit .chip.sel{background:var(--navy);color:#fff}
 #pageEdit .items-title{font-size:13px;font-weight:700;color:#1c1c1e}
 #pageEdit .items-summary{font-size:12px;color:var(--grey);margin-top:2px;line-height:1.5}
 #pageEdit .itemrow{display:flex;align-items:center;gap:8px;margin-top:6px}
-#pageEdit .itemcheck{flex:none;width:96px;height:48px;display:flex;align-items:center;gap:6px;font-size:15px;color:#1c1c1e;cursor:pointer;touch-action:manipulation}
+#pageEdit .itemcheck{flex:none;width:96px;height:48px;display:flex;align-items:center;gap:6px;font-size:14px;color:#1c1c1e;cursor:pointer;touch-action:manipulation}
 #pageEdit .itemcheck input{width:22px;height:22px;margin:0;flex:none;accent-color:#15803d}
 #pageEdit .itemcheck.done{color:#15803d;font-weight:700}
 #pageEdit .itemrow .clearwrap{flex:1 1 auto;min-width:0}
-#pageEdit .itemrow input.itemname{width:100%;height:48px}
+#pageEdit .itemrow input.itemname{width:100%;height:48px;font-size:14px;padding:0 12px;border-radius:12px}
 #pageEdit .itemrow input.itemname.done{color:#15803d;font-weight:700}
 #pageEdit .items-more{font-size:12px;color:var(--grey);margin-top:4px}
 /* cache80 v2.7: empty-list login entry + iPhone Safari bottom nav.
@@ -1969,15 +1969,16 @@ main {
 .ed-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
 }
 .v311-sech {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--v-muted);
   letter-spacing: 0.03em;
-  margin: 0 0 8px 2px;
+  margin: 16px 0 8px 4px;
 }
+[data-theme="swiss"] .v311-sech { font-size: 12px; }
 .v311-seccard {
   background: var(--v-surface);
   border: 1px solid var(--v-border);
@@ -1985,14 +1986,13 @@ main {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 0;
 }
 [data-theme="swiss"] .v311-seccard {
   background: transparent;
   border: none;
-  border-top: 1px solid var(--v-border);
   border-radius: 0;
-  padding: 14px 0 4px;
+  padding: 16px;
 }
 [data-theme="gallery"] .v311-seccard {
   background: #F5F5F7;
@@ -2073,7 +2073,7 @@ main {
 }
 .qr-seccard { align-items: center; }
 .ed-actions {
-  margin-top: 4px;
+  margin-top: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2081,7 +2081,7 @@ main {
 .ed-sub-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 .ed-sub-actions > :only-child {
   grid-column: 1 / -1;
@@ -2351,7 +2351,7 @@ main {
 .photo-row-remove{flex:none;min-width:64px;height:36px;padding:0 12px;border:0;background:transparent;color:#DC2626;font-size:14px;font-weight:700;cursor:pointer}
 .photo-act-btn{height:36px!important;border-radius:999px!important;font-size:14px!important;font-weight:700!important;cursor:pointer;padding:0 12px!important}
 [data-theme="swiss"] .photo-act-btn{border-radius:10px!important}
-[data-theme="gallery"] .photo-act-btn{border-radius:14px!important}
+[data-theme="gallery"] .photo-act-btn{border-radius:999px!important}
 .photo-take-btn{background:#141413!important;color:#FFFFFF!important;border:1px solid #141413!important}
 [data-theme="swiss"] .photo-take-btn{background:#18181B!important;border-color:#18181B!important}
 [data-theme="gallery"] .photo-take-btn{background:#111111!important;border-color:#111111!important}
@@ -2563,80 +2563,93 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 #pageEdit #courierBox .ed-field,
 #pageEdit #courierBox+.ed-field,
 #pageEdit .qr-seccard>*+*{
-  border-top:1px solid #ECECEC;padding-top:12px}
+  border-top:1px solid #ECECEC;padding-top:12px;margin-top:16px}
 #pageEdit .ed-stack>.v311-sec:nth-child(1) .v311-seccard>.ed-field:first-child,
 #pageEdit .ed-stack>.v311-sec:nth-child(2) .v311-seccard>.photos-count{
-  border-top:1px solid #ECECEC;padding-top:12px;margin-top:14px}
+  border-top:1px solid #ECECEC;padding-top:12px;margin-top:16px}
 .hero-matte-media img{border-radius:0!important}
 
-/* ===== cache103d: edit page full align to App v3.11 screenshots =====
-   Labels black bold 15, chips/fields ~46-50 tall, dates two-column
-   custom display, notes/append-notes/QR/photo rows per App. */
-#pageEdit .v311-seccard{border-radius:20px;padding:16px;gap:14px}
-#pageEdit .ed-field label.f,#pageEdit .datecol label.f,
-#pageEdit .ed-photos-label,#pageEdit .items-title{
-  font-size:15px!important;font-weight:700!important;color:var(--v-ink)!important;
-  margin:0 0 8px!important}
-#pageEdit .ed-field .field{height:50px;border-radius:14px!important;
+/* ===== cache110: edit page sizes = App v3.12 source (px=dp) =====
+   App UiTokens/dimens/activity_edit.xml: field44 fs14 pad12 r12,
+   chip36 fs12 gap4, label13 margin6, card pad16 r16/18/none,
+   photo btn36 fs13, QR88, save50/15, cancel48/15. */
+#pageEdit .v311-seccard{border-radius:16px;padding:16px;gap:0}
+[data-theme="gallery"] #pageEdit .v311-seccard{border-radius:18px}
+[data-theme="swiss"] #pageEdit .v311-seccard{border-radius:0}
+#pageEdit .ed-field label.f,#pageEdit .datecol label.f{
+  font-size:13px!important;font-weight:700!important;color:var(--v-ink)!important;
+  margin:0 0 6px!important}
+#pageEdit .ed-photos-label{
+  font-size:14px!important;font-weight:700!important;color:var(--v-ink)!important;
+  margin:0!important}
+#pageEdit .items-title{
+  font-size:13px!important;font-weight:700!important;color:var(--v-ink)!important;
+  margin:0!important}
+#pageEdit .ed-field .field{height:44px;border-radius:12px!important;
   background:#F5F5F3!important;border:1px solid #ECECE8!important;
-  padding:0 14px!important;font-size:15px!important}
-#pageEdit .ed-field textarea.field{height:auto;min-height:104px;
-  padding:14px!important;line-height:1.5;resize:none}
-#pageEdit .chips{gap:8px!important}
-#pageEdit .chips .chip{height:36px!important;min-height:36px;font-size:15px!important;
+  padding:0 12px!important;font-size:14px!important}
+#pageEdit #eSender{font-size:15px!important}
+#pageEdit #eModel{font-size:16px!important}
+#pageEdit .ed-field textarea.field{height:auto;min-height:118px;
+  padding:12px!important;line-height:1.4;resize:none}
+#pageEdit .chips{gap:4px!important}
+#pageEdit .chips .chip{height:36px!important;min-height:36px;font-size:12px!important;
   font-weight:600!important;background:#F4F4F1!important;
   border:1px solid #E6E6E0!important;color:var(--v-muted)!important;
   border-radius:999px!important;padding:0 4px!important}
 #pageEdit .chips .chip.sel{background:#141413!important;
   border-color:#141413!important;color:#FFFFFF!important;font-weight:700!important}
-[data-theme="swiss"] #pageEdit .chips .chip{border-radius:10px!important}
+[data-theme="swiss"] #pageEdit .chips .chip{border-radius:8px!important}
 [data-theme="gallery"] #pageEdit .ed-field .field{background:#FFFFFF!important}
-#pageEdit .char-count{text-align:right;font-size:13px;color:var(--v-muted);
-  margin-top:6px;line-height:1.3}
+#pageEdit .char-count{text-align:right;font-size:12px;color:var(--v-muted);
+  margin-top:4px;line-height:1.3}
 /* photos */
-#pageEdit .photos-count{font-size:13px;color:var(--v-muted);margin:-4px 0 10px}
-#pageEdit .photos.photo-rows{gap:10px;margin-top:0}
+#pageEdit .photos-count{font-size:12px;color:var(--v-muted);margin:4px 0 0}
+#pageEdit .photos.photo-rows{gap:0;margin-top:8px}
 #pageEdit .photo-row{border:1px solid #ECECEC;border-radius:16px;
-  padding:10px 12px;background:#FFFFFF}
+  padding:8px;background:#FFFFFF}
 #pageEdit .photo-row + .photo-row{border-top:1px solid #ECECEC}
-#pageEdit .photo-row img{width:68px;height:68px;border-radius:6px}
-#pageEdit .photo-row-label{font-size:15px;margin-left:14px}
-#pageEdit .photo-row-remove{color:#C93B2B;font-size:15px;min-width:52px}
-#pageEdit .photo-act-row{gap:12px;margin-top:12px}
-#pageEdit .photo-act-btn{height:46px!important;font-size:15px!important}
+#pageEdit .photo-row img{width:72px;height:72px;border-radius:0}
+#pageEdit .photo-row-label{font-size:13px;margin-left:10px}
+#pageEdit .photo-row-remove{color:#C93B2B;font-size:13px;min-width:64px;height:36px;padding:0 12px}
+#pageEdit .photo-act-row{gap:16px;margin-top:8px}
+#pageEdit .photo-act-btn{height:36px!important;font-size:13px!important}
 /* append notes */
 #pageEdit .append-section{background:#F7F6EF!important;
-  border:1px solid #ECE9DC!important;border-radius:16px;padding:14px}
-#pageEdit .append-title{font-size:15px;font-weight:700;color:#B45309;
-  margin:0 0 10px}
+  border:1px solid #ECE9DC!important;border-radius:14px;padding:12px}
+#pageEdit .append-title{font-size:13px;font-weight:700;color:#B45309;
+  margin:0 0 6px}
 #pageEdit .append-note{border:0!important;border-left:4px solid #B45309!important;
-  border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#FFFFFF}
+  border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#FFFFFF}
 #pageEdit .append-note .an-top{display:flex;align-items:flex-start;gap:8px}
-#pageEdit .append-note .an-head{flex:1;min-width:0;font-size:14px;
+#pageEdit .append-note .an-head{flex:1;min-width:0;font-size:13px;
   color:var(--v-muted);margin:4px 0 0;overflow-wrap:anywhere}
 #pageEdit .append-note .an-head b{color:var(--v-ink);font-weight:700}
-#pageEdit .append-note .an-text{font-size:15px;margin-top:8px;
+#pageEdit .append-note .an-text{font-size:14px;margin-top:4px;
   white-space:pre-wrap;overflow-wrap:anywhere}
 #pageEdit .append-note .an-btns{display:flex;gap:8px;margin:0;flex:none}
-#pageEdit .append-note .an-btn{height:34px;padding:0 16px;border-radius:999px;
+#pageEdit .append-note .an-btn{height:36px;padding:0 14px;border-radius:999px;
   border:1px solid #E6E6E0;background:#FFFFFF;color:var(--v-ink);
-  font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #pageEdit .append-note .an-btn.an-del{border-color:transparent;
   background:#FDF0EF;color:#C93B2B}
 #pageEdit .append-note .an-btn.an-save{background:#1A2A4B;border-color:#1A2A4B;color:#fff}
-#pageEdit .append-note textarea.field{margin-top:10px;min-height:64px;
+#pageEdit .append-note textarea.field{margin-top:8px;min-height:64px;
   background:#FFFFFF!important}
 #pageEdit #eAppendInput{min-height:64px;background:#FFFFFF!important;
-  border:1px solid #ECE9DC!important;border-radius:14px!important}
-#pageEdit .append-add-btn{margin-top:10px;height:46px;padding:0 22px;
+  border:1px solid #ECE9DC!important;border-radius:12px!important;
+  margin-top:8px;padding:12px!important;font-size:14px!important}
+#pageEdit .append-add-btn{margin-top:8px;height:36px;padding:0 20px;
   border:0;border-radius:999px;background:#1A2A4B;color:#FFFFFF;
-  font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+[data-theme="swiss"] #pageEdit .append-section{border-radius:10px}
+[data-theme="swiss"] #pageEdit .append-add-btn{border-radius:10px}
 /* dates two-column custom display */
-#pageEdit .ed-field.daterow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#pageEdit .datefield{position:relative;height:50px;border-radius:14px;
+#pageEdit .ed-field.daterow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#pageEdit .datefield{position:relative;height:44px;border-radius:12px;
   background:#F5F5F3;border:1px solid #ECECE8;overflow:hidden}
 #pageEdit .date-display{position:absolute;inset:0;display:flex;
-  align-items:center;padding:0 14px;font-size:15px;color:var(--v-ink);
+  align-items:center;padding:0 12px;font-size:14px;color:var(--v-ink);
   pointer-events:none;white-space:nowrap}
 #pageEdit .date-display.is-empty{color:var(--v-muted)}
 #pageEdit .date-native{position:absolute;inset:0;width:100%;height:100%;
@@ -2645,51 +2658,52 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 #pageEdit .date-native::-webkit-calendar-picker-indicator{opacity:0}
 /* QR */
 #pageEdit .qr-seccard{align-items:stretch}
-#pageEdit .qr-seccard .qr-label{font-size:16px;text-align:left;margin:0}
+#pageEdit .qr-seccard .qr-label{font-size:14px;font-weight:700;text-align:left;margin:0}
 #pageEdit .qr-android-row{border:1px solid #ECECEC;border-radius:16px;
-  padding:16px;background:#FFFFFF}
-#pageEdit .qr-android-row .qrbig canvas{width:92px!important;height:92px!important}
-#pageEdit .qr-android-info{margin-left:16px}
-#pageEdit .qr-android-info .no{font-size:18px;font-weight:600}
-#pageEdit .qr-hint{font-size:13px;margin-top:6px;line-height:1.45}
-#pageEdit .qr-android-btns{gap:12px;margin-top:12px}
-#pageEdit .qr-android-btn{height:46px;border-radius:14px;border:0;
-  background:#F4F4F1;font-size:15px}
+  padding:12px;background:#FFFFFF;margin-top:8px}
+#pageEdit .qr-android-row .qrbig canvas{width:88px!important;height:88px!important}
+#pageEdit .qr-android-info{margin-left:12px}
+#pageEdit .qr-android-info .no{font-size:15px;font-weight:600}
+#pageEdit .qr-hint{font-size:12px;margin-top:4px;line-height:1.45}
+#pageEdit .qr-android-btns{gap:8px;margin-top:8px}
+#pageEdit .qr-android-btn{height:36px;border-radius:999px;border:0;
+  background:#F4F4F1;font-size:13px;font-weight:700}
 [data-theme="swiss"] #pageEdit .qr-android-btn{border-radius:10px}
 /* divider lines: notes + QR cards also have line above first block
    (App screenshots); basic/date cards do not */
 #pageEdit .ed-stack>.v311-sec:nth-child(4) .v311-seccard>.ed-field:first-child,
 #pageEdit .ed-stack>.v311-sec:nth-child(6) .v311-seccard>.qr-label{
-  border-top:1px solid #ECECEC;padding-top:12px;margin-top:14px}
+  border-top:1px solid #ECECEC;padding-top:12px;margin-top:16px}
 #pageEdit .ed-stack>.v311-sec:nth-child(2) .v311-seccard>.ed-photos-label{
-  border-top:1px solid #ECECEC;padding-top:12px;margin-top:14px}
+  border-top:1px solid #ECECEC;padding-top:12px;margin-top:16px}
 #pageEdit .ed-stack>.v311-sec:nth-child(2) .v311-seccard>.photos-count{
-  border-top:0;padding-top:0;margin-top:-4px}
+  border-top:0;padding-top:0;margin-top:4px}
 #pageEdit .qr-seccard>*+*{border-top:0;padding-top:0}
 
 /* ===== cache103e: edit topbar/dot/note-head/date/QR fixes + list
    date header & card bar grey like App (Fuu 18:01 screenshot) ===== */
-#pageEdit .v311-topbar{justify-content:flex-start;gap:8px}
+#pageEdit .v311-topbar{justify-content:flex-start;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 0 0;margin-bottom:0}
 #pageEdit .v311-back{display:none}
-#pageEdit .v311-toptitle{text-align:left;font-size:20px;font-weight:800}
-#pageEdit .v311-textpill{min-width:84px;height:40px;font-size:14px;
-  background:#FFFFFF;border:1px solid #E6E6E0}
+#pageEdit .v311-toptitle{text-align:left;font-size:18px;font-weight:700}
+#pageEdit .v311-textpill{width:84px;min-width:84px;height:36px;font-size:11px;
+  padding:0 4px;background:#FFFFFF;border:1px solid #E6E6E0}
+#pageEdit .v311-topacts{gap:6px}
 .pdot.dot-low{background:#9CA3AF}
 #pageEdit .append-note{border-left:0!important;position:relative;
-  padding:12px 12px 12px 16px}
+  padding:10px 12px 10px 16px}
 #pageEdit .append-note::before{content:"";position:absolute;left:0;
   top:12px;bottom:12px;width:4px;border-radius:2px;background:#B45309}
 #pageEdit .append-note .an-head{font-size:13px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;margin-top:6px}
-#pageEdit .append-note .an-btn{height:32px;padding:0 13px;font-size:13px}
+#pageEdit .append-note .an-btn{height:36px;padding:0 14px;font-size:13px}
 #pageEdit .date-native{opacity:0!important;color:transparent!important;
   background:transparent!important;box-shadow:none!important;outline:none!important;
   width:1px!important;height:1px!important;inset:auto!important;right:0;bottom:0;
   pointer-events:none!important}
 #pageEdit .datefield{cursor:pointer}
 #pageEdit .datefield:focus-within{border-color:#C8C8C2}
-#pageEdit .qr-hint{font-size:12.5px;white-space:nowrap}
-#pageEdit .qr-android-info{margin-left:14px}
+#pageEdit .qr-hint{font-size:12px;white-space:nowrap}
+#pageEdit .qr-android-info{margin-left:12px}
 /* list: date header grey text + light line, card left bar light grey */
 .dayhead{display:flex;align-items:center;gap:14px;margin:22px 0 12px!important;
   padding:0 2px!important;background:none!important;border:0!important}
@@ -2814,8 +2828,8 @@ body.theme-i .pdfchoice-card::before{display:none!important;content:none!importa
 #pageEdit .append-note::before{background:#15803D}
 #pageEdit .append-note.own::before{background:#B45309}
 /* edit save/delete heights like App */
-#pageEdit .ed-save-btn{height:50px!important;min-height:50px}
-#pageEdit .ed-sub-actions .btn{height:48px!important;min-height:48px}
+#pageEdit .ed-save-btn{height:50px!important;min-height:50px;font-size:15px!important;font-weight:700!important}
+#pageEdit .ed-sub-actions .btn{height:48px!important;min-height:48px;font-size:15px!important;font-weight:700!important}
 
 /* ===== cache109: scroll ghosting / checkerboard fix =====
    Recording: fast scroll -> whole list blank/grey (raster lag),
@@ -2907,7 +2921,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "109"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "110"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
