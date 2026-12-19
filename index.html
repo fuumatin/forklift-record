@@ -2888,18 +2888,16 @@ nav.bottom,.navpill{will-change:auto!important}
 @keyframes qrPop{from{opacity:0;transform:scale(.96)}
   to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.qr-popup-card{animation:none}}
-/* ===== cache116: edit topbar title on its own line, 分享/打印/取消
-   below it as three equal-width pills filling the row, left/right
-   edges aligned with the chip zone inside the card below
-   (seccard padding 16 + border 1 matte = 17 inset; swiss/gallery
-   borderless = 16). Same .v311-textpill look as before. ===== */
-#pageEdit .v311-topbar{flex-direction:column;align-items:stretch;gap:10px}
-#pageEdit .v311-toptitle{flex:none;white-space:nowrap;text-align:left}
-#pageEdit .v311-topacts{flex:none;width:100%;min-width:0;gap:8px;
-  padding:0 17px;box-sizing:border-box}
-[data-theme="swiss"] #pageEdit .v311-topacts,
-[data-theme="gallery"] #pageEdit .v311-topacts{padding:0 16px}
-#pageEdit .v311-textpill{flex:1 1 0;width:auto;min-width:0;max-width:none;
+/* ===== cache117: title row right, 分享/打印/取消 chip-size,
+   columns 2-4 aligned with chip zone below (17 inset matte,
+   16 swiss/gallery; chip gap 4). ===== */
+#pageEdit .v311-topbar{flex-direction:row;align-items:center;gap:4px;
+  padding-left:17px;padding-right:17px;box-sizing:border-box}
+[data-theme="swiss"] #pageEdit .v311-topbar,
+[data-theme="gallery"] #pageEdit .v311-topbar{padding-left:16px;padding-right:16px}
+#pageEdit .v311-toptitle{flex:1 1 0;min-width:0;white-space:nowrap;text-align:left}
+#pageEdit .v311-topacts{flex:3 1 0;min-width:0;gap:4px;padding:0;box-sizing:border-box}
+#pageEdit .v311-textpill{flex:1 1 0;width:auto;min-width:0;max-width:none;height:36px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
@@ -2963,7 +2961,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "116"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "117"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
