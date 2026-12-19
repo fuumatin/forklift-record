@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="112">
+<meta name="app-version" content="115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2867,6 +2867,39 @@ nav.bottom,.navpill{will-change:auto!important}
 .thumbphoto{contain:strict}
 .hero-matte-media .thumbphoto,.hero-swiss .thumbphoto,.hero-gallery .thumbphoto,
 .gal-media .thumbphoto{contain:none}
+
+/* ===== cache113: edit-page QR tap -> centered popup (big QR + number).
+   Scrim/card follow existing dialog style: cover-nav/bottomsheet
+   rgba(0,0,0,.38) backdrop, pdfchoice centered card (radius 24,
+   sheet bg, hairline border). Tap anywhere (scrim or card) closes. */
+#pageEdit .qr-android-row .qrbig{cursor:pointer}
+#qrPopup{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.38);
+  display:none;align-items:center;justify-content:center;padding:24px;
+  overscroll-behavior:contain;cursor:pointer}
+#qrPopup.on{display:flex}
+.qr-popup-card{background:var(--v-sheet-bg);color:var(--v-ink);
+  border:1px solid var(--v-border);border-radius:24px;
+  padding:24px 24px 20px;text-align:center;max-width:100%;
+  animation:qrPop .18s ease both}
+.qr-popup-card canvas{width:260px;max-width:100%;height:auto;
+  display:block;margin:0 auto;background:#fff}
+.qr-popup-no{font-size:18px;font-weight:700;color:var(--v-ink);
+  margin-top:14px;word-break:break-all}
+@keyframes qrPop{from{opacity:0;transform:scale(.96)}
+  to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.qr-popup-card{animation:none}}
+/* ===== cache114: edit topbar 分享/打印/取消 three equal pills.
+   Same .v311-textpill class as 分享/打印 (84x36, theme radius/bg
+   from existing matte/swiss/gallery rules) so all three match.
+   Title never squeezes/wraps; on small screens the three pills
+   shrink equally (flex 1 1 0, capped at 84) instead of pushing
+   the title or overflowing. ===== */
+#pageEdit .v311-toptitle{flex:none;white-space:nowrap}
+#pageEdit .v311-topacts{flex:1 1 auto;min-width:0;justify-content:flex-end}
+@media (max-width:400px){
+  #pageEdit .v311-textpill{flex:1 1 0;width:auto;min-width:0;max-width:84px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
@@ -2910,6 +2943,7 @@ nav.bottom,.navpill{will-change:auto!important}
  </button>
 </nav>
 <div class="overlay" id="overlay" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
+<div id="qrPopup" aria-hidden="true"><div class="qr-popup-card"><canvas id="qrPopupCanvas"></canvas><div class="qr-popup-no" id="qrPopupNo"></div></div></div>
 <div id="viewer" aria-hidden="true"><button id="viewerClose" aria-label="关闭">✕</button><img id="viewerImg" alt="" decoding="async"><div class="bar"><button id="viewerPrev">‹</button><span id="viewerCount"></span><button id="viewerNext">›</button></div></div>
 <div id="updateBanner" role="status"></div>
 <div id="toast"></div>
@@ -2928,7 +2962,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "112"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "115"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -6555,7 +6589,7 @@ function renderList(){
    scroll internally. Unlock restores the exact scroll position. */
 let lockedScrollY=null;
 function updateScrollLock(){
-  const on=$("overlay").classList.contains("on") || $("viewer").classList.contains("on");
+  const on=$("overlay").classList.contains("on") || $("viewer").classList.contains("on") || $("qrPopup").classList.contains("on");
   document.documentElement.classList.toggle("sheet-open",on);
   document.body.classList.toggle("sheet-open",on);
   if(on && lockedScrollY===null){
@@ -6650,6 +6684,22 @@ function openFilter(){
     $("searchBox").value=""; renderPendingBar();
     closeSheet(); listShown=LIST_PAGE; renderList(); };
 }
+/* cache113: edit-page QR tap -> centered big-QR popup; tap anywhere
+   (scrim, card, QR or number) closes. List QR keeps openQrDialog. */
+function openQrPopup(r){
+  if(!r) return;
+  try{ QrCode.draw($("qrPopupCanvas"), trackingDisplay(r)); }catch(e){ logErr("ignored error",e); }
+  $("qrPopupNo").textContent=trackingDisplay(r);
+  $("qrPopup").classList.add("on");
+  $("qrPopup").setAttribute("aria-hidden","false");
+  updateScrollLock();
+}
+function closeQrPopup(){
+  $("qrPopup").classList.remove("on");
+  $("qrPopup").setAttribute("aria-hidden","true");
+  updateScrollLock();
+}
+$("qrPopup").addEventListener("click",closeQrPopup);
 function openQrDialog(r){
   const sheet=openSheet('<div class="mix-card qrbig"><canvas id="qrBigCanvas"></canvas>'
     +'<div class="no">'+esc(trackingDisplay(r))+"</div>"
@@ -7142,7 +7192,7 @@ function renderEdit(isExisting){
     +'<button type="button" class="v311-back" id="eBackTop">'+SVG_IC.back+'<span>'+esc(t("back"))+'</span></button>'
     +'<div class="v311-toptitle">'+esc(readOnly?t("viewRecord"):isExisting?t("editRecord"):t("newRecord"))+'</div>'
     +'<div class="v311-topacts">'
-    +'<button type="button" class="v311-textpill" id="eShare">'+esc(t("share"))+'</button><button type="button" class="v311-textpill" id="ePrint">'+esc(t("print"))+'</button>'
+    +'<button type="button" class="v311-textpill" id="eShare">'+esc(t("share"))+'</button><button type="button" class="v311-textpill" id="ePrint">'+esc(t("print"))+'</button><button type="button" class="v311-textpill" id="eCancelTop">'+esc(t("cancel"))+'</button>'
     +'</div></div>'
     +'<div class="ed-stack">'
     +'<section class="v311-sec">'
@@ -7209,7 +7259,7 @@ function renderEdit(isExisting){
     +'<div class="v311-sech">'+esc(t("secQr"))+'</div>'
     +'<div class="v311-seccard qr-seccard">'
     +'<div class="qr-label">'+esc(t("secQr"))+'</div>'
-    +'<div class="qr-android-row"><div class="qrbig"><canvas id="eQr"></canvas></div>'
+    +'<div class="qr-android-row"><div class="qrbig"><canvas id="eQr" role="button" tabindex="0" aria-label="'+esc(t("secQr"))+'"></canvas></div>'
     +'<div class="qr-android-info"><div class="no">'+esc(trackingDisplay(r))+'</div><div class="qr-hint">'+esc(t("trackingHint"))+'</div></div></div>'
     +'<div class="qr-android-btns"><button type="button" class="qr-android-btn" id="eShareQr">↗&nbsp;&nbsp;'+esc(t("shareQr"))+'</button>'
     +'<button type="button" class="qr-android-btn" id="ePrintQr">'+esc(t("printQr"))+'</button></div>'
@@ -7281,6 +7331,7 @@ function renderEdit(isExisting){
   if($("eCameraPhoto")) $("eCameraPhoto").onclick=()=>$("photoCameraInput").click();
   const leaveEdit=()=>{ if(!confirmLeaveEdit()) return; editing=null; showPage("list"); renderList(); };
   $("eBack").onclick=leaveEdit;
+  if($("eCancelTop")) $("eCancelTop").onclick=leaveEdit;
   if($("eBackTop")) $("eBackTop").onclick=leaveEdit;
   $("eSave").onclick=saveEdit;
   if(isExisting){
@@ -7295,6 +7346,8 @@ function renderEdit(isExisting){
   const qrGuard=fn=>()=>{ if(isExisting && isEditDirty() && !confirm(t("unsavedShareConfirm"))) return; fn(); };
   if($("eShareQr")) $("eShareQr").onclick=qrGuard(()=>shareQr(editing));
   if($("ePrintQr")) $("ePrintQr").onclick=qrGuard(()=>printQrLabels([editing]));
+  if($("eQr")){ $("eQr").onclick=()=>openQrPopup(editing);
+    $("eQr").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openQrPopup(editing); } }; }
   if($("eDelete")) $("eDelete").onclick=deleteEdit;
 }
 function chipValue(name){
