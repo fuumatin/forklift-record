@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="121">
+<meta name="app-version" content="122">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2998,7 +2998,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "121"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "122"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4555,16 +4555,30 @@ async function driveFetch(url, opts={}){
     const e=localError("loginExpired"); e.status=401; throw e; }
   return resp;
 }
+/* cache122: keep Google's error body (reason/status/message) on the
+   thrown error instead of dropping it — auto-share failures and the
+   sync-fail toast must show WHY (403 rateLimitExceeded etc.), not
+   just a bare status code. */
+function driveErrorFrom(resp, json){
+  const g=(json && json.error && typeof json.error==="object")
+    ? json.error : {};
+  const first=(Array.isArray(g.errors) && g.errors[0]) ? g.errors[0] : {};
+  const reason=String(first.reason || g.status || "");
+  const e=localError("driveError",{code:resp.status});
+  if(reason) e.message+=" "+reason;
+  e.status=resp.status; e.reason=reason;
+  e.googleStatus=String(g.status||"");
+  e.googleMessage=String(g.message || first.message || "");
+  return e;
+}
 async function driveJson(url, opts={}){
   const resp = await driveFetch(url, opts);
   const text = await resp.text();
   let json=null;
   try{ json=text ? JSON.parse(text) : null; }
   catch(e){ logErr("driveJson parse",e);
-    if(resp.ok){ const err=localError("driveError",{code:resp.status});
-      err.status=resp.status; throw err; } }
-  if(!resp.ok){ const e=localError("driveError",{code:resp.status});
-    e.status=resp.status; throw e; }
+    if(resp.ok) throw driveErrorFrom(resp, null); }
+  if(!resp.ok) throw driveErrorFrom(resp, json);
   return json;
 }
 async function fetchEmail(){
@@ -4819,24 +4833,117 @@ function pendingAutoShareEmails(users, shared, owner){
   }
   return out;
 }
+/* cache122 自动分享修复（只此一件事）：
+   (a) 先 listFolderPermissions 查名单，已在名单的记为已分享跳过，
+       不再每轮重复 POST create（旧版只靠本机记录，换机/清缓存后
+       对已分享的人反复 create，失败又静默）；
+   (b) create 回「已存在」类错误 = 已分享，记完成，不再无限重试；
+   (c) 节流：同一批 pending 10 分钟内只试一次（pending 变化立刻
+       再试）；且已从 15 秒快速同步路径移除调用，只在完整同步后跑；
+   (d) 真失败不再静默：记 {邮箱, 错误码, reason} 持久化，设置页
+       Drive 卡显示，下次成功/已在名单时清掉。 */
+const AUTO_SHARE_FAIL_KEY = "forklift_web_auto_share_failures"; // {email:{status,reason,at}}
+const AUTO_SHARE_RETRY_MS = 10*60*1000;
+let autoShareLastAttemptAt = 0, autoShareLastPendingKey = "";
+function loadAutoShareFailures(){
+  try{ const v=JSON.parse(localStorage.getItem(AUTO_SHARE_FAIL_KEY)||"{}");
+    return (v && typeof v==="object" && !Array.isArray(v)) ? v : {}; }
+  catch(e){ return {}; }
+}
+function saveAutoShareFailures(v){
+  try{ if(v && Object.keys(v).length)
+         localStorage.setItem(AUTO_SHARE_FAIL_KEY, JSON.stringify(v));
+       else localStorage.removeItem(AUTO_SHARE_FAIL_KEY); }
+  catch(e){ logErr("ignored error",e); }
+}
+/* Google create-permission on an already-shared user: reason/message
+   says the permission already exists (wording varies by API version),
+   or 409. Treat as done, never retry forever. */
+function isAlreadySharedError(e){
+  if(!e) return false;
+  if(e.status===409) return true;
+  const txt=(String(e.reason||"")+" "+String(e.googleStatus||"")+" "
+    +String(e.googleMessage||"")).toLowerCase();
+  return txt.includes("already") && (txt.includes("exist")
+    || txt.includes("permission") || txt.includes("shared")
+    || txt.includes("access"));
+}
+function autoShareFailureText(){
+  const fails=loadAutoShareFailures();
+  return Object.keys(fails).sort().map(email=>{
+    const f=fails[email]||{};
+    return "自动分享失败："+email+"（"+(f.status||"?")
+      +(f.reason ? " "+f.reason : "")+"）";
+  }).join("；");
+}
+function autoShareFailureHtml(){
+  const txt=autoShareFailureText();
+  return txt ? '<div class="set-note red" id="autoShareFail">'
+    +esc(txt)+"</div>" : "";
+}
 async function autoShareNewUsers(folderId, users){
   if(!autoShareEnabled() || !folderId) return [];
   if(!S.email || S.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()) return [];
   const shared = loadAutoSharedEmails();
   const removed = new Set((S.removedUserEmails||[]).map(x=>String(x).toLowerCase()));
-  const pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL)
+  let pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL)
     .filter(e=>!removed.has(e));
+  const fails = loadAutoShareFailures();
+  /* Prune stale failure rows: already recorded shared, removed, or no
+     longer a known user — the settings line must never lie. */
+  let failsDirty=false;
+  for(const email of Object.keys(fails))
+    if(shared.includes(email) || removed.has(email)
+       || !pending.includes(email)){ delete fails[email]; failsDirty=true; }
+  if(!pending.length){ if(failsDirty) saveAutoShareFailures(fails); return []; }
+  const pendingKey = pending.slice().sort().join(",");
+  if(pendingKey===autoShareLastPendingKey
+     && Date.now()-autoShareLastAttemptAt < AUTO_SHARE_RETRY_MS){
+    if(failsDirty) saveAutoShareFailures(fails);
+    return []; /* 节流：同一批失败 10 分钟内不重复打 permissions */
+  }
+  autoShareLastAttemptAt = Date.now();
+  autoShareLastPendingKey = pendingKey;
   const doneNow = [];
+  const markDone = email=>{
+    if(!shared.includes(email)) shared.push(email);
+    doneNow.push(email); saveAutoSharedEmails(shared);
+    if(fails[email]){ delete fails[email]; failsDirty=true; }
+  };
+  /* (a) 名单先查：已在名单的直接记完成，不 POST。查名单失败则
+     本轮不盲目 create，记失败原因等下轮（节流后）再试。 */
+  let perms=null;
+  try{ perms = await listFolderPermissions(folderId); }
+  catch(e){
+    logErr("autoShare list permissions failed", e);
+    for(const email of pending)
+      fails[email]={status:(e&&e.status)||0, reason:(e&&e.reason)||"",
+                    at:Date.now()};
+    saveAutoShareFailures(fails);
+    return [];
+  }
+  const onList = new Set((perms||[])
+    .map(p=>String((p&&p.emailAddress)||"").toLowerCase()).filter(Boolean));
+  pending = pending.filter(email=>{
+    if(onList.has(email)){ markDone(email); return false; }
+    return true;
+  });
   await mapPool(pending, 4, async email=>{
     try{
       await driveJson(DRIVE_API+"/files/"+encodeURIComponent(folderId)
         +"/permissions?sendNotificationEmail=false&supportsAllDrives=true",{
         method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({type:"user",role:"writer",emailAddress:email})});
-      shared.push(email); doneNow.push(email);
-      saveAutoSharedEmails(shared);
-    }catch(e){ logErr("ignored error",e); /* 静默：没记下来，下次同步再试 */ }
+      markDone(email);
+    }catch(e){
+      if(isAlreadySharedError(e)){ markDone(email); return; }
+      logErr("autoShare create failed", e);
+      fails[email]={status:(e&&e.status)||0, reason:(e&&e.reason)||"",
+                    at:Date.now()};
+      failsDirty=true;
+    }
   });
+  if(failsDirty) saveAutoShareFailures(fails);
   return doneNow;
 }
 
@@ -5159,7 +5266,9 @@ async function runSync(){
         if(files.length===1 && files[0].id===cache.syncFileId
             && files[0].md5Checksum===cache.md5){
           S.lastSyncAt=Date.now(); lastSyncWasFastPath=true;
-          try{ await autoShareNewUsers(SHARED_FOLDER_ID,S.users); }catch(e){ logErr("ignored error",e); }
+          /* cache122: 自动分享不在 15 秒快速路径跑（旧版每 15 秒
+             重复 permissions POST 可能限流）；只在完整同步后跑，
+             pending 变化/节流到期由下一次完整同步处理。 */
           return t("syncedPrefix")+recordsCount(activeRecords().length);
         }
       }catch(e){ logErr("ignored error",e); /* search failed: full flow gives the exact
@@ -5786,7 +5895,12 @@ async function doSyncNow(showToast=true){
   }catch(e){
     if(e && e.code==="NEED_USERNAME") needUsername=true;
     else { syncFailed=true; markPendingSync(); logErr("sync failed",e);
-      if(showToast) toast(e && e.localized ? e.message : t("syncFailLocal")); }
+      /* cache122: 同步失败 toast 带错误码/reason（driveJson 已保留
+         Google error），不再只有一句「同步失败」。 */
+      if(showToast) toast(e && e.localized ? e.message
+        : t("syncFailLocal")
+          +((e && (e.status || e.reason))
+            ? "（"+(e.status||"")+(e.reason ? " "+e.reason : "")+"）" : "")); }
   }finally{
     syncing=false;
     if(syncOk && lastSyncWasFastPath && !rerunSync){
@@ -8056,7 +8170,8 @@ function settingsRenderKey(){
     trashedRecords().length,urgentNotifyEnabled(),notifyWindowMode(),
     notifyWindowStart(),notifyWindowEnd(),notifyPermissionState(),
     installSurface(),dailyBackupState(),dailyBackupSubtitle(),
-    JSON.stringify(S.users||{}),wakeLockEnabled()]);
+    JSON.stringify(S.users||{}),wakeLockEnabled(),
+    autoShareFailureText()]);
 }
 function renderSettings(force){
   const key=settingsRenderKey();
@@ -8170,6 +8285,7 @@ function renderSettings(force){
   +'<div class="set-h">Google Drive</div>'
   +'<div class="mix-card">'
   +'<div class="drive-card-inner"><div class="drive-status-line">'+esc(driveInfo)+'</div>'
+      +autoShareFailureHtml()
       +(logged
         ? pair('<button type="button" class="set-pill outline" id="logoutBtn">'+esc(t("logout"))+'</button>',
                '<button type="button" class="set-pill sel" id="syncBtn">'+esc(t("syncRecords"))+'</button>')
