@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="126">
+<meta name="app-version" content="127">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2997,7 +2997,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "126"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "127"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4633,7 +4633,10 @@ async function ensureSharedFolder(forceAutoJoin=false){
         && (!meta.id || meta.id===SHARED_FOLDER_ID)
         && (!meta.mimeType || meta.mimeType==="application/vnd.google-apps.folder")){
       S.folderId=SHARED_FOLDER_ID; S.folderAccount=S.email; saveState();
-      clearOwnAutoShareFailure(); // cache125: 文件夹可达=已有权限，清旧红字
+      /* cache127: 文件夹可达可能只是链接可编辑，不等于显式分享。
+         任何登录的人都要确认自己有显式 writer 条目，没有就 autojoin；
+         失败红字保留不遮掩，同步仍可走链接权限不被挡死。 */
+      await ensureExplicitShare(forceAutoJoin);
       return SHARED_FOLDER_ID;
     }
     throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
@@ -4911,10 +4914,8 @@ function autoShareFailureText(){
   /* cache125 对账：自己那行失败若发生在上次同步成功之前，证明之后
      已同步成功、权限已通，是过期残留，渲染时清掉不等下次同步；
      失败在同步成功之后 = 真失败，照样露红不遮掩。 */
-  const own=String(S.email||"").trim().toLowerCase();
-  const cur=loadAutoShareFailures();
-  if(own && cur[own] && S.lastSyncAt && (cur[own].at||0) < S.lastSyncAt)
-    clearOwnAutoShareFailure();
+  /* cache127: 同步成功不证明显式分享成功（链接权限也能同步），
+     失败行只在 autojoin 真成功时清，真失败照露。 */
   const fails=loadAutoShareFailures();
   return Object.keys(fails).sort().map(email=>{
     const f=fails[email]||{};
@@ -4940,6 +4941,19 @@ function autoShareFailureHtml(){
 const AUTO_JOIN_STATE_KEY = "forklift_web_autojoin_state"; // {email,lastAt}
 const AUTO_JOIN_RETRY_MS = 5*60*1000;
 let autoJoinPromise = null;
+const EXPLICIT_SHARE_OK_MS = 6*60*60*1000;
+async function ensureExplicitShare(force=false){
+  const email=String(S.email||"").trim().toLowerCase();
+  if(!email || email===OWNER_EMAIL.toLowerCase()) return {ok:true,already:true};
+  if(!force){
+    try{ const st=JSON.parse(localStorage.getItem(AUTO_JOIN_STATE_KEY)||"{}")||{};
+      if(st.email===email && st.ok && st.lastAt
+          && Date.now()-st.lastAt<EXPLICIT_SHARE_OK_MS)
+        return {ok:true,already:true,cached:true};
+    }catch(e){ logErr("explicit share state",e); }
+  }
+  return autoJoinSharedFolder(force);
+}
 async function autoJoinSharedFolder(force=false){
   if(autoJoinPromise) return autoJoinPromise;
   autoJoinPromise = (async()=>{
@@ -5142,11 +5156,11 @@ function sortedStringSet(a){
   return [...new Set((a||[]).map(x=>String(x)).filter(Boolean))].sort();
 }
 function normalizeUsersForSync(users, removed){
-  const removedSet=new Set((removed||[]).map(x=>String(x).toLowerCase()));
+  /* cache127: removed 限制去除，removed 名单不再过滤 users */
   const out={};
   for(const k in (users||{}))
-    if(k && users[k] && !isDeletedUser(users[k])
-        && !removedSet.has(k.toLowerCase())) out[k.toLowerCase()]=users[k];
+    if(k && users[k] && !isDeletedUser(users[k]))
+      out[k.toLowerCase()]=users[k];
   return out;
 }
 function semanticHashOf(parts){
@@ -5669,11 +5683,10 @@ async function runSync(forceAutoJoin=false){
       .map(x=>String(x).toLowerCase()))];
     const usersOut={};
     for(const src of [remoteUsers,S.users])
-      for(const k in src) if(k && src[k] && !isDeletedUser(src[k])
-        && !removedOut.includes(k.toLowerCase())) usersOut[k.toLowerCase()]=src[k];
+      for(const k in src) if(k && src[k] && !isDeletedUser(src[k]))
+        usersOut[k.toLowerCase()]=src[k];
     // My own binding (including a rename) is authoritative for my email.
-    if(S.email && S.usernameCreated && S.username
-       && !removedOut.includes(S.email.toLowerCase()))
+    if(S.email && S.usernameCreated && S.username)
       usersOut[S.email.toLowerCase()]=S.username;
     const photoTombIds=[...new Set([...S.deletedPhotoIds,...remoteDelPhotoIds,...failedDeleteIds])]
       .filter(id=>!liveIds.has(id));
@@ -6010,7 +6023,6 @@ async function doSyncNow(showToast=true){
       const force=rerunForceAutoJoin; rerunForceAutoJoin=false;
       msg=await runSync(force); }
     syncOk=true;
-    clearOwnAutoShareFailure(); // cache125: 同步成功清 autojoin 旧失败红字
     if(showToast) toast(msg);
   }catch(e){
     if(e && e.code==="NEED_USERNAME") needUsername=true;
