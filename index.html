@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="123">
+<meta name="app-version" content="124">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2998,7 +2998,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "123"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "124"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4625,7 +4625,7 @@ async function listSyncFiles(folderId){
    their own folder. Every caller (sync incl. photos, daily backup,
    owner user management / auto-share) goes through here, so all of
    them use this resolved ID; there is no other folder-name search. */
-async function ensureSharedFolder(){
+async function ensureSharedFolder(forceAutoJoin=false){
   if(!S.email) S.email = await fetchEmail();
   try{
     const meta=await driveJson(DRIVE_API+"/files/"+encodeURIComponent(SHARED_FOLDER_ID)
@@ -4646,7 +4646,7 @@ async function ensureSharedFolder(){
          （Worker 向 Google 验证身份 + 查 removed 名单 + 用 owner grant
          分享 writer），成功后立刻重试 files.get，同一次同步就能拉记录。
          失败把原因抛出来（toast + 设置页红字），不藏、不假装成功。 */
-      const join = await autoJoinSharedFolder();
+      const join = await autoJoinSharedFolder(forceAutoJoin);
       if(join.ok){
         const meta2=await driveJson(DRIVE_API+"/files/"+encodeURIComponent(SHARED_FOLDER_ID)
           +"?fields="+encodeURIComponent("id,name,mimeType,trashed")+"&supportsAllDrives=true");
@@ -4657,10 +4657,6 @@ async function ensureSharedFolder(){
           return SHARED_FOLDER_ID;
         }
         throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
-      }
-      if(join.error==="removed"){
-        const err=new Error(L.zh.accessRemoved+" / "+(L.en?L.en.accessRemoved:L.zh.accessRemoved));
-        err.localized=true; err.code="ACCESS_REMOVED"; throw err;
       }
       if(join.error==="owner_not_ready" || join.error==="owner_token_invalid")
         throw localError("autoJoinOwnerNotReady");
@@ -4911,11 +4907,16 @@ function autoShareFailureHtml(){
    access token 交给 Worker 验证身份，绝不传邮箱字符串让 Worker 照单分享。
    节流：同一邮箱 5 分钟内只申请一次（成功也记，防文件夹权限被手动收回后
    15 秒同步反复打 Worker/Drive）；单飞防并发。失败记进 cache122 的
-   autoShareFailures，设置页 Drive 卡红字露出原因，成功清掉。 */
+   autoShareFailures，设置页 Drive 卡红字露出原因，成功清掉。
+   cache124（iPhone Safari 实测「连不上 Worker」）：autojoin 不需要 Cookie
+   （身份靠 body token），改 credentials:"omit" 避开 Safari credentialed
+   跨站拦截；Content-Type text/plain 做简单请求免预检（body 仍是 JSON，
+   Worker request.json() 照常解析）；网络异常露出真因（name+message）并
+   2 秒后自动重试一次；手动点同步 force 绕过 5 分钟节流。 */
 const AUTO_JOIN_STATE_KEY = "forklift_web_autojoin_state"; // {email,lastAt}
 const AUTO_JOIN_RETRY_MS = 5*60*1000;
 let autoJoinPromise = null;
-async function autoJoinSharedFolder(){
+async function autoJoinSharedFolder(force=false){
   if(autoJoinPromise) return autoJoinPromise;
   autoJoinPromise = (async()=>{
     const email=String(S.email||"").toLowerCase();
@@ -4929,21 +4930,30 @@ async function autoJoinSharedFolder(){
       return fail("no_worker","Worker 未设置");
     let st={};
     try{ st=JSON.parse(localStorage.getItem(AUTO_JOIN_STATE_KEY)||"{}")||{}; }catch(e){ st={}; }
-    if(st.email===email && st.lastAt && Date.now()-st.lastAt<AUTO_JOIN_RETRY_MS)
+    if(!force && st.email===email && st.lastAt && Date.now()-st.lastAt<AUTO_JOIN_RETRY_MS)
       /* 节流期内不重写失败行（会把状态码冲成 ?），原样回上次原因 */
       return {ok:false, error:st.lastError||"throttled",
         reason:st.lastReason||"刚申请过，5 分钟后再试"};
     try{ localStorage.setItem(AUTO_JOIN_STATE_KEY,
       JSON.stringify({email,lastAt:Date.now()})); }catch(e){ logErr("autojoin state",e); }
-    let resp=null, j=null;
-    try{
-      resp=await fetch(authWorkerBase()+"/auth/autojoin",{
-        method:"POST", credentials:"include", cache:"no-store",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({access_token:accessToken})});
-      j=await resp.json().catch(()=>null);
-    }catch(e){ logErr("autojoin fetch",e);
-      return fail("network","连不上 Worker（网络）"); }
+    let resp=null, j=null, netErr=null;
+    for(let attempt=0; attempt<2; attempt++){
+      try{
+        resp=await fetch(authWorkerBase()+"/auth/autojoin",{
+          method:"POST", credentials:"omit", cache:"no-store",
+          headers:{"Content-Type":"text/plain"},
+          body:JSON.stringify({access_token:accessToken})});
+        j=await resp.json().catch(()=>null);
+        netErr=null; break;
+      }catch(e){ logErr("autojoin fetch",e); netErr=e;
+        if(attempt===0) await new Promise(r=>setTimeout(r,2000)); }
+    }
+    if(netErr){
+      const detail=((netErr.name||"Error")+": "+(netErr.message||netErr)).slice(0,120);
+      const reason="连不上 Worker（"+detail+"）";
+      try{ localStorage.setItem(AUTO_JOIN_STATE_KEY, JSON.stringify(
+        {email,lastAt:Date.now(),lastError:"network",lastReason:reason})); }catch(e){}
+      return fail("network",reason); }
     if(resp.ok && j && j.ok){
       const fails=loadAutoShareFailures();
       if(email && fails[email]){ delete fails[email]; saveAutoShareFailures(fails); }
@@ -4952,10 +4962,9 @@ async function autoJoinSharedFolder(){
       return {ok:true, already:!!j.already};
     }
     const error=String((j&&j.error)||("http_"+resp.status));
-    const reason=error==="removed" ? "已被管理员移除"
-      : error==="owner_not_ready" ? "管理员还没在新版登录过"
+    const reason=error==="owner_not_ready" ? "管理员还没在新版登录过"
       : error==="owner_token_invalid" ? "管理员授权失效，要管理员重新登录一次"
-      : error==="invalid_identity" ? "Google 身份验证失败，请重新登录"
+      : (error==="invalid_identity" || error==="invalid_token") ? "Google 身份验证失败，请重新登录"
       : error==="throttled" ? "申请太密，稍后再试"
       : error==="drive_error" ? ("Drive "+((j&&j.status)||"")+" "+((j&&j.reason)||"")).trim()
       : error;
@@ -4970,15 +4979,13 @@ async function autoShareNewUsers(folderId, users){
   if(!autoShareEnabled() || !folderId) return [];
   if(!S.email || S.email.toLowerCase()!==OWNER_EMAIL.toLowerCase()) return [];
   const shared = loadAutoSharedEmails();
-  const removed = new Set((S.removedUserEmails||[]).map(x=>String(x).toLowerCase()));
-  let pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL)
-    .filter(e=>!removed.has(e));
+  let pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL);
   const fails = loadAutoShareFailures();
   /* Prune stale failure rows: already recorded shared, removed, or no
      longer a known user — the settings line must never lie. */
   let failsDirty=false;
   for(const email of Object.keys(fails))
-    if(shared.includes(email) || removed.has(email)
+    if(shared.includes(email)
        || !pending.includes(email)){ delete fails[email]; failsDirty=true; }
   if(!pending.length){ if(failsDirty) saveAutoShareFailures(fails); return []; }
   const pendingKey = pending.slice().sort().join(",");
@@ -5042,9 +5049,8 @@ function isRemovedUser(email, removed){
   return (removed||[]).some(x=>String(x||"").trim().toLowerCase()===em);
 }
 function assertNotRemoved(removed){
-  if(!isRemovedUser(S.email, removed)) return;
-  const e=new Error(L.zh.accessRemoved+" / "+L.en.accessRemoved);
-  e.localized=true; e.code="ACCESS_REMOVED"; throw e;
+  /* cache124: removed 限制去除，任何登录的人都能同步，包括被移除的 */
+  return;
 }
 
 /* ---------------- 同步（照 Android runSync） ---------------- */
@@ -5316,7 +5322,7 @@ function rememberVerifiedSync(folderId, syncFileId, md5){
     localHash:localSemanticHash(), at:now, fullAt:now });
 }
 let lastSyncWasFastPath=false;
-async function runSync(){
+async function runSync(forceAutoJoin=false){
   lastSyncWasFastPath=false;
   if(!isLoggedIn()) throw localError("loginFirstDrive");
   assertNotRemoved(S.removedUserEmails); // already-known removal: never upload
@@ -5359,7 +5365,7 @@ async function runSync(){
       }catch(e){ logErr("ignored error",e); /* search failed: full flow gives the exact
                     error / owner fallback, exactly as before */ }
     } }
-  const folderId=await ensureSharedFolder();
+  const folderId=await ensureSharedFolder(forceAutoJoin);
   const localBefore=S.records.length;
   const neverSynced=S.lastSyncedUuids.length===0 && S.lastSyncAt===0;
   let remoteUsers={}, remoteRemoved=[], remoteDelPhotoIds=[], remoteDelPhotoNames=[];
@@ -5957,9 +5963,12 @@ async function removeFolderUser(folderId, perm){
   if(email && !(S.removedUserEmails||[]).includes(email)){
     S.removedUserEmails=[...(S.removedUserEmails||[]),email]; saveState(); }
 }
-let syncPromise=null;
+let syncPromise=null, rerunForceAutoJoin=false;
 function syncNow(showToast=true){
-  if(syncing && syncPromise){ rerunSync=true; return syncPromise; }
+  /* cache124: showToast=true 是用户手动点同步/重试，autojoin 绕节流；
+     自动同步（15 秒/保存后）showToast=false，仍受 5 分钟节流。 */
+  if(syncing && syncPromise){ rerunSync=true;
+    if(showToast) rerunForceAutoJoin=true; return syncPromise; }
   syncPromise=doSyncNow(showToast);
   return syncPromise;
 }
@@ -5973,8 +5982,10 @@ async function doSyncNow(showToast=true){
   syncing=true; renderSettingsSyncBtn(); renderPendingBar();
   let syncOk=false, needUsername=false, syncFailed=false;
   try{
-    let msg=await runSync();
-    while(rerunSync){ rerunSync=false; msg=await runSync(); }
+    let msg=await runSync(!!showToast);
+    while(rerunSync){ rerunSync=false;
+      const force=rerunForceAutoJoin; rerunForceAutoJoin=false;
+      msg=await runSync(force); }
     syncOk=true;
     if(showToast) toast(msg);
   }catch(e){
