@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="118">
+<meta name="app-version" content="119">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2514,22 +2514,17 @@ body.select-mode .matte-card .matte-inner{padding:12px 14px 12px 10px}
 body.select-mode .matte-card .cardtop{gap:10px}
 body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 
-/* ===== cache103: print sheet edges/bottom align App v3.11 =====
-   App print page is a full-width white page under the header, flush
-   to the bottom nav: no rounded card, no grey side edges, buttons
-   sit ~16px above the nav. cache102 kept the generic sheet look
-   (22px top radius over grey overlay, overlay ending 69px+safe
-   while the nav is 64px+safe tall -> underlying list sliver above
-   the nav, and sheet+foot both adding safe-area -> ~58px white
-   gap under 分享 PDF). Print-only overrides below; share/filter/
-   scan sheets unchanged. */
+/* ===== cache103/119: print sheet edges/bottom align App v3.11 =====
+   App print page is a full-width white page under the header: no
+   rounded card, no grey side edges. cache119 (Fuu: 选择模式/打印
+   选择页底栏还露): the print overlay/sheet now reach the screen
+   bottom like every other sheet (was flush to the nav top, leaving
+   +新增记录/选项 visible and tappable under it, PDF-choice popup
+   included); foot buttons sit 16px+safe-area above the bottom. */
 .overlay:has(>.sheet.print-sheet){background:#FFFFFF!important;
-  bottom:calc(64px + env(safe-area-inset-bottom))!important}
-[data-theme="swiss"] .overlay:has(>.sheet.print-sheet),
-[data-theme="gallery"] .overlay:has(>.sheet.print-sheet){
-  bottom:calc(66px + env(safe-area-inset-bottom))!important}
+  bottom:0!important}
 .sheet.selectsheet.print-sheet{border-radius:0!important;
-  padding:8px 16px 16px!important;animation:none!important}
+  padding:8px 16px calc(16px + env(safe-area-inset-bottom))!important;animation:none!important}
 .sheet.selectsheet.print-sheet .selrow{padding:8px 2px!important;background:#FFFFFF}
 .sheet.selectsheet.print-sheet .selrow.selhead{padding:4px 2px!important;min-height:44px}
 .sheet.selectsheet.print-sheet .listarea{background:#FFFFFF!important;
@@ -2729,15 +2724,23 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 .matte-card .matte-inner{padding-left:10px!important}
 body.select-mode .matte-card .matte-inner{padding-left:8px!important}
 
-/* ===== cache104: every sheet covers the bottom nav (print page only
-   keeps it, like App); scan manual row keeps App position =====
+/* ===== cache104/119: every sheet covers the bottom nav; scan
+   manual row keeps App position =====
    Root cause: generic .overlay ended 69px+safe above the screen
    bottom, so options/scan/record-menu/trash/QR/username sheets left
    the +新增记录/选项 nav visible underneath. Filter/share already
    had .cover-nav. Now the overlay always reaches the screen bottom
-   at z60 (nav z30); the print sheet exception above (higher
-   specificity :has rule, bottom=nav top) still wins. */
+   at z60 (nav z30), print sheet included (cache119).
+   cache119 unified hide (Fuu: 点选项任何一项后底栏隐藏): while any
+   sheet/viewer/QR popup is open (body.sheet-open, set by
+   updateScrollLock) the nav is explicitly hidden, not just covered
+   by the sheet/scrim; select-delete, search and completed-tab
+   modes remove it from layout (exits: batch 取消 / search 取消 /
+   completed 返回进行中 chip). Settings/edit pages already hide it. */
 .overlay{bottom:0!important;z-index:60!important}
+body.sheet-open #bottomNav{visibility:hidden!important}
+body.select-mode #bottomNav,body.search-open #bottomNav,
+body.completed-tab #bottomNav{display:none!important}
 /* PDF choice popup opened from print: it is a dialog, cover nav too */
 .overlay.pdf-cover,.overlay:has(>.sheet.print-sheet).pdf-cover{bottom:0!important;background:rgba(0,0,0,.38)!important}
 /* scan: sheet fills to screen bottom; manual row sits ~80px above
@@ -2962,7 +2965,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "118"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "119"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -6019,6 +6022,7 @@ function renderListSeg(){
 }
 function setListTab(tab){
   listTab = tab==="completed" ? "completed" : "active";
+  document.body.classList.toggle("completed-tab", listTab==="completed"); // cache119: nav hidden in completed mode
   /* Keep the status filter consistent with the tab (Android
      tabForStatusFilter): 已寄回 belongs to 已完成, any other
      specific status to 进行中. Tapping the other tab clears a
@@ -6525,10 +6529,12 @@ function renderList(){
   const ctxBar=$("activeContextBar");
   if(ctxBar){
     const chips=[];
+    if(listTab==="completed") chips.push('<button type="button" class="ctx-chip" id="ctxBackActive"><span>← '+esc(t("tabInProgress"))+'</span></button>'); // cache119: nav hidden here, this is the way back
     if(sum) chips.push('<button type="button" class="ctx-chip ctx-filter" id="ctxFilterChip">'+SVG_IC.filter+'<span>'+esc(sum)+'</span></button>');
     if(chips.length){
       ctxBar.style.display="flex";
       ctxBar.innerHTML=chips.join("");
+      const bk=$("ctxBackActive"); if(bk) bk.onclick=()=>setListTab("active");
       const fc=$("ctxFilterChip"); if(fc) fc.onclick=()=>openFilter();
     }else{
       ctxBar.style.display="none";
@@ -6678,6 +6684,7 @@ function openFilter(){
        respects the current tab. */
     if(filter.status==="returned") listTab="completed";
     else if(filter.status!=="全部") listTab="active";
+    document.body.classList.toggle("completed-tab", listTab==="completed"); // cache119
     closeSheet(); listShown=LIST_PAGE; renderList(); };
   sheet.querySelector("#fClear").onclick=()=>{
     filter={status:"全部",priority:"全部",month:"全部",mine:false,newNotes:false};
@@ -8531,7 +8538,8 @@ function openPdfChoice(sheet, items){
     +'<button type="button" class="pdfchoice-opt" data-kind="qr">'+esc(t("qrLabelsPdf"))+"</button>"
     +'<button type="button" class="pdfchoice-cancel">'+esc(t("cancel"))+"</button></div>";
   sheet.appendChild(wrap);
-  // cache106: App PDF choice is a centered card; bottom nav stays visible
+  // cache106/119: App PDF choice is a centered card inside the print
+  // sheet, which now reaches the screen bottom (nav hidden, cache119)
   const closePdf=()=>{ wrap.remove(); };
   wrap.addEventListener("click",e=>{ if(e.target===wrap) closePdf(); });
   wrap.querySelector(".pdfchoice-cancel").onclick=closePdf;
@@ -8987,12 +8995,14 @@ else if(nav==="options") openOptionsSheet();
 animateNavIcon(nav);
 });
 function openSearchBar(){
+  document.body.classList.add("search-open"); // cache119: nav hidden while searching (取消 exits)
   const row=$("searchRow");
   if(row) row.style.display="flex";
   const box=$("searchBox");
   if(box){ setTimeout(()=>{ box.focus(); }, 60); }
 }
 function closeSearchBar(){
+  document.body.classList.remove("search-open");
   const box=$("searchBox"), row=$("searchRow");
   if(box && box.value){ box.value=""; listShown=LIST_PAGE; renderList(); }
   if($("searchClear")) $("searchClear").style.display="none";
