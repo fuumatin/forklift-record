@@ -4909,6 +4909,13 @@ function isAlreadySharedError(e){
     || txt.includes("access"));
 }
 function autoShareFailureText(){
+  /* cache125 对账：自己那行失败若发生在上次同步成功之前，证明之后
+     已同步成功、权限已通，是过期残留，渲染时清掉不等下次同步；
+     失败在同步成功之后 = 真失败，照样露红不遮掩。 */
+  const own=String(S.email||"").trim().toLowerCase();
+  const cur=loadAutoShareFailures();
+  if(own && cur[own] && S.lastSyncAt && (cur[own].at||0) < S.lastSyncAt)
+    clearOwnAutoShareFailure();
   const fails=loadAutoShareFailures();
   return Object.keys(fails).sort().map(email=>{
     const f=fails[email]||{};
