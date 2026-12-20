@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="125">
+<meta name="app-version" content="124">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2998,7 +2998,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "125"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "124"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -4634,7 +4634,6 @@ async function ensureSharedFolder(forceAutoJoin=false){
         && (!meta.id || meta.id===SHARED_FOLDER_ID)
         && (!meta.mimeType || meta.mimeType==="application/vnd.google-apps.folder")){
       S.folderId=SHARED_FOLDER_ID; S.folderAccount=S.email; saveState();
-      clearOwnAutoShareFailure(); // cache125: 文件夹可达=已有权限，清旧红字
       return SHARED_FOLDER_ID;
     }
     throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
@@ -4655,7 +4654,6 @@ async function ensureSharedFolder(forceAutoJoin=false){
             && (!meta2.id || meta2.id===SHARED_FOLDER_ID)
             && (!meta2.mimeType || meta2.mimeType==="application/vnd.google-apps.folder")){
           S.folderId=SHARED_FOLDER_ID; S.folderAccount=S.email; saveState();
-          clearOwnAutoShareFailure();
           return SHARED_FOLDER_ID;
         }
         throw localError("sharedFolderNotFound",{folder:FOLDER_NAME,owner:OWNER_EMAIL});
@@ -4880,22 +4878,6 @@ function saveAutoShareFailures(v){
        else localStorage.removeItem(AUTO_SHARE_FAIL_KEY); }
   catch(e){ logErr("ignored error",e); }
 }
-/* cache125 红字残留修复：自己的 autojoin 失败行，只在 autojoin 成功时
-   清（cache123/124）。但文件夹后来能打开/同步成功时 autojoin 根本
-   不再被调用（ensureSharedFolder files.get 直接成功），旧失败行就
-   永远留在设置页——iPhone 实测同步成功红字还在。文件夹可达或同步
-   成功 = 已有权限，清掉自己那行（别人的分享失败行不动）。 */
-function clearOwnAutoShareFailure(){
-  const email=String(S.email||"").trim().toLowerCase();
-  if(!email) return;
-  const fails=loadAutoShareFailures();
-  if(fails[email]){ delete fails[email]; saveAutoShareFailures(fails); }
-  try{ const st=JSON.parse(localStorage.getItem(AUTO_JOIN_STATE_KEY)||"{}")||{};
-    if(st.email===email && st.lastError)
-      localStorage.setItem(AUTO_JOIN_STATE_KEY,
-        JSON.stringify({email,lastAt:st.lastAt||Date.now(),ok:true}));
-  }catch(e){ logErr("ignored error",e); }
-}
 /* Google create-permission on an already-shared user: reason/message
    says the permission already exists (wording varies by API version),
    or 409. Treat as done, never retry forever. */
@@ -4909,13 +4891,6 @@ function isAlreadySharedError(e){
     || txt.includes("access"));
 }
 function autoShareFailureText(){
-  /* cache125 对账：自己那行失败若发生在上次同步成功之前，证明之后
-     已同步成功、权限已通，是过期残留，渲染时清掉不等下次同步；
-     失败在同步成功之后 = 真失败，照样露红不遮掩。 */
-  const own=String(S.email||"").trim().toLowerCase();
-  const cur=loadAutoShareFailures();
-  if(own && cur[own] && S.lastSyncAt && (cur[own].at||0) < S.lastSyncAt)
-    clearOwnAutoShareFailure();
   const fails=loadAutoShareFailures();
   return Object.keys(fails).sort().map(email=>{
     const f=fails[email]||{};
@@ -4980,7 +4955,8 @@ async function autoJoinSharedFolder(force=false){
         {email,lastAt:Date.now(),lastError:"network",lastReason:reason})); }catch(e){}
       return fail("network",reason); }
     if(resp.ok && j && j.ok){
-      clearOwnAutoShareFailure();
+      const fails=loadAutoShareFailures();
+      if(email && fails[email]){ delete fails[email]; saveAutoShareFailures(fails); }
       try{ localStorage.setItem(AUTO_JOIN_STATE_KEY,
         JSON.stringify({email,lastAt:Date.now(),ok:true})); }catch(e){}
       return {ok:true, already:!!j.already};
@@ -6011,7 +5987,6 @@ async function doSyncNow(showToast=true){
       const force=rerunForceAutoJoin; rerunForceAutoJoin=false;
       msg=await runSync(force); }
     syncOk=true;
-    clearOwnAutoShareFailure(); // cache125: 同步成功清 autojoin 旧失败红字
     if(showToast) toast(msg);
   }catch(e){
     if(e && e.code==="NEED_USERNAME") needUsername=true;
