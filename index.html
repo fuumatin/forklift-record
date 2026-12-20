@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="119">
+<meta name="app-version" content="120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -1190,6 +1190,25 @@ body[data-page="settings"] .navstrip {
 [data-theme="swiss"] #appHeader {
   border-bottom-color: var(--v-border);
 }
+#completedBackBtn {
+  display: none;
+  align-items: center;
+  flex: none;
+  height: 36px;
+  padding: 0 10px;
+  margin-right: 10px;
+  border: 1px solid var(--v-border);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--v-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-theme="gallery"] #completedBackBtn { background: #F5F5F7; }
+body.completed-tab #completedBackBtn { display: inline-flex; }
+body.completed-tab #appHeader { padding-top: calc(12px + env(safe-area-inset-top)) !important; padding-bottom: 8px !important; }
 #appHeader .title {
   font-size: 22px !important;
   font-weight: 700 !important;
@@ -1462,21 +1481,23 @@ main {
 .hero-matte .hero-foot {
   margin-top: 12px;
   font-size: 11px;
+  line-height: 1.35;
   color: rgba(255,255,255,0.55);
+  overflow-wrap: anywhere;
 }
 .hero-matte-media {
   position: relative;
   min-height: 158px;
-  background: #232321;
+  background: transparent;
 }
 .hero-matte-media .thumb,
 .hero-matte-media .thumbphoto {
   width: 100% !important;
   height: 100% !important;
   border-radius: 0 !important;
-  background: #232321;
+  background: transparent;
 }
-.hero-matte-media .thumbphoto .ph { color: rgba(255,255,255,0.35); }
+.hero-matte-media .thumbphoto .ph { color: rgba(255,255,255,0.35); background: transparent; width: auto; height: auto; }
 
 .matte-card {
   position: relative;
@@ -1630,11 +1651,13 @@ main {
 .hero-swiss .hero-foot {
   display: flex; align-items: center; gap: 8px; margin-top: 10px;
 }
-.hero-swiss .hero-date { font-size: 12px; color: var(--v-muted); }
+.hero-swiss .hero-date { font-size: 12px; color: var(--v-muted); white-space: nowrap; flex: none; }
 .hero-swiss .thumbphoto {
   width: 88px !important; height: 88px !important;
   border-radius: 10px !important;
+  background: transparent;
 }
+.hero-swiss .thumbphoto .ph { background: transparent; width: auto; height: auto; }
 
 .sw-row {
   display: flex !important;
@@ -1711,9 +1734,9 @@ main {
   width: 100% !important;
   height: 100% !important;
   border-radius: 0 !important;
-  background: #2C2C2E;
+  background: transparent;
 }
-.hero-gallery .thumbphoto .ph { color: rgba(255,255,255,0.35); }
+.hero-gallery .thumbphoto .ph { color: rgba(255,255,255,0.35); background: transparent; width: auto; height: auto; }
 .hero-gal-scrim {
   position: absolute;
   inset: 0;
@@ -1731,6 +1754,7 @@ main {
 }
 .hero-gal-badge {
   display: inline-flex; align-items: center; gap: 6px;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   background: rgba(255,255,255,0.18);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1739,7 +1763,7 @@ main {
   font-size: 11px;
   font-weight: 600;
 }
-.hero-gal-date { font-size: 11px; opacity: 0.85; }
+.hero-gal-date { font-size: 11px; opacity: 0.85; white-space: nowrap; flex: none; margin-left: 8px; }
 .hero-gal-title {
   font-size: 20px; font-weight: 700; line-height: 1.25;
 }
@@ -2398,7 +2422,7 @@ main {
 [data-theme="swiss"] #pageSettings .owner-badge{background:#18181B!important}
 [data-theme="gallery"] #pageSettings .owner-badge{background:#111111!important}
 #pageSettings .set-urgency-card{margin-top:20px}
-#pageSettings .ios-seg.v311-theme-seg{margin-top:0;background:#F2F2EF!important;border:0!important;border-radius:10px!important;padding:3px!important}
+#pageSettings .ios-seg.v311-theme-seg{height:38px;box-sizing:border-box;margin-top:0; /* cache120: App v3.26 theme seg h38 */background:#F2F2EF!important;border:0!important;border-radius:10px!important;padding:3px!important}
 #pageSettings .ios-seg{background:#F2F2EF!important;border-radius:9px!important}
 [data-theme="swiss"] #pageSettings .ios-seg{background:#F4F3EF!important}
 [data-theme="gallery"] #pageSettings .ios-seg{background:#F5F5F7!important}
@@ -2415,7 +2439,7 @@ main {
 #pageSettings .addhome-row{display:block}
 #pageSettings .addhome-row .set-pair{width:100%}
 
-/* ===== v98: settings density + sleek 48x28 switches (Android 46x28 visual) ===== */
+/* ===== v98: settings density + sleek switches (App v3.26: 48x28, knob22) ===== */
 /* root cause: the 44px touch rule made .ios-switch height:48px with padding 10px 1px */
 .ios-switch{width:48px!important;height:28px!important;min-width:48px!important;min-height:28px!important;max-height:28px!important;
   padding:0!important;box-sizing:border-box!important;background-clip:border-box!important;border-radius:999px!important;flex:none!important;flex-shrink:0!important}
@@ -2426,69 +2450,73 @@ main {
 #pageSettings .settings-backpill{height:32px!important;font-size:13px!important;padding:0 12px!important}
 #pageSettings .settings-toptitle{font-size:19px!important}
 #pageSettings .v311-topbar{padding-bottom:10px}
-#pageSettings .account-card .account-row{padding:12px 14px!important}
+#pageSettings .account-card{padding:0!important}
+#pageSettings .account-card .account-row{padding:14px 12px!important} /* cache120: App v3.26 account pad14/12, avatar52 */
 #pageSettings .account-avatar{width:52px!important;height:52px!important;border-radius:14px!important;font-size:20px!important}
 [data-theme="swiss"] #pageSettings .account-avatar{border-radius:10px!important}
 [data-theme="gallery"] #pageSettings .account-avatar{border-radius:50%!important}
-#pageSettings .account-name{font-size:15px!important}
-#pageSettings .account-email{font-size:12px!important}
+#pageSettings .account-name{font-size:15px!important} /* cache120: App v3.26 name 15sp */
+#pageSettings .account-email{font-size:12px!important;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* cache120: App v3.26 email 12sp, marginTop2, 1 line */
 #pageSettings .owner-badge{font-size:11px!important;padding:2px 7px!important}
 #pageSettings .set-nametext{font-size:13px!important}
-#pageSettings .settings .set-h,#pageSettings .set-h{font-size:12px!important;margin:12px 0 6px 4px!important;font-weight:700}
-#pageSettings .mix-card{border-radius:16px!important}
+#pageSettings .settings .set-h,#pageSettings .set-h{font-size:12px!important;margin:10px 0 5px 4px!important;font-weight:700} /* cache120: App v3.26 header 12sp margin10/5 */
+#pageSettings .mix-card{border-radius:16px!important;padding:0!important} /* cache120: App card has no inner inset; row pads 16 */
 #pageSettings .set-urgency-card{margin-top:14px!important}
-#pageSettings .settings .mix-row,#pageSettings .settings .mix-rowbtn,#pageSettings .mix-row,#pageSettings .mix-rowbtn{min-height:0!important;padding:11px 14px!important}
-#pageSettings .mix-card > .mix-row.set-segrow{padding:8px!important}
+#pageSettings .settings .mix-row,#pageSettings .settings .mix-rowbtn,#pageSettings .mix-row,#pageSettings .mix-rowbtn{min-height:54px!important;height:auto;padding:11px 14px!important;box-sizing:border-box} /* cache120: App v3.26 settings row min54 pad11/14, backup row grows */
+#pageSettings .mix-card > .mix-row.set-segrow{padding:12px 14px!important;height:auto;min-height:0!important} /* cache120: App theme card inner pad12/14 */
 #pageSettings .settings .mix-ic,#pageSettings .mix-ic{width:32px!important;height:32px!important;border-radius:9px!important}
 #pageSettings .mix-ic svg{width:17px;height:17px}
 #pageSettings .mix-label,#pageSettings .mix-rowbtn-label{font-size:14px!important}
-#pageSettings .set-sub{font-size:11.5px!important}
-#pageSettings .trash-count{font-size:13px!important}
-#pageSettings .ios-seg{padding:3px!important;border-radius:11px!important}
+#pageSettings .set-sub{font-size:11.5px!important;white-space:normal;overflow:hidden;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} /* cache120: App v3.26 backup subtitle 11.5sp, wraps to 2 lines */
+#pageSettings .trash-count{font-size:14px!important}
+#pageSettings .ios-seg{padding:2px!important;border-radius:11px!important} /* cache120: App notify seg pad2 h36; theme seg pad3 override above */
 #pageSettings .ios-seg button{height:32px!important;min-height:32px!important;font-size:13px!important;border-radius:8px!important;padding:0 10px!important}
-#pageSettings .ios-seg.v311-theme-seg button{border-radius:8px!important}
-#pageSettings .drive-card-inner{padding:12px 14px!important}
-#pageSettings .drive-status-line{font-size:12.5px!important}
-#pageSettings .drive-card-inner .set-pill{height:40px!important;min-height:40px!important;font-size:13.5px!important;border-radius:999px!important}
+#pageSettings .ios-seg.v311-theme-seg button{border-radius:8px!important;height:32px!important;min-height:32px!important} /* cache120: App v3.26 theme seg h38, buttons 32 */
+#pageSettings .ios-seg:not(.v311-theme-seg) button{width:84px;flex:none} /* cache120: App notify buttons 84x32 */
+#pageSettings .drive-card-inner{padding:14px 16px!important} /* cache120: App drive inner pad14/16 */
+#pageSettings .drive-status-line{font-size:12px!important}
+#pageSettings .drive-card-inner .set-pill{height:40px!important;min-height:40px!important;font-size:13.5px!important;border-radius:999px!important} /* cache120: App v3.26 Drive button 40/13.5 */
 #pageSettings .user-row{padding:10px 14px!important}
 #pageSettings .user-name{font-size:14px!important}
 #pageSettings .user-email{font-size:12px!important}
 #pageSettings .user-remove{height:30px!important;font-size:13px!important}
 
 /* ===== v99: settings ends at 用户管理 (Android v3.11), slightly tighter gaps ===== */
-#pageSettings .settings .set-h,#pageSettings .set-h{margin:10px 0 5px 4px!important}
-#pageSettings .set-urgency-card{margin-top:12px!important}
+#pageSettings .settings .set-h,#pageSettings .set-h{margin:10px 0 5px 4px!important} /* cache120: App v3.26 header margin10/5 */
+#pageSettings .set-urgency-card{margin-top:20px!important} /* cache120: App urgency card marginTop20 */
 #pageSettings .v311-topbar{padding-bottom:8px}
-#pageSettings .settings{padding-bottom:24px}
+#pageSettings .settings{padding:8px 0 32px} /* cache120: App page padTop12 (topbar gap4+8) padBottom32 */
 #pageSettings .addhome-row{display:none!important}
 
 /* ===== cache102: align bottom/filter/print/scan/select/share to App v3.11 ===== */
 .overlay.cover-nav{top:0!important;bottom:0!important;z-index:60!important;background:rgba(0,0,0,.38)!important;align-items:flex-end}
 .overlay.cover-nav .sheet{border-radius:24px 24px 0 0!important}
 .sheet.filtersheet,.sheet.selectsheet{background:#FFFFFF!important}
-.sheet.filtersheet{height:auto!important;max-height:92%}
+.sheet.filtersheet{height:auto!important;max-height:92%;padding-left:16px!important;padding-right:16px!important}
 .filter-rows{margin-top:2px}
-.filter-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--v-border)}
+.filter-row{display:flex;align-items:center;gap:0;padding:12px 0;border-bottom:1px solid var(--v-border)}
 .filter-row>label{flex:0 0 56px;font-size:15px;font-weight:600;color:var(--v-ink)}
-.filter-row select.field{flex:0 1 200px;width:200px;max-width:200px;margin-left:auto;height:44px!important;appearance:none;-webkit-appearance:none;
+.filter-row select.field{flex:none;width:200px;max-width:200px;margin-left:auto;margin-right:2px; /* cache120: App v3.26 200x44 right-aligned, right gap18 (sheet pad16+2), x142@360, label56/15 */height:44px!important;appearance:none;-webkit-appearance:none;
   border:1px solid transparent!important;border-radius:12px!important;padding:0 34px 0 14px!important;
   background:#F4F4F1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5z' fill='%23141413'/%3E%3C/svg%3E") no-repeat right 13px center!important}
-.filter-check{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:0;font-size:15px;color:var(--v-ink);cursor:pointer}
+.filter-check{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:0;font-size:15px;color:var(--v-ink);cursor:pointer}
 .filter-check input{width:20px;height:20px;flex:none;accent-color:#1A2A4B}
 .filter-btns{margin-top:18px}
 .filter-btns .btn{height:44px!important;min-height:44px;border-radius:999px!important;font-weight:700!important}
 .filter-btns .btn.filter-ok{background:#1A2A4B!important;border-color:#1A2A4B!important;color:#fff!important}
 /* print/share select sheet: flat list, no card, no chevron */
 .sheet.selectsheet .listarea{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;flex:1 1 auto;overflow:auto;min-height:0}
-.sheet.selectsheet .selrow{padding:11px 2px!important;gap:14px}
+.sheet.selectsheet .selrow{padding:9px 4px!important;gap:5px} /* cache120: App row pad9/4, title x52, row h~56 */
+.sheet.selectsheet .sel-main{font-size:14px;line-height:1.35}
 .sheet.selectsheet .selrow input{width:22px;height:22px;accent-color:#1A2A4B}
-.sheet.selectsheet .sel-title{font-size:16px;font-weight:500}
-.sheet.selectsheet .selrow .sub{font-size:13px}
-.sheet.selectsheet .selrow.selhead{background:transparent!important;border-radius:0!important;padding:8px 2px!important;min-height:48px;border-bottom:0}
-.sheet.selectsheet .selhead>span{font-size:16px;font-weight:700}
-.sheet.selectsheet #selCount{font-weight:400;color:var(--v-muted);font-size:14px}
+.sheet.selectsheet .sel-title{font-size:14px;font-weight:500;line-height:1.2} /* cache120: App BODY 14sp */
+.sheet.selectsheet .selrow .sub{font-size:11px;line-height:1.2} /* cache120: App SMALL 11sp */
+.sheet.selectsheet .selrow.selhead{background:transparent!important;border-radius:0!important;padding:0 0 0 4px!important;min-height:48px;height:48px;border-bottom:0} /* cache120: App topRow 48dp */
+.sheet.selectsheet .selhead>span{font-size:14px;font-weight:700} /* cache120: App 全选 14sp bold */
+.sheet.selectsheet #selCount{font-weight:400;color:var(--v-muted);font-size:13px;margin-right:7px} /* cache120: App count 13sp, 12px gap to ✕ (flex gap5+7) */
 .sheet.selectsheet .sel-foot{padding:14px 0 calc(4px + env(safe-area-inset-bottom))}
-.sheet.selectsheet .sel-foot .btn{height:44px!important;min-height:44px;border-radius:999px!important;font-weight:700!important;font-size:16px}
+.sheet.selectsheet .sel-foot .btn{height:44px!important;min-height:44px;max-height:44px;border-radius:999px!important;font-weight:700!important;font-size:14px;padding-top:0!important;padding-bottom:0!important}
+.btn.share-rec{font-size:14px!important} /* cache120: App share button 44dp / 14sp */
 .btn.print-rec,.btn.share-rec{background:#1A2A4B!important;border-color:#1A2A4B!important;color:#fff!important}
 .btn.print-qr{background:#C3410D!important;border-color:#C3410D!important;color:#fff!important}
 .sheet.selectsheet.share-sheet{height:92%!important;max-height:92%}
@@ -2497,13 +2525,14 @@ main {
 .sheet.scansheet #scanHint{margin:0 2px 14px!important;text-align:left!important;font-size:14px;color:var(--v-muted)}
 .scan-manual-row{display:flex;gap:10px;align-items:stretch;margin-top:14px}
 .scan-manual-row .clearwrap{flex:1;min-width:0;position:relative;display:flex}
-.scan-manual-row .field{flex:1;min-width:0;height:52px!important;border-radius:16px!important;background:#F7F7F5!important;border:1px solid var(--v-border)!important;padding:0 36px 0 14px!important;font-size:14px!important;text-transform:uppercase}
-.scan-manual-row #scanGo{flex:none;width:104px;height:52px!important;min-height:52px;border-radius:16px!important;background:#1A2A4B!important;border-color:#1A2A4B!important;color:#fff!important;font-weight:700!important;font-size:16px}
+.scan-manual-row .field{flex:1;min-width:0;height:44px!important;border-radius:14px!important;background:#F7F7F5!important;border:1px solid var(--v-border)!important;padding:0 36px 0 14px!important;font-size:14px!important;text-transform:uppercase}
+.scan-manual-row #scanGo{flex:none;width:84px;height:44px!important;min-height:44px;max-height:44px;border-radius:14px!important;background:#1A2A4B!important;border-color:#1A2A4B!important;color:#fff!important;font-weight:700!important;font-size:14px;padding-top:0!important;padding-bottom:0!important}
 /* select-delete mode */
 body.select-mode .pendingbar{display:none!important}
-.batchbar{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:2px 0 12px!important;margin:0!important;gap:8px!important}
-.batchbar .batchcount{font-size:16px;font-weight:700;flex:1}
-.batchbar .btn{height:42px!important;min-height:42px;border-radius:999px!important;padding:0 18px!important;font-size:15px!important;font-weight:700!important}
+.batchbar{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:2px 0 12px!important;margin:0 .3px 0 0!important;gap:8px!important} /* cache120: App v3.26 right gap16.3 (main pad16+.3), gap8 */
+.batchbar .batchcount{font-size:16px;font-weight:700; /* cache120: App v3.26 count 16sp */flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batchbar .btn{height:42px!important;min-height:42px;max-height:42px; /* cache120: App v3.26 batch buttons h42 */border-radius:999px!important;padding:0 18px!important;font-size:13px!important;font-weight:700!important;flex:none;white-space:nowrap}
+.batchbar #batchSelectAll{width:63.3px!important}.batchbar #batchCancel{width:63px!important}.batchbar #batchDelete{width:101.3px!important} /* cache120: App v3.26 widths 全选63.3/取消63/删除已选101.3, fixed so never squeezed out */
 .batchbar .btn.white{background:#FFFFFF!important;border:1px solid var(--v-border)!important;color:var(--v-ink)!important}
 .batchbar #batchDelete{background:#DC2626!important;border:1px solid #DC2626!important;color:#FFFFFF!important}
 .batchbar #batchDelete:disabled{opacity:.4}
@@ -2524,9 +2553,13 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
 .overlay:has(>.sheet.print-sheet){background:#FFFFFF!important;
   bottom:0!important}
 .sheet.selectsheet.print-sheet{border-radius:0!important;
-  padding:8px 16px calc(16px + env(safe-area-inset-bottom))!important;animation:none!important}
-.sheet.selectsheet.print-sheet .selrow{padding:8px 2px!important;background:#FFFFFF}
-.sheet.selectsheet.print-sheet .selrow.selhead{padding:4px 2px!important;min-height:44px}
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom))!important;animation:none!important}
+.sheet.selectsheet.print-sheet .selrow{padding:9px 4px!important;background:#FFFFFF}
+.sheet.selectsheet.print-sheet .sel-title{font-size:16px} /* cache120: App v3.26 print row title 16sp */
+.sheet.selectsheet.print-sheet .selrow .sub{font-size:13px} /* cache120: App v3.26 print sub 13sp with date */
+.sheet.selectsheet.print-sheet .selrow.selhead{padding:0 0 0 4px!important;min-height:44px;height:44px} /* cache120: App v3.26 print title row44 */
+.sheet.selectsheet.print-sheet .selhead>span{font-size:16px} /* cache120: App v3.26 全选 16sp */
+.sheet.selectsheet.print-sheet #selCount{font-size:14px} /* cache120: App v3.26 已选 14sp */
 .sheet.selectsheet.print-sheet .listarea{background:#FFFFFF!important;
   overscroll-behavior:contain;scrollbar-width:none}
 .sheet.selectsheet.print-sheet .listarea::-webkit-scrollbar{display:none}
@@ -2539,7 +2572,7 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
    card ~119px (extra lines). Compact card = App select-mode card
    layout (normal-mode App card not screenshot-verified; assumed same). */
 .hero-matte{height:152px!important;min-height:152px!important;margin-bottom:14px!important}
-.hero-matte-media{min-height:0!important;height:152px}
+.hero-matte-media{min-height:0!important;height:100%}
 .hero-matte-info{padding:14px 16px!important}
 .hero-matte-media .thumb,.hero-matte-media .thumbphoto{width:100%!important;height:100%!important;border-radius:0!important}
 .matte-card{margin-bottom:14px!important}
@@ -2736,24 +2769,23 @@ body.select-mode .matte-card .matte-inner{padding-left:8px!important}
    updateScrollLock) the nav is explicitly hidden, not just covered
    by the sheet/scrim; select-delete, search and completed-tab
    modes remove it from layout (exits: batch 取消 / search 取消 /
-   completed 返回进行中 chip). Settings/edit pages already hide it. */
+   completed header ←返回). Settings/edit pages already hide it. */
 .overlay{bottom:0!important;z-index:60!important}
 body.sheet-open #bottomNav{visibility:hidden!important}
 body.select-mode #bottomNav,body.search-open #bottomNav,
 body.completed-tab #bottomNav{display:none!important}
 /* PDF choice popup opened from print: it is a dialog, cover nav too */
 .overlay.pdf-cover,.overlay:has(>.sheet.print-sheet).pdf-cover{bottom:0!important;background:rgba(0,0,0,.38)!important}
-/* scan: sheet fills to screen bottom; manual row sits ~80px above
-   the bottom like App (measured btn bottom gap 212px/2.6=82), the
-   white sheet area below it covers where the nav was */
-.sheet.scansheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+/* scan: sheet fills to screen bottom, nav hidden under it.
+   cache120: manual row贴底 like App ScanSheetDialog (container
+   padding 16/12/16/20, preview weight1, manual topMargin14,
+   field/find 44, find 84 wide) — was padding-bottom80 leaving
+   80px whitespace below the row. */
+.sheet.scansheet{padding-left:16px!important;padding-right:16px!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
 /* date header: text 14px bold, Fuu chose red #D32F2F / line #F0B8B8.
-   cache105: spacing uniform with card gap (14). cache104 margins
-   49/29 made date groups float (Fuu: 扩度太大, App 比较平均).
-   Card/hero margin-bottom is 14 and collapses with margin-top:14,
-   so visual gaps: card->date text ~18, date text->card ~14,
-   card->card 14. App card gap measured 41px/2.6=16. */
-.dayhead{gap:12px;margin:14px 0 10px!important}
+   cache120: App v3.26 final = margin 30 top / 30 bottom (supersedes
+   the cache105/120 narrow 14/12 spacing). Card->card stays 14. */
+.dayhead{gap:12px;margin:30px 0 30px!important}
 .dayhead .daydatetext{font-size:14px!important;color:#D32F2F!important}
 .dayhead::after{background:#F0B8B8}
 
@@ -2907,6 +2939,7 @@ nav.bottom,.navpill{will-change:auto!important}
 </head>
 <body>
 <header id="appHeader">
+ <button type="button" id="completedBackBtn">← 返回</button>
  <div class="title" id="appTitle">叉车记录</div>
  <div class="hdr-right" id="hdrStatus"><span class="top-count" id="topCount"></span></div>
 </header>
@@ -2965,7 +2998,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "119"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "120"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3101,6 +3134,7 @@ function renderChrome(){
   if($("navAddLabel")) $("navAddLabel").textContent="+ "+t("newRecord");
   if($("searchCancel")) $("searchCancel").textContent=t("cancel");
   $("appTitle").textContent = t("appTitle");
+  if($("completedBackBtn")) $("completedBackBtn").textContent = "← " + t("back");
   $("navAddBtn").setAttribute("aria-label", t("add"));
   $("viewerClose").setAttribute("aria-label", t("close"));
   $("shareBtn").textContent = "↗ " + t("share");
@@ -6218,7 +6252,7 @@ function heroCardHtml(r){
     +'<div><span class="hero-latest-badge'+(r.priority==="urgent"?" hero-badge-urgent":r.priority==="soon"?" hero-badge-soon":"")+'">'
     +esc(r.priority==="urgent"||r.priority==="soon" ? tv(r.priority) : t("latestRecord"))+'</span></div>'
     +'<div class="hero-title">'+esc(r.sender||t("noSender"))+'</div>'
-    +'<div class="hero-sub">'+esc([r.model, tv(r.status)].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" · "))+'</div>'
+    +'<div class="hero-sub">'+esc([r.model, tv(r.status)].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" · "))+'</div>' // cache120: blank model -> status once, never duplicated
     +'<div class="hero-foot"><span class="hero-date">'+esc(trackingDisplay(r)+(dateStr?"  ·  "+dateStr:""))+'</span></div>'
     +'</div>'
     +'<div class="hero-matte-media">'+thumbHtml(r)+'</div>'
@@ -6529,12 +6563,11 @@ function renderList(){
   const ctxBar=$("activeContextBar");
   if(ctxBar){
     const chips=[];
-    if(listTab==="completed") chips.push('<button type="button" class="ctx-chip" id="ctxBackActive"><span>← '+esc(t("tabInProgress"))+'</span></button>'); // cache119: nav hidden here, this is the way back
+    // cache120: completed back lives in the header top row (#completedBackBtn), not a chip below the title
     if(sum) chips.push('<button type="button" class="ctx-chip ctx-filter" id="ctxFilterChip">'+SVG_IC.filter+'<span>'+esc(sum)+'</span></button>');
     if(chips.length){
       ctxBar.style.display="flex";
       ctxBar.innerHTML=chips.join("");
-      const bk=$("ctxBackActive"); if(bk) bk.onclick=()=>setListTab("active");
       const fc=$("ctxFilterChip"); if(fc) fc.onclick=()=>openFilter();
     }else{
       ctxBar.style.display="none";
@@ -8486,9 +8519,9 @@ function openSelect(mode){ // mode: share | print
   if(mode==="print") setNavSel("print");
   const rows=items.map((r,i)=>
     '<label class="selrow"><input type="checkbox" data-i="'+i+'"><span class="sel-main"><span class="sel-title">'
-    +esc(r.sender||r.model)+" · "+esc(t("units",{n:r.quantity}))+'</span><br><span class="sub">'
+    +esc(r.sender||t("noSender"))+" · "+esc(t("units",{n:r.quantity}))+'</span><br><span class="sub">'
     +esc(tv(r.status))+" · "+esc(trackingDisplay(r))
-    +((r.receiveDate||dayKey(r))?" · "+esc(r.receiveDate||dayKey(r)):"")
+    +((r.receiveDate||dayKey(r))?" · "+esc(r.receiveDate||dayKey(r)):"") /* cache120: App v3.26 print subtitle carries date (修理中 · ORB-000326 · 2026-12-19) */
     +'</span></span></label>').join("");
   const buttons = mode==="share"
     ? '<button class="btn share-rec" id="selGo">'+esc(t("shareRecords"))+"</button>"
@@ -9009,6 +9042,7 @@ function closeSearchBar(){
   if(row) row.style.display="none";
 }
 if($("searchCancel")) $("searchCancel").onclick=closeSearchBar;
+if($("completedBackBtn")) $("completedBackBtn").onclick=()=>setListTab("active"); // cache120: completed top-row back (App btn_top_back)
 if($("batchSelectAll")) $("batchSelectAll").onclick=()=>{
   const deletable = listCurrent.filter(r=>canDeleteRecord(r));
   const allSel = deletable.length>0 && deletable.every(r=>selectedUuids.has(r.uuid));
