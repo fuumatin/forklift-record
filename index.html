@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="127">
+<meta name="app-version" content="128">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2827,13 +2827,22 @@ body.completed-tab #bottomNav{display:none!important}
 .rm-cancel{width:100%;height:44px;margin-top:16px;border:1px solid var(--v-border);
   border-radius:22px;background:#FFFFFF;color:var(--v-ink);font:inherit;
   font-size:14px;font-weight:700;cursor:pointer}
-/* trash */
-body .sheet.bottomsheet.trash-sheet{height:100%!important;max-height:100%!important;border-radius:0!important;padding-left:16px!important;padding-right:16px!important;
+/* trash: full-screen page like App (Fuu 2026-12-20: Web top left the
+   options/style tabs behind visible, App covers everything). The
+   generic .overlay starts 53px below the screen top, so trash must
+   start at top:0; openTrash no longer passes "bottomsheet", so no
+   grab handle and no dim backdrop either. */
+.overlay:has(>.sheet.trash-sheet){top:0!important;background:var(--bg)!important}
+body .sheet.trash-sheet{height:100%!important;max-height:100%!important;border-radius:0!important;padding-left:16px!important;padding-right:16px!important;
+  padding-top:calc(16px + env(safe-area-inset-top))!important;
   padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
 .trash-head{display:flex;align-items:center;min-height:48px;gap:8px}
 .trash-head-title{flex:1;font-size:18px;font-weight:700;color:var(--v-ink)}
 .trash-head-count{font-size:13px;color:var(--v-muted)}
-.trash-head .sheetclose{position:static;flex:none}
+/* cache128: must stay relative - .sheetclose::before{position:absolute;inset:-8px}
+   with static close btn anchors to .sheet and covers the whole trash sheet,
+   swallowing every tap (empty/restore/perm hit the close button). */
+.trash-head .sheetclose{position:relative;flex:none}
 .trash-desc{font-size:12px;color:var(--v-muted);line-height:1.5;margin:2px 0 12px}
 .trash-empty-btn{width:100%;height:44px;margin-bottom:10px;border:0;border-radius:22px;
   background:#FFF5F5;color:#DC2626;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -2997,7 +3006,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "127"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "128"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -8008,7 +8017,7 @@ function openTrash(){
       ? (ownCount?'<button type="button" class="trash-empty-btn" id="emptyTrashBtn">'
           +esc(t("emptyTrashCount",{n:ownCount}))+"</button>":"")
         +'<div id="trashList">'+rows+"</div>"
-      : '<div class="empty">'+esc(t("trashEmpty"))+"</div>"), true, "bottomsheet trash-sheet");
+      : '<div class="empty">'+esc(t("trashEmpty"))+"</div>"), true, "trash-sheet");
   const th=sheet.querySelector(".trash-head");
   const tcb=sheet.querySelector(".sheetclose");
   if(th && tcb) th.appendChild(tcb);
