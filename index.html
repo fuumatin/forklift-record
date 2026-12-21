@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="131">
+<meta name="app-version" content="132">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -836,6 +836,8 @@ body.theme-i .pdfchoice-card::before{content:"";display:block;width:40px;height:
 .username-sheet .btnrow .btn{flex:1 1 0;min-width:0;width:auto;height:44px;min-height:44px}
 /* code67 identity login: full-width navy primary (was shrunk grey pill, looked like a label) */
 .username-sheet .btn.identity-login{display:flex;width:100%;flex:none;height:48px;min-height:48px;margin-top:12px;background:var(--navy);color:#fff;font-size:16px}
+/* cache132 Welcome 门次按钮（创建用户名）：全宽白底，与主按钮上下排列 */
+.username-sheet .btn.identity-secondary{display:flex;width:100%;flex:none;height:48px;min-height:48px;margin-top:10px;align-items:center;justify-content:center;font-size:16px}
 .pdfchoice-opt{min-height:48px}
 .pdfchoice-cancel{height:44px;min-width:88px}
 .append-note .an-btns .chip{height:44px;flex:1 1 0;min-width:0}
@@ -3046,7 +3048,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "131"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "132"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3154,7 +3156,7 @@ function prioDotHtml(p){
   const cls = p==="urgent" ? "dot-urgent" : p==="soon" ? "dot-soon" : p==="low" ? "dot-low" : "dot-todo";
   return '<span class="pdot '+cls+'" aria-hidden="true"></span>';
 }
-const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "themeClassic": "哑光胶囊", "themeSimple": "画廊卡片", "navOptions": "选项", "unitRecords": "笔", "syncedShort": "已同步✓", "trackingHint": "扫 QR 或报编号就能找到这笔记录", "removePhoto": "移除", "photosTaken": "已拍 {n} 张照片", "photoRowDrive": "照片 {n} · 已传 Drive", "photoRowNotDrive": "照片 {n} · 未传 Drive", "photoRowLocal": "照片 {n} · 只存本地", "optCompletedSub": "{n} 笔", "optCloseSearch": "关闭搜索", "optCloseSearchSub": "清除并恢复全部记录", "optSearchSub": "寄件人 / 型号 / 编号 / 备注", "optFilterOn": "已启用筛选 · 点此修改或清除", "optFilterSub": "状态 · 急缓 · 月份", "optShareSub": "分享记录", "optSelectSub": "批量删除", "optScanSub": "扫 QR 找记录", "optPrintSub": "打印记录 / QR", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置…", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出 Drive 登录", "loginExpired": "登录已过期，请重新登录 Google Drive", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "autoJoinFail": "自动加入共用文件夹失败（{reason}），本地记录还在，请稍后再按同步重试", "autoJoinOwnerNotReady": "自动加入失败：管理员还没在新版登录过，请让管理员先打开一次网页版登录，再按同步", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>点击「+ 新增记录」开始登记，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "请填写寄件人或型号", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "未设置用户名字", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 Web cache{version}", "createUsernameTitle": "创建用户名", "usernameWarn": "登录 Google Drive 后，记录会同步和恢复。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请先输入用户名字", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以选择", "noRecordsPrint": "没有记录可以选择", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "请先选择至少一笔记录", "selectPrintFirst": "请先选择至少一笔记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号 Model", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码找记录", "scanHint": "把 QR 对准相机中间，扫到会自动打开记录", "manualNo": "或手动打编号", "findRecord": "查找", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "急件：{sender}", "urgentNotifySummaryTitle": "{n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始时间", "notifyEnd": "结束时间", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "ORB- 最后 4–6 位，或粘贴完整 ORB- 编号", "manualSuffixHint": "请输入编号最后 4–6 位", "appendNotes": "追加备注", "appendNotesTitle": "追加 Notes", "addMyNote": "添加我的 Note", "appendNotePh": "写我的 Note…", "notePh": "有什么、有什么问题、随件有什么配件…", "priorityFull": "急缓程度", "statusFull": "维修状态", "shipMethodFull": "寄件方式（什么寄）", "receiverFull": "收件人（谁收物件）", "pickDate": "选日期", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加 Note", "noteEmpty": "请先写 Note 内容", "confirmDeleteNote": "删除这条 Note？删除后其他人也看不到这条 Note。", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？移除后他暂时看不到共用文件夹和记录；但只要他重新登录网页版，就会自动重新分享给他，又能看到。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败（{reason}），请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表（{reason}），同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "创建用户名", "identityWarn": "登录 Google Drive 后，记录会同步和恢复。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员 orbitcomm1@gmail.com 登录后才能导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已清空 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改名后，新记录会用新名字；旧记录上的名字不会变。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期 · 新 record 收不到","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录 · 登录后收到 record","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "确定要退出 Google Drive 登录吗？本地记录还在，只是不会再同步和上传照片。", "saveRecord": "保存记录", "deleteShort": "删除", "editShort": "编辑", "senderHint": "打字，或点一下选之前输过的寄件人", "modelHint": "打字，或点一下选之前输过的型号", "courierHint": "例如 J&T / Pos Laju / Ninja Van / DHL / 自送", "receiverHint": "打字，或点一下选之前输过的收件人", "saveFirstSharePrint": "请先保存记录，再分享 / 打印", "trashDesc": "删除的记录会先放在这里，可以还原；彻底删了就找不回来，Drive 照片也会一起删除。", "emptyTrashCount": "清空垃圾桶（{n} 笔）", "dailyBackupFail": "每天自动备份失败（{reason}），明天会再试", "backupExportFail": "导出备份失败（{reason}），请重试", "loginExchangeFail": "登录换取失败（{reason}），请重新登录", "loginRefreshFail": "登录续期失败（{reason}），请重新登录", "fetchEmailFail": "已拿到登录，但读不到账号邮箱（{reason}），请按同步重试或重新登录", "tokenStoreFail": "登录状态存不下（{reason}），关掉页面后可能要重新登录", "photoAddFail": "照片加入失败（{reason}），请重试", "localDataCorrupt": "本地记录数据损坏，已保留原数据不覆盖；请登录同步恢复，或联系管理员", "syncListStale": "同步失败，列表还是旧的（{reason}）", "returnDateRequired": "已寄回必须填寄回日期", "noteEdited": "已编辑", "editNoteTitle": "编辑 Note", "cameraRetry": "允许相机", "gisLoadFail": "Google 登录加载失败（{reason}），检查网络后刷新页面再试", "confirmLeave": "确定离开", "versionLabel": "版本", "clearDate": "清除日期"} };
+const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "themeClassic": "哑光胶囊", "themeSimple": "画廊卡片", "navOptions": "选项", "unitRecords": "笔", "syncedShort": "已同步✓", "trackingHint": "扫 QR 或报编号就能找到这笔记录", "removePhoto": "移除", "photosTaken": "已拍 {n} 张照片", "photoRowDrive": "照片 {n} · 已传 Drive", "photoRowNotDrive": "照片 {n} · 未传 Drive", "photoRowLocal": "照片 {n} · 只存本地", "optCompletedSub": "{n} 笔", "optCloseSearch": "关闭搜索", "optCloseSearchSub": "清除并恢复全部记录", "optSearchSub": "寄件人 / 型号 / 编号 / 备注", "optFilterOn": "已启用筛选 · 点此修改或清除", "optFilterSub": "状态 · 急缓 · 月份", "optShareSub": "分享记录", "optSelectSub": "批量删除", "optScanSub": "扫 QR 找记录", "optPrintSub": "打印记录 / QR", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置…", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录已清除", "loginExpired": "登录已过期，请重新登录 Google Drive", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "autoJoinFail": "自动加入共用文件夹失败（{reason}），本地记录还在，请稍后再按同步重试", "autoJoinOwnerNotReady": "自动加入失败：管理员还没在新版登录过，请让管理员先打开一次网页版登录，再按同步", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>点击「+ 新增记录」开始登记，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "请填写寄件人或型号", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "未设置用户名字", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 Web cache{version}", "createUsernameTitle": "创建用户名", "usernameWarn": "登录 Google Drive 后，记录会同步和恢复。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请先输入用户名字", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以选择", "noRecordsPrint": "没有记录可以选择", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "请先选择至少一笔记录", "selectPrintFirst": "请先选择至少一笔记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号 Model", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码找记录", "scanHint": "把 QR 对准相机中间，扫到会自动打开记录", "manualNo": "或手动打编号", "findRecord": "查找", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "急件：{sender}", "urgentNotifySummaryTitle": "{n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始时间", "notifyEnd": "结束时间", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "ORB- 最后 4–6 位，或粘贴完整 ORB- 编号", "manualSuffixHint": "请输入编号最后 4–6 位", "appendNotes": "追加备注", "appendNotesTitle": "追加 Notes", "addMyNote": "添加我的 Note", "appendNotePh": "写我的 Note…", "notePh": "有什么、有什么问题、随件有什么配件…", "priorityFull": "急缓程度", "statusFull": "维修状态", "shipMethodFull": "寄件方式（什么寄）", "receiverFull": "收件人（谁收物件）", "pickDate": "选日期", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加 Note", "noteEmpty": "请先写 Note 内容", "confirmDeleteNote": "删除这条 Note？删除后其他人也看不到这条 Note。", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？移除后他暂时看不到共用文件夹和记录；但只要他重新登录网页版，就会自动重新分享给他，又能看到。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败（{reason}），请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表（{reason}），同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "创建用户名", "identityWarn": "登录 Google Drive 后，记录会同步和恢复。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员 orbitcomm1@gmail.com 登录后才能导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已清空 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改名后，新记录会用新名字；旧记录上的名字不会变。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期 · 新 record 收不到","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录 · 登录后收到 record","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "确定要退出登录吗？本地记录和照片会被清除，Drive 上的记录还在，重新登录会恢复。", "logoutUnsyncedConfirm": "确定要退出登录吗？有未同步的记录/照片，退出清除后会丢失，找不回来。Drive 上已同步的记录还在，重新登录会恢复。", "logoutClearFail": "已退出，但本地清除失败：{reason}。请重新登录后再退出一次，不要把设备交给别人。", "logoutSyncing": "正在同步，请等同步完成再退出", "identityNameTitle": "先创用户名字 + 登录 Google", "saveRecord": "保存记录", "deleteShort": "删除", "editShort": "编辑", "senderHint": "打字，或点一下选之前输过的寄件人", "modelHint": "打字，或点一下选之前输过的型号", "courierHint": "例如 J&T / Pos Laju / Ninja Van / DHL / 自送", "receiverHint": "打字，或点一下选之前输过的收件人", "saveFirstSharePrint": "请先保存记录，再分享 / 打印", "trashDesc": "删除的记录会先放在这里，可以还原；彻底删了就找不回来，Drive 照片也会一起删除。", "emptyTrashCount": "清空垃圾桶（{n} 笔）", "dailyBackupFail": "每天自动备份失败（{reason}），明天会再试", "backupExportFail": "导出备份失败（{reason}），请重试", "loginExchangeFail": "登录换取失败（{reason}），请重新登录", "loginRefreshFail": "登录续期失败（{reason}），请重新登录", "fetchEmailFail": "已拿到登录，但读不到账号邮箱（{reason}），请按同步重试或重新登录", "tokenStoreFail": "登录状态存不下（{reason}），关掉页面后可能要重新登录", "photoAddFail": "照片加入失败（{reason}），请重试", "localDataCorrupt": "本地记录数据损坏，已保留原数据不覆盖；请登录同步恢复，或联系管理员", "syncListStale": "同步失败，列表还是旧的（{reason}）", "returnDateRequired": "已寄回必须填寄回日期", "noteEdited": "已编辑", "editNoteTitle": "编辑 Note", "cameraRetry": "允许相机", "gisLoadFail": "Google 登录加载失败（{reason}），检查网络后刷新页面再试", "confirmLeave": "确定离开", "versionLabel": "版本", "clearDate": "清除日期"} };
 const VAL_ZH = {"pending":"待修","repairing":"修理中","repaired":"已修好","returned":"已寄回","urgent":"急","soon":"较急","low":"慢","todo":"待处理","courier":"快递","self":"自己送来","pickup":"上门取","other":"其他"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
   if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name]));
@@ -3220,12 +3222,44 @@ function boundUsername(){ const em=String(S.email||"").trim().toLowerCase();
   return (em && S.users && S.users[em]) || (S.usernameCreated ? S.username : "") || ""; }
 function isIdentityReady(){ return !!(S.usernameCreated && S.username && S.email && isLoggedIn()); }
 let identityPromptOpen=false, pendingAfterIdentity=null;
+/* cache132 与 App 对齐：设置未完成（无用户名 / 未登录）显示不可关闭的
+   Welcome 门。启动静默续登（Worker refresh / GIS silent）未 settle 前
+   绝不弹门，已登录+有用户名永不弹；有可恢复 session（Worker bearer /
+   Cookie 状态未知但本机有旧账号痕迹 / GIS 可静默）也不弹，等续登结果。 */
+let identityGateOpen=false, startupAuthSettled=false, workerSessionUnknown=false;
+function setupComplete(){ return !!(S.usernameCreated && S.username && isLoggedIn()); }
+function hasRecoverableSession(){
+  if(isLoggedIn()) return true;
+  if(silentAuthPending || workerRefreshPromise) return true;
+  if(authWorkerEnabled()){
+    if(workerSessionToken() && !workerNoSession) return true;
+    /* refresh 网络失败/5xx：Cookie session 可能还活着，本机有旧账号
+       痕迹时不锁门（断网不该看不到本地记录）；新用户无痕迹则弹门。 */
+    if(workerSessionUnknown && hasLocalAuthContext()) return true;
+    return false; }
+  if(typeof isStandalone==="function" && isStandalone()) return false; // cache73/79: standalone 不静默续登
+  return !!(S.email && !gisSilentFailed);
+}
+function maybeShowWelcomeGate(){
+  if(identityGateOpen || identityPromptOpen) return false;
+  if(setupComplete()) return false;
+  if(!startupAuthSettled) return false; // 静默续登未完成，不误弹
+  if(silentAuthPending || workerRefreshPromise) return false;
+  if(hasRecoverableSession()) return false;
+  /* 已登录但无用户名：等同步 identity discovery 恢复绑定名，
+     同步确认没有（NEED_USERNAME）才由 doSyncNow 弹输入步。 */
+  if(isLoggedIn() && syncing) return false;
+  promptIdentity(null); return true;
+}
+function markStartupAuthSettled(){
+  startupAuthSettled=true; maybeShowWelcomeGate();
+}
 function requireIdentity(after){ if(isIdentityReady()) return true;
   promptIdentity(after); return false; }
 
 let accessToken = "", tokenExpiry = 0, tokenClient = null;
 const AUTH_KEY = "forklift_web_auth_v1";
-let silentAuthPending = false, silentAuthTried = false;
+let silentAuthPending = false, silentAuthTried = false, gisSilentFailed = false;
 /* cache79: auth-expired state. Google web tokens last ~1h; expiry
    must never silently stop sync (iPhone users stopped receiving
    new records with no hint). authExpired drives the red banner;
@@ -3338,7 +3372,7 @@ const $ = id => {
   return document.getElementById(id);
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
+function toast(msg, ms){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", ms||3200); }
 /* cache131: 真因文本（错误码/reason/原始 message），失败提示一律带它，不吞错 */
 function errText(e){
   if(!e) return "?";
@@ -4364,7 +4398,8 @@ function ensureGisScript(){
   sc.src="https://accounts.google.com/gsi/client"; sc.async=true;
   sc.onload=()=>initAuth();
   sc.onerror=e=>{ gisInjected=false; gisWaitSince=0; pendingLogin=false;
-    toast(t("gisLoadFail",{reason:"accounts.google.com/gsi/client"})); };
+    toast(t("gisLoadFail",{reason:"accounts.google.com/gsi/client"}));
+    if(!authWorkerEnabled()) markStartupAuthSettled(); };
   document.head.appendChild(sc);
 }
 function initAuth(){
@@ -4391,8 +4426,8 @@ function initAuth(){
               S.folderId=""; S.folderAccount=""; S.syncVerify=null;
             }
             if(S.email && S.usernameCreated && !S.usernameEmail) S.usernameEmail=S.email;
-            silentAuthTried = false; silentAuthLastTryAt = 0; authExpired = false; persistAuth(); saveState();
-            if(identityPromptOpen) closeSheet(); // login kept the sheet open; close on success
+            silentAuthTried = false; silentAuthLastTryAt = 0; authExpired = false; gisSilentFailed = false; persistAuth(); saveState();
+            if(identityPromptOpen) closeSheet(true); // cache132: 登录成功关 Welcome 门，同步恢复用户名/或弹输入步
             renderAll();
             if(emailErr) toast(t("fetchEmailFail",{reason:errText(emailErr)}));
             else if(!wasSilent) toast(t("loggedInAs",{email:S.email||""}));
@@ -4402,24 +4437,28 @@ function initAuth(){
             // sync first so mergeUsers can restore the name bound to
             // this email; doSyncNow prompts only if still missing.
             else syncNow(!wasSilent);
+            if(!authWorkerEnabled()) markStartupAuthSettled();
           } else if(!wasSilent){ toast(t("loginIncomplete")); } // keep sheet+pending for retry
-          else { silentAuthTried = false; renderAll(); } // cache79: retry after cooldown / on foreground
+          else { silentAuthTried = false; gisSilentFailed = true; renderAll();
+            if(!authWorkerEnabled()) markStartupAuthSettled(); } // cache79/132: 静默失败才弹门
         },
         error_callback: () => { loginInFlight=false; const wasSilent = silentAuthPending;
           silentAuthPending = false;
           if(!wasSilent){ toast(t("loginCancelled")); }
-          else { silentAuthTried = false; renderAll(); } }
+          else { silentAuthTried = false; gisSilentFailed = true; renderAll();
+            if(!authWorkerEnabled()) markStartupAuthSettled(); } }
       });
       authPolling=false;
       // User tapped 登录 before GIS finished loading: run it now, don't lose the tap.
       if(pendingLogin){ pendingLogin=false; login(); }
       // 刷新后令牌过期了：用上次的账号静默续登，续不到才显示登录按钮
-      else trySilentAuth();
+      else if(!trySilentAuth() && !authWorkerEnabled()) markStartupAuthSettled();
     } else {
       if(!tryInit._since) tryInit._since=Date.now();
       if(Date.now()-tryInit._since>15000){
         authPolling=false; pendingLogin=false;
-        toast(t("gisLoadFail",{reason:"timeout 15s"})); return; }
+        toast(t("gisLoadFail",{reason:"timeout 15s"}));
+        if(!authWorkerEnabled()) markStartupAuthSettled(); return; }
       ensureGisScript(); setTimeout(tryInit, 400); }
   };
   tryInit();
@@ -4499,12 +4538,14 @@ function workerRefreshAuth(force){
       }
       if(resp.status===401 || resp.status===403){
         // No / revoked long-lived session on the Worker.
-        workerNoSession = true;
+        workerNoSession = true; workerSessionUnknown = false;
         if(!wasLogged && !isLoggedIn()) authExpired = authExpired || !!S.email;
         return false; }
-      if(!resp.ok){ if(force) toast(t("loginRefreshFail",{reason:"HTTP "+resp.status})); return false; }
+      if(!resp.ok){ workerSessionUnknown = true; // 5xx 等：session 状态未知，不当已登出
+        if(force) toast(t("loginRefreshFail",{reason:"HTTP "+resp.status})); return false; }
       const j = await resp.json();
-      if(!j || !j.access_token){ if(force) toast(t("loginRefreshFail",{reason:(j&&j.error)||"no access_token"})); return false; }
+      if(!j || !j.access_token){ workerSessionUnknown = true;
+        if(force) toast(t("loginRefreshFail",{reason:(j&&j.error)||"no access_token"})); return false; }
       if(j.session_token) setWorkerSessionToken(j.session_token); // 轮换后的新 token
       accessToken = j.access_token;
       tokenExpiry = Date.now() + (Number(j.expires_in)||3600)*1000;
@@ -4519,10 +4560,10 @@ function workerRefreshAuth(force){
           S.username=""; S.usernameCreated=false; S.usernameEmail=""; }
         S.folderId=""; S.folderAccount=""; S.syncVerify=null; }
       if(S.email && S.usernameCreated && !S.usernameEmail) S.usernameEmail=S.email;
-      workerNoSession = false; authExpired = false;
+      workerNoSession = false; workerSessionUnknown = false; authExpired = false;
       persistAuth(); saveState();
       return true;
-    }catch(e){ logErr("worker refresh",e);
+    }catch(e){ logErr("worker refresh",e); workerSessionUnknown = true; // 网络失败：状态未知
       if(force) toast(t("loginRefreshFail",{reason:errText(e)}));
       return false; }
     finally{
@@ -4581,6 +4622,7 @@ async function workerStartupAuth(){
       : t("fetchEmailFail",{reason:"email empty"}));
     syncNow(false); }
   else if(flag==="ok" || authCode) toast(t("loginRefreshFail",{reason:"no session"}));
+  markStartupAuthSettled(); // cache132: Worker 静默续登 settle 后才评估 Welcome 门
 }
 
 let loginInFlight=false;
@@ -4601,22 +4643,84 @@ function login(btn){
   try{ tokenClient.requestAccessToken(opts); }
   catch(e){ loginInFlight=false; toast(t("loginCancelled")); }
 }
+/* cache132 退出清本地（共用设备：下一个人不能看到旧记录/照片/用户名）。
+   清：S 全量（records 含垃圾桶/users/用户名/email/folder/pendingSync/
+   syncVerify/lastSyncAt/墓碑等）、IndexedDB 照片、记录相关 localStorage
+   （note 已看/autocomplete 隐藏建议/已通知 uuid/自动分享名单+失败行/
+   autojoin 状态/同步缓存/损坏备份/旧 auto_share 开关）、登录令牌。
+   每日备份只保留 enabled 偏好，日期清掉。
+   保留（UI 偏好，无记录内容）：theme / wake_lock / urgent_notify +
+   notify_window/start/end；sessionStorage 更新 guard；SW 应用缓存不动。
+   失败逐项收集露真因，绝不假装清完。返回错误文本数组（空=全清）。 */
+async function clearLocalDataOnLogout(){
+  const errors=[];
+  const rm=(store,key,label)=>{ try{ store.removeItem(key); }
+    catch(e){ errors.push(label+": "+errText(e)); logErr("logout clear "+label,e); } };
+  try{
+    const db=await idb();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction("photos","readwrite");
+      tx.objectStore("photos").clear();
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error||new Error("IndexedDB clear failed"));
+      tx.onabort=()=>rej(tx.error||new Error("IndexedDB clear aborted"));
+    });
+  }catch(e){ errors.push("IndexedDB 照片: "+errText(e)); logErr("logout clear idb",e); }
+  for(const [key,label] of [
+      [LS_KEY+"_corrupt_backup","损坏数据备份"], [AUTH_KEY,"登录令牌"],
+      [WORKER_SESSION_KEY,"Worker session"], [NOTE_SEEN_KEY,"Note 已看"],
+      [AUTO_SHARED_KEY,"自动分享名单"], [AUTO_SHARE_FAIL_KEY,"自动分享失败行"],
+      [AUTO_JOIN_STATE_KEY,"autojoin 状态"], [SYNC_CACHE_KEY,"同步缓存"],
+      [HIDDEN_SUGG_KEY,"autocomplete 隐藏建议"], [NOTIFIED_KEY,"已通知记录"],
+      ["forklift_web_auto_share","旧自动分享开关"]])
+    rm(localStorage, key, label);
+  rm(sessionStorage, AUTH_KEY, "登录令牌(session)");
+  try{ const raw=localStorage.getItem(DAILY_BACKUP_KEY);
+    if(raw){ const v=JSON.parse(raw);
+      localStorage.setItem(DAILY_BACKUP_KEY, JSON.stringify(
+        {enabled:!(v && v.enabled===false), lastDate:"", lastAt:0, lastFailAt:0})); }
+  }catch(e){ errors.push("每日备份状态: "+errText(e)); logErr("logout clear daily backup",e); }
+  S = { records: [], users: {}, deletedUuidTimes: {},
+    deletedPhotoIds: [], deletedPhotoNames: [],
+    lastSyncedUuids: [], lastSyncAt: 0,
+    username: "", usernameCreated: false, usernameEmail: "", email: "",
+    pendingSync: false, syncVerify: null,
+    localUsers: [], deletedUsers: [], removedUserEmails: [],
+    folderId: "", folderAccount: "" };
+  localDataCorrupt=false;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch(e){ errors.push("本地记录: "+errText(e)); logErr("logout clear state",e); }
+  noteSeenCache=null; noteSeenVersion++;
+  localSemanticCache={sig:"",small:"",hash:""};
+  lastSyncErrorMsg=""; lastListRenderKey=""; listCurrent=[]; listByUuid=new Map();
+  drivePhotoCache.clear(); driveThumbCache.clear(); pendingPhotoCache.clear();
+  editing=null; selectMode=false; selectedUuids.clear(); pendingAfterIdentity=null;
+  filter={status:"全部",priority:"全部",month:"全部",mine:false,newNotes:false};
+  listTab="active"; pendingOpenUuid="";
+  document.body.classList.remove("completed-tab","select-mode","search-open");
+  const sb=$("searchBox"); if(sb) sb.value="";
+  const sr=$("searchRow"); if(sr) sr.style.display="none";
+  if(typeof closeViewer==="function") closeViewer();
+  return errors;
+}
 async function logout(){
-  /* cache131 与 App 一致：每次都确认；本地记录/用户名/users 不清，
-     只清登录令牌（本地记录还在，只是不再同步/上传照片）。 */
-  if(!(await appConfirm(t("logoutPendingConfirm"),{okLabel:t("logout")}))) return;
+  /* cache132 与 App 一致：每次都确认；确认后退出并清除本地记录/照片/
+     用户名（Drive 上的还在，重新登录恢复）。未同步先明确警告会丢失。 */
+  if(syncing){ toast(t("logoutSyncing")); return; }
+  const unsynced = !!S.pendingSync || hasPendingPhotoWork();
+  if(!(await appConfirm(t(unsynced ? "logoutUnsyncedConfirm" : "logoutPendingConfirm"),
+      {okLabel:t("logout"), danger:unsynced}))) return;
   workerLogout();
   if(accessToken && window.google && google.accounts.oauth2)
     google.accounts.oauth2.revoke(accessToken, ()=>{});
   accessToken=""; tokenExpiry=0; authExpired=false;
-  S.syncVerify=null; // next user must not inherit a 已同步✓
-  saveSyncCache(null);
-  editing=null; selectMode=false; selectedUuids.clear();
-  clearPersistedAuth();
-  /* cache131: 登出清自动分享失败行（旧账号的失败不留给下个账号看） */
-  try{ localStorage.removeItem(AUTO_SHARE_FAIL_KEY); }catch(e){ logErr("clear autoshare failures",e); }
-  try{ localStorage.removeItem("forklift_web_autojoin_state"); }catch(e){ logErr("ignored error",e); }
-  saveState(); showPage("list"); renderAll(); toast(t("loggedOut"));
+  silentAuthPending=false; silentAuthTried=false; gisSilentFailed=false;
+  workerNoSession=true; workerSessionUnknown=false;
+  const errors=await clearLocalDataOnLogout();
+  showPage("list"); renderAll();
+  if(errors.length) toast(t("logoutClearFail",{reason:errors.join("；")}), 8000);
+  else toast(t("loggedOut"));
+  maybeShowWelcomeGate(); // cache132: 退出清本地后回 Welcome 门，像新用户
 }
 function isLoggedIn(){ return !!accessToken && Date.now() < tokenExpiry - 30000; }
 /* cache77: EVERYONE can edit every record (Fuu 2026-12-16), app+web
@@ -4893,6 +4997,9 @@ function makeUrlCache(cap){
   const map=new Map(), inflight=new Map();
   return {
     peek:k=>map.get(k)||"",
+    clear(){ for(const u of map.values())
+        try{ URL.revokeObjectURL(u); }catch(e){ logErr("revoke photo url",e); }
+      map.clear(); inflight.clear(); }, // cache132: 退出清照片内存缓存
     async load(k,loader){
       const hit=map.get(k);
       if(hit){ map.delete(k); map.set(k,hit); return hit; }
@@ -6190,7 +6297,7 @@ async function doSyncNow(showToast=true){
     }
   }
   if(needUsername){ promptIdentity(()=>syncNow(true)); return false; }
-  if(identityPromptOpen && isIdentityReady()) closeSheet(); // cache85: sync restored username, sheet must not stay
+  if(identityPromptOpen && setupComplete()) closeSheet(true); // cache85/132: sync restored username, gate must not stay
   if(syncOk){
     try{ if(await maybeDailyBackup()) renderAll(); }
     catch(e){ logErr("daily backup failed",e);
@@ -7033,8 +7140,11 @@ function openSheet(html, tall=false, extraClass=""){
   closeBtn.onclick=e=>{ e.preventDefault(); e.stopPropagation(); closeSheet(); };
   return sheet;
 }
-function closeSheet(){
-  identityPromptOpen=false; // X / overlay / nav close must not block the next identity prompt
+function closeSheet(force){
+  /* cache132: Welcome 门不可关闭（点背景/导航/✕ 都不关）；只有设置完成
+     或内部 force（登录成功关门去同步恢复用户名、输入步完成）才关。 */
+  if(identityGateOpen && !force && !setupComplete()) return false;
+  identityPromptOpen=false; identityGateOpen=false; // X / overlay / nav close must not block the next identity prompt
   if(typeof stopScan==="function") stopScan();
   $("overlay").classList.remove("on");
   $("overlay").classList.remove("bottomsheet-overlay");
@@ -7047,6 +7157,7 @@ function closeSheet(){
   const sheetEl=$("sheet"); sheetEl.className="sheet"; sheetEl.innerHTML="";
   updateScrollLock();
   setNavSel(pageNavName()); // 关掉扫码/打印等弹窗后，高亮回到下面那一页
+  return true;
 }
 $("overlay").addEventListener("click",e=>{ if(e.target===$("overlay")) closeSheet(); });
 
@@ -7145,6 +7256,7 @@ function healOverlays(){
     const sheetEl=$("sheet");
     if(sheetEl.innerHTML){ sheetEl.className="sheet"; sheetEl.innerHTML=""; }
     if(identityPromptOpen) identityPromptOpen=false;
+    if(identityGateOpen) identityGateOpen=false;
   }
   if(!$("viewer").classList.contains("on")){
     $("viewer").setAttribute("aria-hidden","true");
@@ -8680,62 +8792,57 @@ function applyUsername(name){
   if(!S.localUsers.some(x=>x.toLowerCase()===S.username.toLowerCase())) S.localUsers.push(S.username);
   markPendingSync(); saveState();
 }
+/* cache132 与 App 对齐的 Welcome 门（改造复用原 identity sheet，不叠加
+   第二套）：设置未完成不可关闭（无 ✕/无取消/点背景不关，closeSheet 守卫）。
+   第一步 Welcome：标题 创建用户名 / 说明 / 主按钮 登录 Google Drive /
+   次按钮 创建用户名。第二步用户名输入：标题 先创用户名字 + 登录 Google，
+   按钮 登录 Google Drive，空名提示 请先输入用户名字（不放行）。
+   已登录但同步确认无用户名时直接进第二步，按钮改 创建用户名
+   （已登录再写登录 Google Drive 是假文案）。 */
 function promptIdentity(after){
   if(identityPromptOpen){ if(after) pendingAfterIdentity=after; return; }
-  if(isIdentityReady()){ if(after) after(); return; }
-  identityPromptOpen=true;
+  if(setupComplete()){ if(after) after(); return; }
+  identityPromptOpen=true; identityGateOpen=true;
   if(after) pendingAfterIdentity=after;
-  const needName=!S.usernameCreated || !S.username;
-  const sheet=openSheet("<h3>"+esc(t("identityTitle"))+"</h3>"
-    +'<div class="warn">'+esc(t("identityWarn"))+"</div>"
-    +(needName
-      ? '<div class="mix-card" style="margin-top:12px"><div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.user+'</span>'
-        +'<div class="mix-main"><label class="f">'+esc(t("username"))+'</label>'
-        +'<input class="field" id="uName" maxlength="40" value="'+esc(S.username||"")+'" placeholder="'+esc(t("usernamePh"))+'"></div>'
-        +'<span class="mix-chev" aria-hidden="true">›</span></div></div>'
-      : "")
-    +(!isLoggedIn()
-      ? '<button type="button" class="btn identity-login" id="uLogin">'+esc(t("linkDrive"))+"</button>"
-      : "")
-    +'<div class="btnrow username-btns"><button type="button" class="btn white" id="uCancel">'+esc(t("cancel"))+"</button>"
-    +'<button type="button" class="btn" id="uOk">'+esc(t("ok"))+"</button></div>", false,
-    "username-sheet"+(THEME==="i"?" bottomsheet":""));
+  renderIdentityGate(isLoggedIn() ? "name" : "welcome");
+}
+function renderIdentityGate(step){
+  const logged=isLoggedIn();
+  const sheet=openSheet(step==="welcome"
+    ? "<h3>"+esc(t("identityTitle"))+"</h3>"
+      +'<div class="warn">'+esc(t("identityWarn"))+"</div>"
+      +'<button type="button" class="btn identity-login" id="uLogin">'+esc(t("linkDrive"))+"</button>"
+      +'<button type="button" class="btn white identity-secondary" id="uCreate">'+esc(t("createUsername"))+"</button>"
+    : "<h3>"+esc(t("identityNameTitle"))+"</h3>"
+      +(logged ? "" : '<div class="warn">'+esc(t("identityWarn"))+"</div>")
+      +'<div class="mix-card" style="margin-top:12px"><div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.user+'</span>'
+      +'<div class="mix-main"><label class="f">'+esc(t("username"))+'</label>'
+      +'<input class="field" id="uName" maxlength="40" value="'+esc(S.username||"")+'" placeholder="'+esc(t("usernamePh"))+'"></div>'
+      +'<span class="mix-chev" aria-hidden="true">›</span></div></div>'
+      +'<button type="button" class="btn identity-login" id="uOk">'
+      +esc(logged ? t("createUsername") : t("linkDrive"))+"</button>",
+    false, "username-sheet covernav"+(THEME==="i"?" bottomsheet":""));
+  const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove(); // 不可关闭：无 ✕
+  if(step==="welcome"){
+    sheet.querySelector("#uLogin").onclick=e=>login(e.currentTarget);
+    sheet.querySelector("#uCreate").onclick=()=>renderIdentityGate("name");
+    return;
+  }
   attachClearButton(sheet.querySelector("#uName"));
-  const done=()=>{
-    identityPromptOpen=false; closeSheet(); renderAll();
-    const cb=pendingAfterIdentity; pendingAfterIdentity=null;
-    if(cb) cb();
-  };
-  const saveName=(forLogin)=>{
-    if(!needName) return true;
+  sheet.querySelector("#uOk").onclick=e=>{
     const input=sheet.querySelector("#uName");
     const name=input?input.value.trim():"";
     if(!name){
-      // cache108: empty username must not block Google login; the
-      // username bound to the account is restored from Drive after
-      // login (sync), and new users can create one afterwards.
-      if(forLogin) return true;
       if(input){ input.style.borderColor="#D32F2F";
         input.style.boxShadow="0 0 0 2px rgba(211,47,47,.35)";
         input.focus(); }
-      toast(t("enterUsername")); return false; }
-    if(usernameTakenByOther(name)){ toast(t("usernameTaken")); return false; }
+      toast(t("enterUsername")); return; }
+    if(usernameTakenByOther(name)){ toast(t("usernameTaken")); return; }
     applyUsername(name);
-    return true;
-  };
-  sheet.querySelector("#uCancel").onclick=()=>{
-    identityPromptOpen=false; pendingAfterIdentity=null; closeSheet(); };
-  // code67: 确定 must not dead-end with a toast (users tap 确定 after
-  // typing the name, like Android 创建并登录). Both buttons save the
-  // name and trigger Google login; sheet stays open so a cancelled /
-  // blocked popup can be retried, auth callback closes it on success.
-  const startLogin=e=>{ if(saveName(true)) login(e&&e.currentTarget); };
-  const loginBtn=sheet.querySelector("#uLogin");
-  if(loginBtn) loginBtn.onclick=startLogin;
-  sheet.querySelector("#uOk").onclick=()=>{
-    if(!isLoggedIn()){ startLogin(); return; }
-    if(!saveName()) return;
-    done();
+    if(!isLoggedIn()){ login(e.currentTarget); return; } // 门留着，登录成功/跳转后处理
+    const cb=pendingAfterIdentity; pendingAfterIdentity=null;
+    closeSheet(true); renderAll();
+    if(cb) cb(); else syncNow(false);
   };
 }
 function promptUsername(after){
@@ -9351,6 +9458,7 @@ window.addEventListener("beforeunload",e=>{
   if(editing && $("pageEdit").classList.contains("on") && isEditDirty()){
     e.preventDefault(); e.returnValue=""; } });
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=async ()=>{
+if(identityGateOpen && !setupComplete()) return; // cache132: Welcome 门期间导航不响应
 const nav=b.dataset.nav;
 if(editing && $("pageEdit").classList.contains("on") && !(await confirmLeaveEdit())) return;
 if(editing && $("pageEdit").classList.contains("on")) editing=null;
@@ -9442,19 +9550,13 @@ initAuth();
 renderAll();
 tryOpenPendingRecord();
 if(restoredAuth && isLoggedIn()) syncNow(false);
-workerStartupAuth();
-/* cache73: never auto-open the identity sheet over the list in iOS
-   Home-Screen (standalone) mode - standalone has its own storage, so
-   this fired on first launch and covered the records, and the Google
-   popup callback may never return to the standalone context, leaving
-   the sheet (or its backdrop) blocking every tap. Records stay
-   tappable; identity is asked only on an action that needs it
-   （新增/保存/追加备注） or from Settings. Safari keeps the prompt. */
-/* cache76: never auto-open the identity sheet over the list in ANY
-   browser (Chrome included - it covered the records and taps hit the
-   sheet, looking like records could not be opened/edited). Identity
-   is asked on an action that needs it （新增/保存/追加备注） or from
-   Settings; viewing records is never blocked. */
+workerStartupAuth().catch(e=>{ logErr("worker startup auth",e); markStartupAuthSettled(); }); // cache132: 启动续登异常也露错+评估门，不卡死无门
+/* cache132 与 App 对齐（Fuu 要求，取代 cache73/76 不自动弹）：设置未完成
+   显示不可关闭 Welcome 门，但必须等启动静默续登 settle
+   （workerStartupAuth / GIS silent 回调 markStartupAuthSettled）且无
+   可恢复 session 才弹，已登录+有用户名永不弹。iPhone standalone
+   GIS 静默限制（cache73/79）不破坏：Worker refresh 在 standalone
+   照常续登，GIS 模式 standalone 不静默、直接弹门走显式登录按钮。 */
 healOverlays();
 window.addEventListener("pageshow",()=>onForeground());
 setInterval(()=>{ if(document.hidden) return;
