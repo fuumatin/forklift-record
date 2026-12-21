@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="130">
+<meta name="app-version" content="131">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -536,18 +536,18 @@ html[lang="en"] .ios-seg button{font-size:12px;padding:6px 7px}
 
 #printArea{display:none}
 @media print{
- @page{size:A4 portrait;margin:10mm}
+ @page{size:A4 portrait;margin:14.8mm}
  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;width:auto!important}
  body>*{display:none!important}
  #printArea{display:block!important;color:#000;font-family:sans-serif;height:auto!important;margin:0;padding:0;width:100%;max-width:100%;box-sizing:border-box}
  #printArea *{box-sizing:border-box}
- #printArea h2{margin:0 0 4px;font-size:17px}
- #printArea p{margin:0 0 8px;font-size:11px;color:#555}
- #printArea table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px}
+ #printArea h2{margin:0 0 4px;font-size:21.3px}
+ #printArea p{margin:0 0 8px;font-size:12px;color:#555}
+ #printArea table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.3px}
  #printArea th,#printArea td{border:1px solid #333;padding:5px 4px;overflow-wrap:anywhere;word-break:break-word;vertical-align:top;text-align:left}
- #printArea th{background:#1a2a4a;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.5px;white-space:nowrap;padding:5px 3px}
+ #printArea th{background:#1a2a4a;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:11.3px;white-space:nowrap;padding:5px 3px}
  #printArea .c{text-align:center}
- #printArea .no{white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:10px;letter-spacing:-.2px}
+ #printArea .no{white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:10.7px;letter-spacing:-.2px}
  #printArea tr{page-break-inside:avoid;break-inside:avoid}
  #printArea thead{display:table-header-group}
  #printArea .labelpage{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;text-align:center;padding-top:24px}
@@ -736,7 +736,7 @@ nav.bottom button.navadd{align-self:stretch;height:auto;padding:0}
 .settings .set-h-first{margin-top:2px}
 .settings .mix-row,.settings .mix-rowbtn{min-height:54px;padding-top:8px;padding-bottom:8px}
 .settings .mix-ic{width:32px;height:32px}
-.settings .mix-chev{font-size:26px}
+.settings .mix-chev{font-size:16px}
 .about-icon{width:48px;height:48px}
 .ios-seg{height:36px;align-items:stretch}
 .ios-seg button{height:auto;padding:0 12px;display:flex;align-items:center}
@@ -900,11 +900,6 @@ body.theme-p nav.bottom{background:#fff}
 .authbar .authtitle{font-size:16px;font-weight:800;color:#991b1b;line-height:1.3}
 .authbar .authbody{font-size:13px;line-height:1.45;margin-top:2px}
 .authbar button{flex:none;border:0;border-radius:12px;background:#dc2626;color:#fff;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
-.installbar{display:none;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);color:var(--navy);border-radius:14px;padding:9px 12px;margin:8px 0 4px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.installbar.on{display:flex}
-.installbar span{flex:1}
-.installbar .installbtn{flex:none;border:0;border-radius:999px;background:var(--navy);color:#fff;padding:7px 14px;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
-.installbar .installdismiss{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--surface-soft);color:var(--grey);font-size:14px;line-height:1;cursor:pointer;padding:0}
 .clearwrap{position:relative}
 .clearwrap .field{padding-right:42px}
 .cardcheck input:disabled{opacity:.35}
@@ -940,7 +935,7 @@ html[lang="en"] .listseg button{font-size:13px}
 
 /* ================================================================
    cache73 iOS 主画面（standalone）点不到记录修复 + 日期左右栏。
-   1) 所有隐形层（弹窗遮罩/照片大图/更新横幅/加入桌面条/待同步条/
+   1) 所有隐形层（弹窗遮罩/照片大图/更新横幅/待同步条/
       选择条/历史下拉）在未打开时一律 display:none + pointer-events:
       none + visibility:hidden，绝不拦截点按；打开时才恢复 auto。
       toast / 更新横幅是纯提示，永远不挡点按。
@@ -950,7 +945,6 @@ html[lang="en"] .listseg button{font-size:13px}
    3) 日期左右两栏：收到日期左、寄出日期右，各自标签+输入+清除钮。
    ================================================================ */
 .overlay:not(.on),#viewer:not(.on),#updateBanner:not(.on),
-.installbar:not(.on),.pendingbar:not(.on),.authbar:not(.on),.batchbar:not(.on),
 .histlist:not(.on){display:none!important;pointer-events:none!important;
   visibility:hidden!important}
 .overlay.on,#viewer.on{pointer-events:auto;visibility:visible}
@@ -1250,8 +1244,7 @@ main {
   font-size: 13px !important;
   font-weight: 600 !important;
 }
-.pendingbar, .installbar {
-  background: var(--v-surface) !important;
+.pendingbar,   background: var(--v-surface) !important;
   border: 1px solid var(--v-border) !important;
   color: var(--v-ink) !important;
   border-radius: var(--v-radius) !important;
@@ -2349,7 +2342,6 @@ main {
 
 
 /* ===== v96: align 1:1 with Android v3.11 ===== */
-#installBar{display:none!important}
 .top-count{font-size:13px;color:var(--v-muted);white-space:nowrap}
 [data-theme="matte"] .top-count{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#141413;background:#E0E0DB;border-radius:999px;padding:4px 10px}
 [data-theme="gallery"] .top-count{font-weight:700;color:#111111;background:#F5F5F7;border-radius:999px;padding:4px 10px}
@@ -2408,7 +2400,6 @@ main {
 .set-segrow .ios-seg,.set-segrow .set-pair{flex:1;width:100%}
 
 /* ===== v97: Settings aligned to real Android v3.11 phone screenshot ===== */
-.v97-hidden,[hidden].v97-hidden{display:none!important}
 #pageSettings .v311-topbar{justify-content:flex-start;gap:10px;padding-top:calc(8px + env(safe-area-inset-top))}
 #pageSettings .settings-backpill{height:36px;padding:0 12px;border-radius:999px;background:#FFFFFF;border:1px solid #DCDCD7;color:#141413;font-size:14px;font-weight:700;gap:0}
 [data-theme="swiss"] #pageSettings .settings-backpill{border-color:#E4E4E7;color:#18181B}
@@ -2435,8 +2426,6 @@ main {
 #pageSettings #syncBtn,#pageSettings #loginBtn{background:#141413!important;color:#FFFFFF!important;border:1px solid #141413!important}
 [data-theme="swiss"] #pageSettings #syncBtn,[data-theme="swiss"] #pageSettings #loginBtn{background:#18181B!important;border-color:#18181B!important}
 [data-theme="gallery"] #pageSettings #syncBtn,[data-theme="gallery"] #pageSettings #loginBtn{background:#111111!important;border-color:#111111!important}
-#pageSettings .addhome-row{display:block}
-#pageSettings .addhome-row .set-pair{width:100%}
 
 /* ===== v98: settings density + sleek switches (App v3.26: 48x28, knob22) ===== */
 /* root cause: the 44px touch rule made .ios-switch height:48px with padding 10px 1px */
@@ -2462,6 +2451,10 @@ main {
 #pageSettings .mix-card{border-radius:16px!important;padding:0!important} /* cache120: App card has no inner inset; row pads 16 */
 #pageSettings .set-urgency-card{margin-top:14px!important}
 #pageSettings .settings .mix-row,#pageSettings .settings .mix-rowbtn,#pageSettings .mix-row,#pageSettings .mix-rowbtn{min-height:54px!important;height:auto;padding:11px 14px!important;box-sizing:border-box} /* cache120: App v3.26 settings row min54 pad11/14, backup row grows */
+#pageSettings .mix-row.switch-row{min-height:70px!important} /* cache131: App switch host 48 + pad11*2 = 70 */
+#pageSettings .mix-chev{font-size:16px!important;color:#6B6B6B!important} /* cache131: App chevron 16sp #6B6B6B */
+[data-theme="swiss"] .ios-switch.on{background:#18181B!important} /* cache131: 时间轴开关开色黑 */
+#pageSettings .notify-time{flex:none;width:96px;height:36px;border:0;background:transparent;text-align:right;font-size:14px;color:var(--v-muted);padding:0}
 #pageSettings .mix-card > .mix-row.set-segrow{padding:12px 14px!important;height:auto;min-height:0!important} /* cache120: App theme card inner pad12/14 */
 #pageSettings .settings .mix-ic,#pageSettings .mix-ic{width:32px!important;height:32px!important;border-radius:9px!important}
 #pageSettings .mix-ic svg{width:17px;height:17px}
@@ -2485,10 +2478,16 @@ main {
 #pageSettings .set-urgency-card{margin-top:20px!important} /* cache120: App urgency card marginTop20 */
 #pageSettings .v311-topbar{padding-bottom:8px}
 #pageSettings .settings{padding:8px 0 32px} /* cache120: App page padTop12 (topbar gap4+8) padBottom32 */
-#pageSettings .addhome-row{display:none!important}
 
 /* ===== cache102: align bottom/filter/print/scan/select/share to App v3.11 ===== */
 .overlay.cover-nav{top:0!important;bottom:0!important;z-index:60!important;background:rgba(0,0,0,.38)!important;align-items:flex-end}
+.overlay.confirm-overlay{align-items:center!important;justify-content:center;padding:16px;box-sizing:border-box}
+.sheet.confirm-sheet{width:100%;max-width:420px;height:auto!important;max-height:calc(100% - 32px);border-radius:20px!important;padding:20px 16px 16px!important;background:#FFFFFF!important}
+.confirm-msg{font-size:15px;line-height:1.55;color:var(--v-ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+.confirm-btns{display:flex;gap:8px}.confirm-btns .btn{flex:1 1 0;min-width:0;height:44px;min-height:44px;border-radius:999px;font-size:14px;padding:0 8px}
+.confirm-btns .btn.danger{background:#DC2626!important;border-color:#DC2626!important;color:#FFFFFF!important}
+.confirm-btns .btn.white{background:#FFFFFF!important;border:1px solid var(--v-border)!important;color:var(--v-ink)!important}
+.sheet.confirm-sheet textarea.field{width:100%;min-height:96px;margin-bottom:16px;box-sizing:border-box}
 .overlay.cover-nav .sheet{border-radius:24px 24px 0 0!important}
 .sheet.filtersheet,.sheet.selectsheet{background:#FFFFFF!important}
 .sheet.filtersheet{height:auto!important;max-height:92%;padding-left:16px!important;padding-right:16px!important}
@@ -2524,6 +2523,9 @@ main {
 .sheet.scansheet #scanHint{margin:0 2px 14px!important;text-align:left!important;font-size:14px;color:var(--v-muted)}
 .scan-manual-row{display:flex;gap:10px;align-items:stretch;margin-top:14px}
 .scan-manual-row .clearwrap{flex:1;min-width:0;position:relative;display:flex}
+.scan-manual-row .scan-manual-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:44px;border-radius:14px;background:#F7F7F5;border:1px solid var(--v-border);padding:0 6px 0 14px;box-sizing:border-box}
+.scan-manual-row #scanPrefix{flex:none;font-size:14px;font-weight:700;color:var(--v-ink)}
+.scan-manual-row .scan-manual-wrap .field{border:0!important;background:transparent!important;padding:0 4px!important;height:42px!important}
 .scan-manual-row .field{flex:1;min-width:0;height:44px!important;border-radius:14px!important;background:#F7F7F5!important;border:1px solid var(--v-border)!important;padding:0 36px 0 14px!important;font-size:14px!important;text-transform:uppercase}
 .scan-manual-row #scanGo{flex:none;width:84px;height:44px!important;min-height:44px;max-height:44px;border-radius:14px!important;background:#1A2A4B!important;border-color:#1A2A4B!important;color:#fff!important;font-weight:700!important;font-size:14px;padding-top:0!important;padding-bottom:0!important}
 /* select-delete mode */
@@ -2738,6 +2740,7 @@ body.select-mode .st-pill .pdot{background:#DC2626;margin-right:5px}
   width:1px!important;height:1px!important;inset:auto!important;right:0;bottom:0;
   pointer-events:none!important}
 #pageEdit .datefield{cursor:pointer}
+#pageEdit .dateclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;width:28px;height:28px;border:0;border-radius:999px;background:#E5E5E0;color:#555;font-size:13px;cursor:pointer;display:grid;place-items:center}
 #pageEdit .datefield:focus-within{border-color:#C8C8C2}
 #pageEdit .qr-hint{font-size:12px;white-space:nowrap}
 #pageEdit .qr-android-info{margin-left:12px}
@@ -3002,7 +3005,6 @@ main,#main{padding:4px 16px 18px!important}
   <div class="active-context-bar" id="activeContextBar" style="display:none"></div>
   <div class="listseg" id="listSeg" role="tablist"><button type="button" role="tab" data-listtab="active" class="sel" aria-selected="true">进行中 (0)</button><button type="button" role="tab" data-listtab="completed" aria-selected="false">已完成 (0)</button></div>
   <div class="pendingbar" id="pendingBar" role="status"><span id="pendingText"></span><button type="button" id="pendingRetry">重试同步</button></div>
-  <div class="installbar" id="installBar"><span id="installText"></span><button type="button" class="installbtn" id="installBtn">一键加入桌面</button><button type="button" class="installdismiss" id="installDismiss" aria-label="关闭">✕</button></div>
   <div class="countline" id="countLine"></div>
   <div class="listbtns">
    <button class="sharepill" id="shareBtn">分享</button>
@@ -3044,7 +3046,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "130"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "131"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3152,7 +3154,7 @@ function prioDotHtml(p){
   const cls = p==="urgent" ? "dot-urgent" : p==="soon" ? "dot-soon" : p==="low" ? "dot-low" : "dot-todo";
   return '<span class="pdot '+cls+'" aria-hidden="true"></span>';
 }
-const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "themeClassic": "哑光胶囊", "themeSimple": "画廊卡片", "navOptions": "选项", "unitRecords": "笔", "syncedShort": "已同步✓", "trackingHint": "扫 QR 或报编号就能找到这笔记录", "removePhoto": "移除", "photosTaken": "已拍 {n} 张照片", "photoRowDrive": "照片 {n} · 已传 Drive", "photoRowNotDrive": "照片 {n} · 未传 Drive", "photoRowLocal": "照片 {n} · 只存本地", "optCompletedSub": "{n} 笔", "optCloseSearch": "关闭搜索", "optCloseSearchSub": "清除并恢复全部记录", "optSearchSub": "寄件人 / 型号 / 编号 / 备注", "optFilterOn": "已启用筛选 · 点此修改或清除", "optFilterSub": "状态 · 急缓 · 月份", "optShareSub": "分享记录", "optSelectSub": "批量删除", "optScanSub": "扫 QR 找记录", "optPrintSub": "打印记录 / QR", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置…", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出 Drive 登录", "loginExpired": "登录已过期，请重新登录 Google Drive", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "autoJoinFail": "自动加入共用文件夹失败（{reason}），本地记录还在，请稍后再按同步重试", "autoJoinOwnerNotReady": "自动加入失败：管理员还没在新版登录过，请让管理员先打开一次网页版登录，再按同步", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>点击「+ 新增记录」开始登记，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "请填写寄件人或型号", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "未设置用户名字", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 v3.30", "createUsernameTitle": "创建用户名", "usernameWarn": "登录 Google Drive 后，记录会同步和恢复。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请先输入用户名字", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以选择", "noRecordsPrint": "没有记录可以选择", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "请先选择至少一笔记录", "selectPrintFirst": "请先选择至少一笔记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号 Model", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码找记录", "scanHint": "把 QR 对准相机中间，扫到会自动打开记录", "manualNo": "或手动打编号", "findRecord": "查找", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "急件：{sender}", "urgentNotifySummaryTitle": "{n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始时间", "notifyEnd": "结束时间", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "ORB- 最后 4–6 位，或粘贴完整 ORB- 编号", "manualSuffixHint": "请输入编号最后 4–6 位", "appendNotes": "追加备注", "appendNotesTitle": "追加 Notes", "addMyNote": "添加我的 Note", "appendNotePh": "写我的 Note…", "notePh": "有什么、有什么问题、随件有什么配件…", "priorityFull": "急缓程度", "statusFull": "维修状态", "shipMethodFull": "寄件方式（什么寄）", "receiverFull": "收件人（谁收物件）", "pickDate": "选日期", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加 Note", "noteEmpty": "请先写 Note 内容", "confirmDeleteNote": "删除这条 Note？删除后其他人也看不到这条 Note。", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？他将看不到共用文件夹和记录。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败，请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表，同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "创建用户名", "identityWarn": "登录 Google Drive 后，记录会同步和恢复。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员 orbitcomm1@gmail.com 登录后才能导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已清空 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改名后，新记录会用新名字；旧记录上的名字不会变。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期 · 新 record 收不到","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录 · 登录后收到 record","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "有记录还没同步。退出后本地记录会保留在这台设备，但用户名和登录会清除。确定退出吗？", "saveRecord": "保存记录", "deleteShort": "删除", "editShort": "编辑", "senderHint": "打字，或点一下选之前输过的寄件人", "modelHint": "打字，或点一下选之前输过的型号", "courierHint": "例如 J&T / Pos Laju / Ninja Van / DHL / 自送", "receiverHint": "打字，或点一下选之前输过的收件人", "saveFirstSharePrint": "请先保存记录，再分享 / 打印", "trashDesc": "删除的记录会先放在这里，可以还原；彻底删了就找不回来，Drive 照片也会一起删除。", "emptyTrashCount": "清空垃圾桶（{n} 笔）"} };
+const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "themeClassic": "哑光胶囊", "themeSimple": "画廊卡片", "navOptions": "选项", "unitRecords": "笔", "syncedShort": "已同步✓", "trackingHint": "扫 QR 或报编号就能找到这笔记录", "removePhoto": "移除", "photosTaken": "已拍 {n} 张照片", "photoRowDrive": "照片 {n} · 已传 Drive", "photoRowNotDrive": "照片 {n} · 未传 Drive", "photoRowLocal": "照片 {n} · 只存本地", "optCompletedSub": "{n} 笔", "optCloseSearch": "关闭搜索", "optCloseSearchSub": "清除并恢复全部记录", "optSearchSub": "寄件人 / 型号 / 编号 / 备注", "optFilterOn": "已启用筛选 · 点此修改或清除", "optFilterSub": "状态 · 急缓 · 月份", "optShareSub": "分享记录", "optSelectSub": "批量删除", "optScanSub": "扫 QR 找记录", "optPrintSub": "打印记录 / QR", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "readOnlyNote": "这是 {who} 建的记录，你只能查看和追加 Note；管理员可以编辑。", "searchSettings": "搜索设置…", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "accessRemoved": "你的访问已被移除", "filter": "筛选", "navRecords": "记录", "navScan": "扫码", "navShare": "分享", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出 Drive 登录", "loginExpired": "登录已过期，请重新登录 Google Drive", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "autoJoinFail": "自动加入共用文件夹失败（{reason}），本地记录还在，请稍后再按同步重试", "autoJoinOwnerNotReady": "自动加入失败：管理员还没在新版登录过，请让管理员先打开一次网页版登录，再按同步", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "uploadedDrive": "已传 Drive", "partlyUploaded": "部分已传 Drive", "notUploaded": "未传 Drive", "photoLine": "({n} 张 · {label})", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>点击「+ 新增记录」开始登记，或在设置里登录 Google 同步", "noDate": "未填日期", "notFilled": "（未填）", "units": "{n} 件", "receivedShort": "收到", "receiverShort": "收件", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "addPhoto": "📷 拍照 / 选照片", "save": "保存", "back": "返回", "deleteRecord": "删除记录", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "photoRemoved": "照片已移除，同步时会删 Drive 里的那张", "senderOrModel": "请填写寄件人或型号", "savedSyncing": "已保存，正在同步…", "savedLocal": "已保存本地，登录后会同步到 Drive", "savedSynced": "已保存", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "deletedSyncing": "已删除，正在同步…", "syncing": "同步中…", "syncRecords": "同步记录", "sharedFolder": "共用文件夹「{folder}」", "logout": "退出登录", "notLoggedInSettings": "未登录。登录同一个 Google 账号，跟 Android 同一份记录。", "loginGoogle": "登录 Google Drive", "user": "用户", "currentUser": "当前用户：{name}", "currentUserTitle": "当前用户", "notCreated": "未设置用户名字", "usernameBound": "用户名跟 Google 账号绑定，换手机登录同一个账号会自动恢复。", "changeUsername": "改用户名", "createUsername": "创建用户名", "addHomeTitle": "加入主屏幕（像 app 一样用）", "addHomeBody": "iPhone Safari 打开这个链接 → 按下面中间的分享按钮 → 「加入主画面」→ 完成。之后从主画面图标打开。", "addDesktopBtn": "一键加入桌面", "addDesktopText": "加入桌面，像 app 一样打开", "addDesktopDone": "已加入桌面 / 主画面 ✓，从桌面图标打开", "addDesktopUnsupported": "此浏览器不支持一键加入桌面，可用浏览器菜单的「加入主画面 / 安装应用」", "iosHomeReminder": "加入主画面：按 Safari 下面中间的「分享」→「加入主画面」，之后从主画面图标打开", "aboutTitle": "关于", "securityNote": "安全：登录令牌存在这台手机的浏览器里，刷新页面后不用重新登录；共用手机用完请退出登录。", "aboutBody": "叉车记录 Web cache{version}", "createUsernameTitle": "创建用户名", "usernameWarn": "登录 Google Drive 后，记录会同步和恢复。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请先输入用户名字", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已下载", "noRecordsShare": "没有记录可以选择", "noRecordsPrint": "没有记录可以选择", "selectAll": "全选", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "请先选择至少一笔记录", "selectPrintFirst": "请先选择至少一笔记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号 Model", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码找记录", "scanHint": "把 QR 对准相机中间，扫到会自动打开记录", "manualNo": "或手动打编号", "findRecord": "查找", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "noPhotosCard": "📷 没有照片", "driveUploadedLine": "{n} 张 · 已传 Drive", "drivePartialLine": "{n} 张 · {u} 张已传 Drive，未传的同步时重试", "driveNotUploadedLine": "📷 {n} 张 · 未传 Drive，同步时重试", "driveLocalOnlyLine": "📷 {n} 张 · 只存本地", "urgentNotifyTitle": "急件通知", "on": "开", "off": "关", "urgentNotifyLimit": "只在页面打开时提醒：同步后发现新的急 / 较急记录才会通知，页面关了不会通知。iPhone Safari 限制较多，请从主屏幕打开并允许通知；没允许就不会弹出。", "notifyPermGranted": "通知权限：已允许", "notifyPermDenied": "通知权限：已被拒绝，要在浏览器 / 系统设置里允许", "notifyPermDefault": "通知权限：还没允许，打开开关允许", "notifyPermUnsupported": "这个浏览器不支持通知", "urgentNotifyMsgTitle": "急件：{sender}", "urgentNotifySummaryTitle": "{n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfDownloaded": "PDF 已下载", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已下载，请从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份已导出", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "aboutWarning": "⚠️ 未同步记录，清除网站数据后会丢失。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始时间", "notifyEnd": "结束时间", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶", "movedToTrashSyncing": "已移到垃圾桶，正在同步…", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixPh": "ORB- 最后 4–6 位，或粘贴完整 ORB- 编号", "manualSuffixHint": "请输入编号最后 4–6 位", "appendNotes": "追加备注", "appendNotesTitle": "追加 Notes", "addMyNote": "添加我的 Note", "appendNotePh": "写我的 Note…", "notePh": "有什么、有什么问题、随件有什么配件…", "priorityFull": "急缓程度", "statusFull": "维修状态", "shipMethodFull": "寄件方式（什么寄）", "receiverFull": "收件人（谁收物件）", "pickDate": "选日期", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加 Note", "noteEmpty": "请先写 Note 内容", "confirmDeleteNote": "删除这条 Note？删除后其他人也看不到这条 Note。", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？移除后他暂时看不到共用文件夹和记录；但只要他重新登录网页版，就会自动重新分享给他，又能看到。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败（{reason}），请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表（{reason}），同步后再看", "viewRecord": "查看记录", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "创建用户名", "identityWarn": "登录 Google Drive 后，记录会同步和恢复。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "loginAndUsernameFirst": "请先创建用户名并登录 Google Drive，之后才能保存 / 同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员 orbitcomm1@gmail.com 登录后才能导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "emptyTrash": "清空垃圾桶", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已清空 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "unsavedShareConfirm": "你有未保存的修改。分享 / 打印会用已保存的版本，未保存的修改不会包含。继续吗？", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改名后，新记录会用新名字；旧记录上的名字不会变。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle":"每件物品（名字/型号 + 修好情况）","itemsSummary":"已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）","itemN":"物品{n}","itemNamePh":"输入物品名字/型号","itemsMore":"数量较多，只显示前 {n} 件","repairedBadge":"已修好 {done}/{qty}","returnedRepairedBadge":"已寄回 · 已修好 {done}/{qty}","repairedLine":"已修好","itemsLine":"物品","itemRepairedSuffix":"（已修好）","keepScreenOn":"保持屏幕常亮","authExpiredTitle":"登录已过期 · 新 record 收不到","authExpiringTitle":"登录即将过期","authNotLoggedTitle":"还没登录 · 登录后收到 record","authExpiredBody":"新 record 暂时收不到，点右边重新登录","authExpiringBody":"新 record 可能收不到，点右边重新登录续期","authRelogin":"重新登录","authNotLoggedBody":"登录后才会收到 record","authLogin":"登录","logoutPendingConfirm": "确定要退出 Google Drive 登录吗？本地记录还在，只是不会再同步和上传照片。", "saveRecord": "保存记录", "deleteShort": "删除", "editShort": "编辑", "senderHint": "打字，或点一下选之前输过的寄件人", "modelHint": "打字，或点一下选之前输过的型号", "courierHint": "例如 J&T / Pos Laju / Ninja Van / DHL / 自送", "receiverHint": "打字，或点一下选之前输过的收件人", "saveFirstSharePrint": "请先保存记录，再分享 / 打印", "trashDesc": "删除的记录会先放在这里，可以还原；彻底删了就找不回来，Drive 照片也会一起删除。", "emptyTrashCount": "清空垃圾桶（{n} 笔）", "dailyBackupFail": "每天自动备份失败（{reason}），明天会再试", "backupExportFail": "导出备份失败（{reason}），请重试", "loginExchangeFail": "登录换取失败（{reason}），请重新登录", "loginRefreshFail": "登录续期失败（{reason}），请重新登录", "fetchEmailFail": "已拿到登录，但读不到账号邮箱（{reason}），请按同步重试或重新登录", "tokenStoreFail": "登录状态存不下（{reason}），关掉页面后可能要重新登录", "photoAddFail": "照片加入失败（{reason}），请重试", "localDataCorrupt": "本地记录数据损坏，已保留原数据不覆盖；请登录同步恢复，或联系管理员", "syncListStale": "同步失败，列表还是旧的（{reason}）", "returnDateRequired": "已寄回必须填寄回日期", "noteEdited": "已编辑", "editNoteTitle": "编辑 Note", "cameraRetry": "允许相机", "gisLoadFail": "Google 登录加载失败（{reason}），检查网络后刷新页面再试", "confirmLeave": "确定离开", "versionLabel": "版本", "clearDate": "清除日期"} };
 const VAL_ZH = {"pending":"待修","repairing":"修理中","repaired":"已修好","returned":"已寄回","urgent":"急","soon":"较急","low":"慢","todo":"待处理","courier":"快递","self":"自己送来","pickup":"上门取","other":"其他"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
   if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name]));
@@ -3193,12 +3195,26 @@ let S = {
   localUsers: [], deletedUsers: [], removedUserEmails: [],
   folderId: "", folderAccount: ""
 };
-try { const raw = localStorage.getItem(LS_KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) { logErr("load local state (records may look empty until sync)",e); }
+let localDataCorrupt=false;
+try { const raw = localStorage.getItem(LS_KEY);
+  if (raw){ const parsed=JSON.parse(raw);
+    if(!parsed || typeof parsed!=="object" || !Array.isArray(parsed.records))
+      throw new Error("local state shape invalid");
+    S = Object.assign(S, parsed); }
+} catch(e) { logErr("load local state corrupt",e); localDataCorrupt=true;
+  /* cache131: 损坏数据不当空覆盖——原数据另存备份键，saveState 不覆盖原键直到同步恢复 */
+  try{ const raw=localStorage.getItem(LS_KEY);
+    if(raw && !localStorage.getItem(LS_KEY+"_corrupt_backup"))
+      localStorage.setItem(LS_KEY+"_corrupt_backup", raw);
+  }catch(e2){ logErr("corrupt backup",e2); } }
 /* cache83: migrate legacy Chinese stored values in local records. */
 try { for (const r of (S.records||[])) { r.status=normalizeStatus(r.status);
   r.priority=normalizePriority(r.priority); r.shipMethod=normalizeMethod(r.shipMethod); } }
 catch(e){ logErr("legacy value migration",e); }
-function saveState(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){ toast(t("storageFull")); } }
+function saveState(){
+  if(localDataCorrupt && !(S.records||[]).length) return; // 损坏未恢复前不覆盖原数据
+  if(localDataCorrupt && (S.records||[]).length) localDataCorrupt=false; // 同步已恢复
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){ toast(t("storageFull")); } }
 function markPendingSync(){ S.pendingSync=true; }
 function boundUsername(){ const em=String(S.email||"").trim().toLowerCase();
   return (em && S.users && S.users[em]) || (S.usernameCreated ? S.username : "") || ""; }
@@ -3229,8 +3245,9 @@ function persistAuth(){ try {
      does not lose the login on mobile Safari/Chrome. Cleared on logout,
      401 and expiry by clearPersistedAuth(). */
   const v=JSON.stringify({token:accessToken, expiry:tokenExpiry, email:S.email||""});
-  try{ sessionStorage.setItem(AUTH_KEY, v); }catch(e){ logErr("ignored error",e); }
-  localStorage.setItem(AUTH_KEY, v); } catch(e){ logErr("ignored error",e); } }
+  try{ sessionStorage.setItem(AUTH_KEY, v); }catch(e){ logErr("auth session store",e); }
+  localStorage.setItem(AUTH_KEY, v); }
+  catch(e){ logErr("auth store",e); toast(t("tokenStoreFail",{reason:errText(e)})); } }
 function clearPersistedAuth(){ try { sessionStorage.removeItem(AUTH_KEY); } catch(e){ logErr("ignored error",e); }
   try { localStorage.removeItem(AUTH_KEY); } catch(e){ logErr("ignored error",e); } }
 function restoreAuth(){ try {
@@ -3304,7 +3321,7 @@ let editing = null; // 正在编辑的记录副本
    this set and are always re-queried, so no stale detached node). */
 const $staticIds = new Set(["appTitle","navAddBtn","viewerClose","shareBtn",
   "selectBtn","searchBox","searchClear","listSeg","pendingBar","pendingText",
-  "pendingRetry","authExpiredBar","authExpiredTitle","authExpiredText","authExpiredBtn","installBar","installText","installBtn","installDismiss",
+  "pendingRetry","authExpiredBar","authExpiredTitle","authExpiredText","authExpiredBtn",
   "countLine","filterBtn","batchBar","batchCount","batchCancel","batchDelete",
   "recordList","pageList","pageEdit","pageSettings","overlay","sheet",
   "viewer","viewerImg","viewerCount","viewerPrev","viewerNext","toast",
@@ -3322,6 +3339,56 @@ const $ = id => {
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
+/* cache131: 真因文本（错误码/reason/原始 message），失败提示一律带它，不吞错 */
+function errText(e){
+  if(!e) return "?";
+  const parts=[];
+  if(e.status) parts.push(String(e.status));
+  if(e.reason) parts.push(String(e.reason));
+  if(!parts.length && e.message) parts.push(String(e.message));
+  if(!parts.length) parts.push(String(e));
+  return parts.join(" ").slice(0,160);
+}
+/* cache131: 自绘确认弹窗（与 App AlertDialog+DialogButtons 一致：居中卡、
+   等宽 pill 按钮 h44、危险操作红 #DC2626），不再用原生 confirm/prompt。
+   返回 Promise<boolean>；点背景/✕ = 取消。 */
+function appConfirm(msg, opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    const sheet=openSheet('<p class="confirm-msg">'+esc(msg)+'</p>'
+      +'<div class="confirm-btns">'
+      +'<button type="button" class="btn white" id="confirmCancel">'+esc(opts.cancelLabel||t("cancel"))+'</button>'
+      +'<button type="button" class="btn'+(opts.danger?" danger":"")+'" id="confirmOk">'+esc(opts.okLabel||t("ok"))+'</button>'
+      +'</div>', false, "confirm-sheet");
+    const overlay=$("overlay"); overlay.classList.add("confirm-overlay");
+    const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove();
+    let done=false;
+    const finish=v=>{ if(done) return; done=true;
+      overlay.classList.remove("confirm-overlay"); overlay.onclick=null; closeSheet(); resolve(v); };
+    sheet.querySelector("#confirmCancel").onclick=()=>finish(false);
+    sheet.querySelector("#confirmOk").onclick=()=>finish(true);
+    overlay.onclick=e=>{ if(e.target===overlay) finish(false); };
+  });
+}
+/* cache131: 复制文字弹窗（替代原生 prompt）：只读框全选 + 复制按钮 */
+function appCopyDialog(text){
+  const sheet=openSheet('<p class="confirm-msg">'+esc(t("copyPrompt"))+'</p>'
+    +'<textarea class="field" id="copyText" readonly>'+esc(text)+'</textarea>'
+    +'<div class="confirm-btns"><button type="button" class="btn white" id="copyCancel">'+esc(t("cancel"))+'</button>'
+    +'<button type="button" class="btn" id="copyOk">'+esc(t("ok"))+'</button></div>',
+    false, "confirm-sheet");
+  const overlay=$("overlay"); overlay.classList.add("confirm-overlay");
+  const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove();
+  const ta=sheet.querySelector("#copyText");
+  const finish=()=>{ overlay.classList.remove("confirm-overlay"); overlay.onclick=null; closeSheet(); };
+  sheet.querySelector("#copyCancel").onclick=finish;
+  sheet.querySelector("#copyOk").onclick=async ()=>{
+    try{ await navigator.clipboard.writeText(text); toast(t("copied")); }
+    catch(e){ ta.focus(); ta.select(); toast(t("copyPrompt")); return; }
+    finish(); };
+  overlay.onclick=e=>{ if(e.target===overlay) finish(); };
+  ta.focus(); ta.select();
+}
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function isDateStr(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||""); }
 /* Real calendar date (2026-02-30 is not), matching Android
@@ -3336,7 +3403,15 @@ function isRealDateStr(s){
 }
 function newUuid(){ return (crypto.randomUUID ? crypto.randomUUID() :
   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);})); }
-function parseArr(json){ try{ const a=JSON.parse(json||"[]"); return Array.isArray(a)?a.map(x=>String(x??"")):[]; }catch(e){ logErr("parseArr corrupt JSON",e); return []; } }
+let corruptFieldWarned=false;
+function warnCorruptField(what,e){
+  logErr(what+" corrupt JSON",e);
+  if(corruptFieldWarned) return; corruptFieldWarned=true;
+  setTimeout(()=>toast("有记录的"+what+"数据损坏，已保留原记录不覆盖，请同步后检查（"+errText(e)+"）"),0);
+}
+function parseArr(json){ try{ const a=JSON.parse(json||"[]");
+  if(!Array.isArray(a)) throw new Error("not an array");
+  return a.map(x=>String(x??"")); }catch(e){ warnCorruptField("照片",e); return []; } }
 /* cache70: bounded parallelism (photo upload/delete/input). Order of
    results matches input order; callers handle per-item errors inside fn
    when partial failure must not abort the rest. */
@@ -3354,7 +3429,7 @@ async function mapPool(items, limit, fn){
    这样两个人同时各加一条不会互相盖掉。 */
 function parseAppendNotes(json){
   let a=json;
-  if(typeof a==="string"){ try{ a=JSON.parse(a||"[]"); }catch(e){ return []; } }
+  if(typeof a==="string"){ try{ a=JSON.parse(a||"[]"); }catch(e){ warnCorruptField("追加备注",e); return []; } }
   if(!Array.isArray(a)) return [];
   return a.filter(n=>n && typeof n==="object" && n.id).map(n=>({
     id:String(n.id), authorName:String(n.authorName||n.author||"").slice(0,80), authorEmail:String(n.authorEmail||""),
@@ -4288,7 +4363,8 @@ function ensureGisScript(){
   const sc=document.createElement("script");
   sc.src="https://accounts.google.com/gsi/client"; sc.async=true;
   sc.onload=()=>initAuth();
-  sc.onerror=()=>{ gisInjected=false; };
+  sc.onerror=e=>{ gisInjected=false; gisWaitSince=0; pendingLogin=false;
+    toast(t("gisLoadFail",{reason:"accounts.google.com/gsi/client"})); };
   document.head.appendChild(sc);
 }
 function initAuth(){
@@ -4305,7 +4381,8 @@ function initAuth(){
             accessToken = resp.access_token;
             tokenExpiry = Date.now() + (Number(resp.expires_in)||3600)*1000;
             const prevEmail=String(S.email||"").toLowerCase();
-            try{ S.email = await fetchEmail(); }catch(e){ logErr("fetchEmail after login",e); S.email=""; }
+            let emailErr=null;
+            try{ S.email = await fetchEmail(); }catch(e){ logErr("fetchEmail after login",e); S.email=""; emailErr=e; }
             if(prevEmail && S.email && prevEmail!==S.email.toLowerCase()){
               // Shared device / account switch: never keep the previous
               // person's username binding for the new account.
@@ -4317,7 +4394,8 @@ function initAuth(){
             silentAuthTried = false; silentAuthLastTryAt = 0; authExpired = false; persistAuth(); saveState();
             if(identityPromptOpen) closeSheet(); // login kept the sheet open; close on success
             renderAll();
-            if(!wasSilent) toast(t("loggedInAs",{email:S.email||""}));
+            if(emailErr) toast(t("fetchEmailFail",{reason:errText(emailErr)}));
+            else if(!wasSilent) toast(t("loggedInAs",{email:S.email||""}));
             if(pendingAfterIdentity && S.usernameCreated){
               const cb=pendingAfterIdentity; pendingAfterIdentity=null; cb(); }
             // cache85: never prompt for a username right after login:
@@ -4337,7 +4415,12 @@ function initAuth(){
       if(pendingLogin){ pendingLogin=false; login(); }
       // 刷新后令牌过期了：用上次的账号静默续登，续不到才显示登录按钮
       else trySilentAuth();
-    } else { ensureGisScript(); setTimeout(tryInit, 400); }
+    } else {
+      if(!tryInit._since) tryInit._since=Date.now();
+      if(Date.now()-tryInit._since>15000){
+        authPolling=false; pendingLogin=false;
+        toast(t("gisLoadFail",{reason:"timeout 15s"})); return; }
+      ensureGisScript(); setTimeout(tryInit, 400); }
   };
   tryInit();
 }
@@ -4389,7 +4472,9 @@ function workerSessionToken(){
   try{ return localStorage.getItem(WORKER_SESSION_KEY)||""; }catch(e){ return ""; } }
 function setWorkerSessionToken(tok){
   try{ if(tok) localStorage.setItem(WORKER_SESSION_KEY, tok);
-       else localStorage.removeItem(WORKER_SESSION_KEY); }catch(e){ logErr("worker session store",e); } }
+       else localStorage.removeItem(WORKER_SESSION_KEY); }
+  catch(e){ logErr("worker session store",e);
+    if(tok) toast(t("tokenStoreFail",{reason:errText(e)})); } }
 /* Ask the Worker for a fresh 1-hour access token. Bearer token first
    (iOS Safari / standalone), HttpOnly cookie fallback (Android). */
 function workerRefreshAuth(force){
@@ -4417,15 +4502,17 @@ function workerRefreshAuth(force){
         workerNoSession = true;
         if(!wasLogged && !isLoggedIn()) authExpired = authExpired || !!S.email;
         return false; }
-      if(!resp.ok) return false;
+      if(!resp.ok){ if(force) toast(t("loginRefreshFail",{reason:"HTTP "+resp.status})); return false; }
       const j = await resp.json();
-      if(!j || !j.access_token) return false;
+      if(!j || !j.access_token){ if(force) toast(t("loginRefreshFail",{reason:(j&&j.error)||"no access_token"})); return false; }
       if(j.session_token) setWorkerSessionToken(j.session_token); // 轮换后的新 token
       accessToken = j.access_token;
       tokenExpiry = Date.now() + (Number(j.expires_in)||3600)*1000;
       const prevEmail=String(S.email||"").toLowerCase();
       let em = String(j.email||"");
-      if(!em){ try{ em = await fetchEmail(); }catch(e){ logErr("fetchEmail after worker refresh",e); } }
+      if(!em){ try{ em = await fetchEmail(); }
+        catch(e){ logErr("fetchEmail after worker refresh",e);
+          toast(t("fetchEmailFail",{reason:errText(e)})); } }
       if(em) S.email = em;
       if(prevEmail && S.email && prevEmail!==S.email.toLowerCase()){
         if(!S.usernameEmail || String(S.usernameEmail).toLowerCase()!==S.email.toLowerCase()){
@@ -4435,7 +4522,9 @@ function workerRefreshAuth(force){
       workerNoSession = false; authExpired = false;
       persistAuth(); saveState();
       return true;
-    }catch(e){ logErr("worker refresh",e); return false; }
+    }catch(e){ logErr("worker refresh",e);
+      if(force) toast(t("loginRefreshFail",{reason:errText(e)}));
+      return false; }
     finally{
       silentAuthPending = false; workerRefreshPromise = null;
       renderAll();
@@ -4480,11 +4569,18 @@ async function workerStartupAuth(){
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({ code: authCode }) });
       if(resp.ok){ const j=await resp.json();
-        if(j && j.session_token) setWorkerSessionToken(j.session_token); }
-    }catch(e){ logErr("worker exchange",e); }
+        if(j && j.session_token) setWorkerSessionToken(j.session_token);
+        else toast(t("loginExchangeFail",{reason:(j&&j.error)||"no session_token"})); }
+      else toast(t("loginExchangeFail",{reason:"HTTP "+resp.status}));
+    }catch(e){ logErr("worker exchange",e);
+      toast(t("loginExchangeFail",{reason:errText(e)})); }
   }
   const ok = await workerRefreshAuth(true);
-  if(ok){ renderAll(); if(flag==="ok") toast(t("loggedInAs",{email:S.email||""})); syncNow(false); }
+  if(ok){ renderAll();
+    if(flag==="ok") toast(S.email ? t("loggedInAs",{email:S.email})
+      : t("fetchEmailFail",{reason:"email empty"}));
+    syncNow(false); }
+  else if(flag==="ok" || authCode) toast(t("loginRefreshFail",{reason:"no session"}));
 }
 
 let loginInFlight=false;
@@ -4505,34 +4601,21 @@ function login(btn){
   try{ tokenClient.requestAccessToken(opts); }
   catch(e){ loginInFlight=false; toast(t("loginCancelled")); }
 }
-function logout(){
-  const pending=!!S.pendingSync || (S.records.length>0 && !S.lastSyncAt);
-  if(pending && !confirm(t("logoutPendingConfirm"))) return;
+async function logout(){
+  /* cache131 与 App 一致：每次都确认；本地记录/用户名/users 不清，
+     只清登录令牌（本地记录还在，只是不再同步/上传照片）。 */
+  if(!(await appConfirm(t("logoutPendingConfirm"),{okLabel:t("logout")}))) return;
   workerLogout();
   if(accessToken && window.google && google.accounts.oauth2)
     google.accounts.oauth2.revoke(accessToken, ()=>{});
   accessToken=""; tokenExpiry=0; authExpired=false;
-  // Shared-device safe: drop every local identity binding so the next
-  // person is never bound to the previous username/account.
-  S.email=""; S.folderId=""; S.folderAccount="";
-  S.username=""; S.usernameCreated=false; S.usernameEmail="";
   S.syncVerify=null; // next user must not inherit a 已同步✓
-  saveSyncCache(null); // nor the cache70 fast-path md5/local-hash pair
-  S.users={}; S.localUsers=[]; filter.mine=false;
+  saveSyncCache(null);
   editing=null; selectMode=false; selectedUuids.clear();
   clearPersistedAuth();
-  try{ localStorage.removeItem(NOTE_SEEN_KEY); noteSeenCache=null; noteSeenVersion++; }catch(e){ logErr("ignored error",e); }
-  try{ localStorage.removeItem(NOTIFIED_KEY); }catch(e){ logErr("ignored error",e); }
-  try{ localStorage.removeItem(AUTO_SHARED_KEY); }catch(e){ logErr("ignored error",e); }
+  /* cache131: 登出清自动分享失败行（旧账号的失败不留给下个账号看） */
+  try{ localStorage.removeItem(AUTO_SHARE_FAIL_KEY); }catch(e){ logErr("clear autoshare failures",e); }
   try{ localStorage.removeItem("forklift_web_autojoin_state"); }catch(e){ logErr("ignored error",e); }
-  if(!pending){
-    // Everything is safely in Drive: clear the local copy too, so the
-    // next user does not see the previous user's records. Unsynced
-    // records are kept (never lose data) with identity cleared.
-    S.records=[]; S.deletedUuidTimes={}; S.deletedPhotoIds=[];
-    S.deletedPhotoNames=[]; S.lastSyncedUuids=[]; S.lastSyncAt=0;
-    S.pendingSync=false;
-  }
   saveState(); showPage("list"); renderAll(); toast(t("loggedOut"));
 }
 function isLoggedIn(){ return !!accessToken && Date.now() < tokenExpiry - 30000; }
@@ -5065,17 +5148,13 @@ async function autoShareNewUsers(folderId, users){
   const shared = loadAutoSharedEmails();
   let pending = pendingAutoShareEmails(users||S.users, shared, OWNER_EMAIL);
   const fails = loadAutoShareFailures();
-  /* Prune stale failure rows: already recorded shared, removed, or no
-     longer a known user — the settings line must never lie. */
+  /* cache131: 失败行只在真成功时清（markDone：已在名单/create 成功/已存在），
+     不再 prune——旧 prune 会把自己 autojoin 失败行（不在 pending 里）清掉遮掩。 */
   let failsDirty=false;
-  for(const email of Object.keys(fails))
-    if(shared.includes(email)
-       || !pending.includes(email)){ delete fails[email]; failsDirty=true; }
-  if(!pending.length){ if(failsDirty) saveAutoShareFailures(fails); return []; }
+  if(!pending.length) return [];
   const pendingKey = pending.slice().sort().join(",");
   if(pendingKey===autoShareLastPendingKey
      && Date.now()-autoShareLastAttemptAt < AUTO_SHARE_RETRY_MS){
-    if(failsDirty) saveAutoShareFailures(fails);
     return []; /* 节流：同一批失败 10 分钟内不重复打 permissions */
   }
   autoShareLastAttemptAt = Date.now();
@@ -5612,7 +5691,11 @@ async function runSync(forceAutoJoin=false){
         S.lastSyncAt=Date.now(); S.pendingSync=false;
         setSyncVerifyOk(localFp,remoteFp); saveState();
         rememberVerifiedSync(folderId, syncFileId, remote.md5);
-        try{ await autoShareNewUsers(folderId, S.users); }catch(e){ logErr("ignored error",e); }
+        try{ await autoShareNewUsers(folderId, S.users); }
+        catch(e){ logErr("autoShare failed",e);
+          const f=loadAutoShareFailures(); f[S.email.toLowerCase()]={status:(e&&e.status)||0,reason:errText(e),at:Date.now()}; saveAutoShareFailures(f); }
+        const shareFail=autoShareFailureText();
+        if(shareFail) return t("pendingSync")+" ("+shareFail+")";
         return t("syncedPrefix")+recordsCount(activeRecords().length);
       }
     }
@@ -5633,14 +5716,15 @@ async function runSync(forceAutoJoin=false){
          && !liveIds.has(f.id) && !liveNames.has(f.name))
         idsToDelete.add(f.id);
     for(const f of remote.syncFiles) idsToDelete.delete(f.id);
-    const failedDeleteIds=new Set(); let driveDeleteFailures=0, driveDeleted=0;
+    const failedDeleteIds=new Set(); let driveDeleteFailures=0, driveDeleted=0, deleteErrDetail="";
     const childIds=new Set(children.map(f=>f.id));
     const deleteList=[...idsToDelete].filter(fileId=>
       childIds.has(fileId) || deleteIdSnapshot.includes(fileId));
     await mapPool(deleteList, 4, async fileId=>{
       try{ await deleteDriveFileVerified(fileId); driveDeleted++;
         for(const k in folderFiles) if(folderFiles[k]===fileId) delete folderFiles[k];
-      }catch(e){ failedDeleteIds.add(fileId); driveDeleteFailures++; }
+      }catch(e){ failedDeleteIds.add(fileId); driveDeleteFailures++;
+        if(!deleteErrDetail) deleteErrDetail=errText(e); }
     });
     S.deletedPhotoIds=S.deletedPhotoIds.filter(id=>!deleteIdSnapshot.includes(id)||failedDeleteIds.has(id));
     for(const id of failedDeleteIds) if(!S.deletedPhotoIds.includes(id)) S.deletedPhotoIds.push(id);
@@ -5648,7 +5732,7 @@ async function runSync(forceAutoJoin=false){
       for(const k in folderFiles) delete folderFiles[k];
       for(const f of children) folderFiles[f.name]=f.id;
       if(syncFileId) folderFiles[SYNC_FILE_NAME]=syncFileId; }
-    let photoFailures=0, missingPhotos=0;
+    let photoFailures=0, missingPhotos=0, photoErrDetail="";
     const tombNames=new Set([...deleteNameSnapshot,...remoteDelPhotoNames]);
     /* cache70: uploads run 4-wide. Job collection (existing-file lookup
        by name, name backfill) is sequential and deterministic; each job
@@ -5695,7 +5779,7 @@ async function runSync(forceAutoJoin=false){
         st.names[i]=fileName; st.ids[i]=newId; st.changed=true;
         if(st.photos[i].startsWith("web-pending:")){
           await idbDel(st.photos[i].slice(12)); st.photos[i]="drive:"+newId; }
-      }catch(e){ st.allOk=false; }
+      }catch(e){ st.allOk=false; if(!photoErrDetail) photoErrDetail=errText(e); }
     });
     for(const st of recordStates){
       if(st.changed){ st.r.photosJson=JSON.stringify(st.photos);
@@ -5940,11 +6024,17 @@ async function runSync(forceAutoJoin=false){
     if(!S.pendingSync && cleanup.cacheAllowed)
       rememberVerifiedSync(folderId, pushedId, pushedMd5);
     else saveSyncCache(null);
-    try{ await autoShareNewUsers(folderId, usersOut); }catch(e){ logErr("ignored error",e); }
+    try{ await autoShareNewUsers(folderId, usersOut); }
+    catch(e){ logErr("autoShare failed",e);
+      const f=loadAutoShareFailures(); f[S.email.toLowerCase()]={status:(e&&e.status)||0,reason:errText(e),at:Date.now()}; saveAutoShareFailures(f); }
     const notes=[];
+    const shareFailText=autoShareFailureText();
+    if(shareFailText) notes.push(shareFailText);
     if(missingPhotos>0) notes.push(t("missingPhotos",{n:missingPhotos}));
-    else if(photoFailures>0) notes.push(t("photosNotUploaded"));
-    if(driveDeleteFailures>0) notes.push(t("driveDeleteFailures",{n:driveDeleteFailures}));
+    else if(photoFailures>0) notes.push(t("photosNotUploaded")
+      +(photoErrDetail ? "（"+photoErrDetail+"）" : ""));
+    if(driveDeleteFailures>0) notes.push(t("driveDeleteFailures",{n:driveDeleteFailures})
+      +(deleteErrDetail ? "（"+deleteErrDetail+"）" : ""));
     if(mirrorFailures>0) notes.push(t("mirrorPending"));
     if(duplicatePending) notes.push(t("duplicateCleanupFailed"));
     // Photos/deletes/mirror/duplicate-cleanup still pending:
@@ -5985,6 +6075,8 @@ function dailyBackupNamesToPrune(names,keep=7){
 }
 function dailyBackupSubtitle(){
   const st=dailyBackupState();
+  if(st.lastFailAt && st.lastFailAt>st.lastAt)
+    return "上次备份失败，明天会再试";
   if(!st.lastAt) return t("dailyBackupNever");
   const d=new Date(st.lastAt);
   const pad=n=>String(n).padStart(2,"0");
@@ -6023,8 +6115,11 @@ async function dailyBackupRun(st,today){
   else await multipartCreate(backupFolderId,name,"application/json",
     new Blob([json],{type:"application/json"}));
   const prune=new Set(dailyBackupNamesToPrune([...children.map(f=>f.name),name]));
+  const pruneFails=[];
   await mapPool(children.filter(f=>prune.has(f.name)), 4, async f=>{
-    try{ await deleteDriveFileVerified(f.id); }catch(e){ logErr("ignored error",e); } });
+    try{ await deleteDriveFileVerified(f.id); }
+    catch(e){ pruneFails.push(errText(e)); } });
+  if(pruneFails.length) throw new Error("旧备份清理失败（"+pruneFails[0]+"）");
   st.lastDate=today; st.lastAt=Date.now(); st.lastFailAt=0;
   saveDailyBackupState(st);
   return true;
@@ -6047,6 +6142,7 @@ async function removeFolderUser(folderId, perm){
     S.removedUserEmails=[...(S.removedUserEmails||[]),email]; saveState(); }
 }
 let syncPromise=null, rerunForceAutoJoin=false;
+let lastSyncErrorMsg=""; // cache131: 列表刷新/同步失败露真因（pending bar），成功才清
 function syncNow(showToast=true){
   /* cache124: showToast=true 是用户手动点同步/重试，autojoin 绕节流；
      自动同步（15 秒/保存后）showToast=false，仍受 5 分钟节流。 */
@@ -6069,11 +6165,12 @@ async function doSyncNow(showToast=true){
     while(rerunSync){ rerunSync=false;
       const force=rerunForceAutoJoin; rerunForceAutoJoin=false;
       msg=await runSync(force); }
-    syncOk=true;
+    syncOk=true; lastSyncErrorMsg="";
     if(showToast) toast(msg);
   }catch(e){
     if(e && e.code==="NEED_USERNAME") needUsername=true;
     else { syncFailed=true; markPendingSync(); logErr("sync failed",e);
+      lastSyncErrorMsg=t("syncListStale",{reason:errText(e)});
       /* cache122: 同步失败 toast 带错误码/reason（driveJson 已保留
          Google error），不再只有一句「同步失败」。 */
       if(showToast) toast(e && e.localized ? e.message
@@ -6095,7 +6192,9 @@ async function doSyncNow(showToast=true){
   if(needUsername){ promptIdentity(()=>syncNow(true)); return false; }
   if(identityPromptOpen && isIdentityReady()) closeSheet(); // cache85: sync restored username, sheet must not stay
   if(syncOk){
-    try{ if(await maybeDailyBackup()) renderAll(); }catch(e){ logErr("ignored error",e); }
+    try{ if(await maybeDailyBackup()) renderAll(); }
+    catch(e){ logErr("daily backup failed",e);
+      toast(t("dailyBackupFail",{reason:errText(e)})); renderAll(); }
     try{ await checkUrgentNotifications(); }catch(e){ logErr("ignored error",e); } }
   tryOpenPendingRecord();
   // Callers toast 已保存 only when fully synced+verified;
@@ -6182,7 +6281,9 @@ function renderPendingBar(){
   const verifiedCurrent=isSyncVerifiedCurrent();
   // Records that have never passed verification (e.g. state from
   // before this feature) are 待同步, never assumed synced.
-  const pending=!!S.pendingSync || (S.records.length>0 && !verifiedCurrent);
+  const shareFail=autoShareFailureText();
+  const pending=!!S.pendingSync || !!lastSyncErrorMsg || !!shareFail
+    || (S.records.length>0 && !verifiedCurrent);
   const verified=!mismatch && !pending && verifiedCurrent && isLoggedIn() && Date.now()-(S.lastSyncAt||0) < 120000; // cache80: 已同步✓ only logged-in + just synced
   const show=mismatch || pending; // cache103: App has no 已同步 bar; only pending/mismatch show (auth bar covers login)
   bar.classList.toggle("on", show);
@@ -6202,7 +6303,9 @@ function renderPendingBar(){
       retry.textContent=t("retrySync");
       retry.disabled=!!syncing;
     }else{
-      $("pendingText").textContent=offline ? t("offlinePending") : t("pendingSync");
+      $("pendingText").textContent=lastSyncErrorMsg
+        || (shareFail ? shareFail
+        : (offline ? t("offlinePending") : t("pendingSync")));
       retry.style.display="";
       retry.textContent=t("retrySync");
       retry.disabled=!!syncing;
@@ -6212,82 +6315,14 @@ function renderPendingBar(){
   if(sc){ sc.style.display=$("searchBox").value?"":"none";
     sc.setAttribute("aria-label",t("clear")); }
 }
-/* ---------------- 加入桌面 / 主画面 ----------------
-   Chrome/Android: beforeinstallprompt 一键加入桌面；已安装/
-   standalone/不支持时隐藏按钮。iPhone Safari 没有该事件，改显示
-   「分享→加入主画面」提醒，可关闭并记住；已从主画面打开
-   (standalone / navigator.standalone) 时永不显示。 */
-const IOS_HOME_DISMISS_KEY="forklift_web_ios_home_dismissed";
-let deferredInstallPrompt=null, appInstalled=false, installBarDismissed=false;
+/* cache131: 加入桌面/主画面已删（App 无此项，旧 display:none 藏逻辑一并删除）；
+   isStandalone 保留，登录静默续期仍要用。 */
 function isStandalone(){
   try{ if(window.matchMedia
       && window.matchMedia("(display-mode: standalone)").matches) return true;
   }catch(e){ logErr("ignored error",e); }
   return typeof navigator!=="undefined" && navigator.standalone===true;
 }
-function isIPhoneSafari(ua){
-  const u=String(ua || (typeof navigator!=="undefined" ? navigator.userAgent : "") || "");
-  if(!/iPhone|iPod/.test(u)) return false;
-  if(/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|FBAN|FBAV|Instagram|Line\//.test(u)) return false;
-  return /Safari/.test(u);
-}
-function iosHomeDismissed(){
-  try{ return localStorage.getItem(IOS_HOME_DISMISS_KEY)==="1"; }catch(e){ return false; }
-}
-function dismissIosHomeReminder(){
-  try{ localStorage.setItem(IOS_HOME_DISMISS_KEY,"1"); }catch(e){ logErr("ignored error",e); }
-  renderInstallBar();
-}
-/* Which install surface applies right now:
-   "prompt" one-tap button, "ios" Safari reminder, "installed", "none". */
-function installSurface(){
-  if(appInstalled || isStandalone()) return "installed";
-  if(deferredInstallPrompt) return "prompt";
-  if(isIPhoneSafari() && !iosHomeDismissed()) return "ios";
-  return "none";
-}
-async function promptInstall(){
-  const ev=deferredInstallPrompt;
-  if(!ev || isStandalone()){ renderInstallBar(); return false; }
-  deferredInstallPrompt=null; // a prompt event can be used only once
-  try{
-    ev.prompt();
-    const choice=ev.userChoice ? await ev.userChoice : null;
-    if(choice && choice.outcome==="accepted") appInstalled=true;
-  }catch(e){ logErr("ignored error",e); }
-  renderInstallBar();
-  if($("pageSettings").classList.contains("on")) renderSettings();
-  return appInstalled;
-}
-function renderInstallBar(){
-  const bar=$("installBar"); if(!bar) return;
-  const surface=installSurface();
-  const show=!installBarDismissed && (surface==="prompt" || surface==="ios");
-  bar.classList.toggle("on", show);
-  if(!show) return;
-  $("installText").textContent = surface==="ios"
-    ? t("iosHomeReminder") : t("addDesktopText");
-  const btn=$("installBtn");
-  btn.style.display = surface==="prompt" ? "" : "none";
-  btn.textContent=t("addDesktopBtn");
-  $("installDismiss").setAttribute("aria-label", t("close"));
-}
-window.addEventListener("beforeinstallprompt", e=>{
-  e.preventDefault();
-  deferredInstallPrompt=e;
-  installBarDismissed=false;
-  renderInstallBar();
-  if($("pageSettings") && $("pageSettings").classList.contains("on")) renderSettings();
-});
-window.addEventListener("appinstalled", ()=>{
-  appInstalled=true; deferredInstallPrompt=null;
-  renderInstallBar();
-  if($("pageSettings") && $("pageSettings").classList.contains("on")) renderSettings();
-});
-try{
-  const mq=window.matchMedia && window.matchMedia("(display-mode: standalone)");
-  if(mq && mq.addEventListener) mq.addEventListener("change", ()=>renderInstallBar());
-}catch(e){ logErr("ignored error",e); }
 
 /* cache70 keep-screen-on: Wake Lock while the page is visible,
    default ON, persisted; re-acquired on visibilitychange, released
@@ -6320,13 +6355,16 @@ async function releaseWakeLock(){
   const s=wakeLockSentinel; wakeLockSentinel=null;
   if(s && s.release){ try{ await s.release(); }catch(e){ logErr("ignored error",e); } }
 }
-function setWakeLockEnabled(on){
-  try{ localStorage.setItem(WAKE_LOCK_KEY, on?"1":"0"); }catch(e){ logErr("ignored error",e); }
-  if(on) acquireWakeLock(); else releaseWakeLock();
+async function setWakeLockEnabled(on){
+  try{ localStorage.setItem(WAKE_LOCK_KEY, on?"1":"0"); }
+  catch(e){ toast(t("tokenStoreFail",{reason:errText(e)})); }
+  if(on){
+    const ok=await acquireWakeLock();
+    if(!ok) toast("保持屏幕常亮开不到：这个浏览器不支持或被系统拒绝，开关已记下，下次打开页面会再试");
+  } else releaseWakeLock();
 }
 function renderAll(opts){
   renderPendingBar();
-  renderInstallBar();
   /* cache70 flicker fix: after a failed sync/merge, keep the last
      good list on screen instead of rebuilding from a half-merged or
      transiently empty state. Pending bar/settings still update, and
@@ -6658,10 +6696,10 @@ function openRecordMenu(r){
   sheet.querySelector("#rmEdit").onclick=()=>{ closeSheet(); openEdit(r); };
   sheet.querySelector("#rmShare").onclick=()=>{ closeSheet(); shareRecords([r]); };
   const del=sheet.querySelector("#rmDelete");
-  if(del) del.onclick=()=>{
+  if(del) del.onclick=async ()=>{
     closeSheet();
     if(!canDeleteRecord(r)){ toast(t("onlyOwnDelete")); return; }
-    if(!confirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}))) return;
+    if(!(await appConfirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))) return;
     const stored=S.records.find(x=>x.uuid===r.uuid);
     if(stored) trashRecord(stored);
     markPendingSync(); saveState(); renderAll();
@@ -7073,10 +7111,13 @@ function openQrDialog(r){
 }
 
 /* ---------------- 照片大图 ---------------- */
-let viewerRec=null, viewerIdx=0;
+let viewerRec=null, viewerIdx=0, viewerSingle=false;
 async function viewerShow(){
   const r=viewerRec, ids=parseArr(r.photoDriveIdsJson), photos=parseArr(r.photosJson);
   $("viewerCount").textContent=(viewerIdx+1)+" / "+photoCount(r);
+  $("viewerPrev").style.opacity=viewerIdx>0?"1":"0.35";
+  $("viewerNext").style.opacity=viewerIdx<photoCount(r)-1?"1":"0.35";
+  $("viewer").querySelector(".bar").style.display=viewerSingle?"none":"";
   const img=$("viewerImg"); img.removeAttribute("src");
   try{
     const peekUrl = ids[viewerIdx] ? drivePhotoCache.peek(ids[viewerIdx]) : "";
@@ -7089,7 +7130,7 @@ async function viewerShow(){
     } else toast(t("photoNotInDrive"));
   }catch(e){ toast(t("photoDownloadFailNet")); }
 }
-function openViewer(r,idx){ viewerRec=r; viewerIdx=idx; $("viewer").classList.add("on"); $("viewer").setAttribute("aria-hidden","false"); updateScrollLock(); viewerShow(); }
+function openViewer(r,idx,single=false){ viewerRec=r; viewerIdx=idx; viewerSingle=!!single; $("viewer").classList.add("on"); $("viewer").setAttribute("aria-hidden","false"); updateScrollLock(); viewerShow(); }
 function closeViewer(){ $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); }
 $("viewerClose").onclick=closeViewer;
 $("viewer").onclick=e=>{ if(e.target===$("viewer")) closeViewer(); };
@@ -7111,8 +7152,18 @@ function healOverlays(){
   }
   updateScrollLock();
 }
-$("viewerPrev").onclick=()=>{ viewerIdx=(viewerIdx-1+photoCount(viewerRec))%photoCount(viewerRec); viewerShow(); };
-$("viewerNext").onclick=()=>{ viewerIdx=(viewerIdx+1)%photoCount(viewerRec); viewerShow(); };
+/* cache131 与 App 一致：到端不循环（按钮变淡），左右滑动切图 */
+$("viewerPrev").onclick=()=>{ if(viewerIdx>0){ viewerIdx--; viewerShow(); } };
+$("viewerNext").onclick=()=>{ if(viewerIdx<photoCount(viewerRec)-1){ viewerIdx++; viewerShow(); } };
+let viewerTouchX=null;
+$("viewerImg").addEventListener("touchstart",e=>{
+  viewerTouchX=e.changedTouches[0].clientX; },{passive:true});
+$("viewerImg").addEventListener("touchend",e=>{
+  if(viewerTouchX===null || viewerSingle) return;
+  const dx=e.changedTouches[0].clientX-viewerTouchX; viewerTouchX=null;
+  if(dx<-80 && viewerIdx<photoCount(viewerRec)-1){ viewerIdx++; viewerShow(); }
+  else if(dx>80 && viewerIdx>0){ viewerIdx--; viewerShow(); }
+},{passive:true});
 
 /* ---------------- 新增 / 编辑 ---------------- */
 function historyValues(key){
@@ -7145,10 +7196,10 @@ function isEditDirty(){
   if(editingNoteId) return true;
   return snapshotEdit(editing)!==(editing._baseSnapshot||"");
 }
-function confirmLeaveEdit(){
+async function confirmLeaveEdit(){
   if(!editing || !$("pageEdit").classList.contains("on")) return true;
   if(!isEditDirty()) return true;
-  return confirm(t("leaveUnsavedConfirm"));
+  return appConfirm(t("leaveUnsavedConfirm"),{danger:true,okLabel:t("confirmLeave")});
 }
 function openEdit(existing){
   if(existing) markAppendNotesSeen(existing);
@@ -7331,15 +7382,10 @@ function renderAppendNotes(){
   const notes=visibleAppendNotes(editing);
   box.innerHTML = notes.length ? notes.map(n=>{
     const own=isOwnNote(n);
+    const edited=(n.updatedAt&&n.createdAt&&n.updatedAt>n.createdAt)
+      ? " · "+t("noteEdited") : "";
     const head='<div class="an-head"><b>'+esc(n.authorName||n.authorEmail||"")+'</b>'
-      +" · "+esc(fmtNoteTime(n.createdAt||n.updatedAt))+"</div>";
-    if(own && editingNoteId===n.id)
-      return '<div class="append-note own" data-note="'+esc(n.id)+'">'
-        +'<div class="an-top">'+head
-        +'<div class="an-btns"><button type="button" class="an-btn an-save" data-an-save="'+esc(n.id)+'">'
-        +esc(t("save"))+'</button><button type="button" class="an-btn" data-an-cancel="1">'
-        +esc(t("cancel"))+"</button></div></div>"
-        +'<textarea class="field" id="anEditText" maxlength="2000">'+esc(n.text)+"</textarea></div>";
+      +" · "+esc(fmtNoteTime(n.createdAt||n.updatedAt))+esc(edited)+"</div>";
     return '<div class="append-note'+(own?' own':'')+'" data-note="'+esc(n.id)+'">'
       +'<div class="an-top">'+head
       +(own ? '<div class="an-btns"><button type="button" class="an-btn" data-an-edit="'+esc(n.id)+'">'
@@ -7347,22 +7393,40 @@ function renderAppendNotes(){
         +esc(t("deleteNote"))+"</button></div>" : "")
       +'</div><div class="an-text">'+esc(n.text)+"</div></div>";
   }).join("") : '<span class="small">'+esc(t("noAppendNotes"))+"</span>";
+  /* cache131 与 App 一致：编辑 Note 走 dialog，maxlength 1000 */
   box.querySelectorAll("[data-an-edit]").forEach(b=>b.onclick=()=>{
-    editingNoteId=b.dataset.anEdit; renderAppendNotes();
-    const ta=$("anEditText"); if(ta) ta.focus(); });
-  box.querySelectorAll("[data-an-cancel]").forEach(b=>b.onclick=()=>{
-    editingNoteId=""; renderAppendNotes(); });
-  box.querySelectorAll("[data-an-save]").forEach(b=>b.onclick=()=>{
-    const ta=$("anEditText"), text=ta?ta.value.trim():"";
-    if(!text){ toast(t("noteEmpty")); return; }
-    const all=parseAppendNotes(editing.appendNotesJson);
-    const n=all.find(x=>x.id===b.dataset.anSave);
-    if(n && isOwnNote(n)){ n.text=text.slice(0,2000); n.updatedAt=Date.now();
-      editing.appendNotesJson=JSON.stringify(all); persistAppendNotes(); }
-    editingNoteId=""; editing._baseSnapshot=snapshotEdit(editing);
-    renderAppendNotes(); syncNoteAndReport(); });
-  box.querySelectorAll("[data-an-del]").forEach(b=>b.onclick=()=>{
-    if(!confirm(t("confirmDeleteNote"))) return;
+    const n=visibleAppendNotes(editing).find(x=>x.id===b.dataset.anEdit);
+    if(!n || !isOwnNote(n)) return;
+    editingNoteId=n.id;
+    const sheet=openSheet("<h3>"+esc(t("editNoteTitle"))+"</h3>"
+      +'<textarea class="field" id="anEditText" maxlength="1000">'+esc(n.text)+"</textarea>"
+      +'<div class="char-count" id="anEditCount"></div>'
+      +'<div class="confirm-btns"><button type="button" class="btn white" id="anEditCancel">'
+      +esc(t("cancel"))+'</button><button type="button" class="btn" id="anEditSave">'
+      +esc(t("save"))+"</button></div>", false, "confirm-sheet");
+    const overlay=$("overlay"); overlay.classList.add("confirm-overlay");
+    const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove();
+    const ta=sheet.querySelector("#anEditText");
+    const cnt=sheet.querySelector("#anEditCount");
+    const upd=()=>{ cnt.textContent=ta.value.length+"/1000"; };
+    ta.addEventListener("input",upd); upd(); ta.focus();
+    const finish=()=>{ overlay.classList.remove("confirm-overlay");
+      overlay.onclick=null; editingNoteId=""; closeSheet(); };
+    sheet.querySelector("#anEditCancel").onclick=finish;
+    overlay.onclick=e=>{ if(e.target===overlay) finish(); };
+    sheet.querySelector("#anEditSave").onclick=()=>{
+      const text=ta.value.trim();
+      if(!text){ toast(t("noteEmpty")); return; }
+      const all=parseAppendNotes(editing.appendNotesJson);
+      const target=all.find(x=>x.id===n.id);
+      if(target && isOwnNote(target)){ target.text=text.slice(0,1000);
+        target.updatedAt=Date.now();
+        editing.appendNotesJson=JSON.stringify(all); persistAppendNotes(); }
+      editing._baseSnapshot=snapshotEdit(editing);
+      finish(); renderAppendNotes(); syncNoteAndReport(); };
+  });
+  box.querySelectorAll("[data-an-del]").forEach(b=>b.onclick=async ()=>{
+    if(!(await appConfirm(t("confirmDeleteNote"),{danger:true}))) return;
     const all=parseAppendNotes(editing.appendNotesJson);
     const n=all.find(x=>x.id===b.dataset.anDel);
     if(n && isOwnNote(n)){ n.deleted=true; n.updatedAt=Date.now();
@@ -7520,13 +7584,17 @@ function prefillEditItemsFromModel(){
 function dateFieldHtml(id,val){
   return '<div class="datefield"><span class="date-display'+(val?"":" is-empty")+'">'
     +esc(val||t("pickDate"))+'</span>'
-    +'<input class="date-native" id="'+id+'" type="date" value="'+esc(val||"")+'" aria-label="'+esc(t("pickDate"))+'"></div>';
+    +'<input class="date-native" id="'+id+'" type="date" value="'+esc(val||"")+'" aria-label="'+esc(t("pickDate"))+'">'
+    +'<button type="button" class="dateclear" data-dateclear="'+id+'" aria-label="'+esc(t("clearDate"))+'"'
+    +(val?"":' style="display:none"')+'>✕</button></div>';
 }
 function wireDateField(input){
   if(!input) return;
   const wrap=input.closest(".datefield"), disp=wrap&&wrap.querySelector(".date-display");
+  const clearBtn=wrap&&wrap.querySelector(".dateclear");
   const sync=()=>{ if(disp){ disp.textContent=input.value||t("pickDate");
-    disp.classList.toggle("is-empty",!input.value); } };
+      disp.classList.toggle("is-empty",!input.value); }
+    if(clearBtn) clearBtn.style.display=input.value?"":"none"; };
   input.addEventListener("input",sync);
   input.addEventListener("change",sync);
   const clear=e=>{ if(!input.value) return; e.preventDefault();
@@ -7535,6 +7603,8 @@ function wireDateField(input){
     input.dispatchEvent(new Event("change",{bubbles:true})); };
   wrap.addEventListener("contextmenu",clear);
   wrap.addEventListener("dblclick",clear);
+  if(clearBtn) clearBtn.addEventListener("click",e=>{
+    e.preventDefault(); e.stopPropagation(); clear(e); });
   wrap.addEventListener("click",()=>{
     if(input.disabled) return;
     try{ if(input.showPicker){ input.showPicker(); return; } }catch(e){}
@@ -7563,9 +7633,11 @@ function renderEdit(isExisting){
     +fieldBlock(t("priorityFull"), prioChips)
     +fieldBlock(t("statusFull"), chipsHtml("status",STATUSES,r.status))
     +'<div id="returnBox" style="display:'+(r.status==="returned"?"block":"none")+'">'
-    +fieldBlock(t("returnDate"), dateFieldHtml("eReturnDate",r.returnDate))
-    +fieldBlock(t("returnCourier"), '<input class="field" id="eReturnCourier" maxlength="80" autocomplete="off" value="'+esc(r.returnCourier)+'">')
-    +'</div></div></section>'
+    +'<div class="ed-field daterow">'
+    +'<div class="datecol"><label class="f">'+esc(t("returnDate"))+'</label>'+dateFieldHtml("eReturnDate",r.returnDate)+'</div>'
+    +'<div class="datecol"><label class="f">'+esc(t("returnCourier"))+'</label>'
+    +'<input class="field" id="eReturnCourier" maxlength="80" autocomplete="off" value="'+esc(r.returnCourier)+'"></div>'
+    +'</div></div></div></section>'
     +'<section class="v311-sec">'
     +'<div class="v311-sech">'+esc(t("secPhotos"))+'</div>'
     +'<div class="v311-seccard">'
@@ -7680,8 +7752,13 @@ function renderEdit(isExisting){
     box.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
       box.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));
       ch.classList.add("sel");
-      if(box.dataset.chips==="status")
+      if(box.dataset.chips==="status"){
         $("returnBox").style.display = ch.dataset.v==="returned" ? "block" : "none";
+        if(ch.dataset.v==="returned"){
+          const rd=$("eReturnDate");
+          if(rd && !rd.value){ rd.value=todayStr();
+            rd.dispatchEvent(new Event("input",{bubbles:true}));
+            rd.dispatchEvent(new Event("change",{bubbles:true})); } } }
       if(box.dataset.chips==="method" && $("courierBox"))
         $("courierBox").style.display = ch.dataset.v==="self" ? "none" : "block";
     });
@@ -7691,21 +7768,21 @@ function renderEdit(isExisting){
   if($("eAppendAdd")) $("eAppendAdd").onclick=addAppendNote;
   if($("eAddPhoto")) $("eAddPhoto").onclick=()=>$("photoInput").click();
   if($("eCameraPhoto")) $("eCameraPhoto").onclick=()=>$("photoCameraInput").click();
-  const leaveEdit=()=>{ if(!confirmLeaveEdit()) return; editing=null; showPage("list"); renderList(); };
+  const leaveEdit=async ()=>{ if(!(await confirmLeaveEdit())) return; editing=null; showPage("list"); renderList(); };
   $("eBack").onclick=leaveEdit;
   if($("eCancelTop")) $("eCancelTop").onclick=leaveEdit;
   if($("eBackTop")) $("eBackTop").onclick=leaveEdit;
   $("eSave").onclick=saveEdit;
   if(isExisting){
     const savedVersion=()=>S.records.find(x=>x.uuid===editing.uuid) || editing;
-    const guardUnsaved=fn=>()=>{ if(isEditDirty() && !confirm(t("unsavedShareConfirm"))) return; fn(savedVersion()); };
+    const guardUnsaved=fn=>()=>{ if(isEditDirty()){ toast(t("saveFirstSharePrint")); return; } fn(savedVersion()); };
     $("eShare").onclick=guardUnsaved(r=>shareRecords([r]));
     $("ePrint").onclick=guardUnsaved(r=>printDetail(r));
   }else{
     const needSave=()=>toast(t("saveFirstSharePrint"));
     $("eShare").onclick=needSave; $("ePrint").onclick=needSave;
   }
-  const qrGuard=fn=>()=>{ if(isExisting && isEditDirty() && !confirm(t("unsavedShareConfirm"))) return; fn(); };
+  const qrGuard=fn=>()=>{ if(!isExisting || isEditDirty()){ toast(t("saveFirstSharePrint")); return; } fn(); };
   if($("eShareQr")) $("eShareQr").onclick=qrGuard(()=>shareQr(editing));
   if($("ePrintQr")) $("ePrintQr").onclick=qrGuard(()=>printQrLabels([editing]));
   if($("eQr")){ $("eQr").onclick=()=>openQrPopup(editing);
@@ -7782,7 +7859,7 @@ async function renderEditPhotos(readOnly){
         const url=await pendingPhotoUrl(photos[i].slice(12));
         if(url) img.src=url; }
     }catch(e){ logErr("ignored error",e); }
-    img.onclick=()=>openViewer(editing,i);
+    img.onclick=()=>openViewer(editing,i,true); // 编辑页单图（App openPhoto 单张）
   });
   box.querySelectorAll("[data-del]").forEach(btn=>btn.onclick=()=>removePhoto(Number(btn.dataset.del)));
 }
@@ -7894,11 +7971,15 @@ async function handlePhotoFilesChange(e){
   if(!editing || !files.length) return;
   const photos=parseArr(editing.photosJson), names=parseArr(editing.photoDriveNamesJson),
         ids=parseArr(editing.photoDriveIdsJson);
-  const keys=await mapPool(files, 3, async f=>{
-    const key=newUuid();
-    await idbPut(key, await normalizePhotoOrientation(f));
-    return key;
-  });
+  let keys;
+  try{
+    keys=await mapPool(files, 3, async f=>{
+      const key=newUuid();
+      await idbPut(key, await normalizePhotoOrientation(f));
+      return key;
+    });
+  }catch(err){ logErr("photo add failed",err);
+    toast(t("photoAddFail",{reason:errText(err)})); return; }
   for(const key of keys){
     photos.push("web-pending:"+key); names.push(""); ids.push("");
   }
@@ -7929,7 +8010,7 @@ function removePhoto(i){
   toast(t("photoRemovedOnSave"));
 }
 let savingEdit=false;
-function saveEdit(){
+async function saveEdit(){
   if(savingEdit || !editing) return;
   const existing=S.records.find(x=>x.uuid===editing.uuid);
   if(existing && !canEditRecord(existing)){
@@ -7942,15 +8023,16 @@ function saveEdit(){
   }
   const r=collectEdit();
   if(!r.sender && !r.model){ toast(t("senderOrModel")); return; }
+  if(r.status==="returned" && !r.returnDate){ toast(t("returnDateRequired")); return; }
   if(!requireIdentity(()=>saveEdit())) return;
   const dw=dateWarningDetail(r);
-  if(dw && !confirm(t("dateWarn",{detail:dw}))) return;
+  if(dw && !(await appConfirm(t("dateWarn",{detail:dw})))) return;
   if(existing && editing._baseUpdatedAt!==undefined
      && (existing.updatedAt||0)!==editing._baseUpdatedAt){
     // Auto-sync brought a newer version while editing: never silently
     // overwrite it. Append Notes are merged either way.
     r.appendNotesJson=mergeAppendNotesJson(existing.appendNotesJson, r.appendNotesJson);
-    if(!confirm(t("recordChangedConfirm"))) return;
+    if(!(await appConfirm(t("recordChangedConfirm")))) return;
   }
   savingEdit=true;
   const btn=$("eSave"); if(btn) btn.disabled=true;
@@ -7990,10 +8072,10 @@ function tombstoneRecord(r, now){
 function trashRecord(r, now){
   r.deleted=true; r.deletedAt=now||Date.now(); r.updatedAt=r.deletedAt;
 }
-function deleteEdit(){
+async function deleteEdit(){
   const r=editing;
   if(!canDeleteRecord(r)){ toast(t("onlyOwnDelete")); return; }
-  if(!confirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}))) return;
+  if(!(await appConfirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))) return;
   const stored=S.records.find(x=>x.uuid===r.uuid);
   if(stored) trashRecord(stored);
   markPendingSync(); editing=null;
@@ -8002,14 +8084,14 @@ function deleteEdit(){
   if(isLoggedIn()) syncNow(false);
 }
 let deletingSelected=false;
-function deleteSelected(){
+async function deleteSelected(){
   if(deletingSelected) return;
   const all=S.records.filter(r=>selectedUuids.has(r.uuid) && !isTrashed(r));
   if(!all.length) return;
   const targets=all.filter(r=>canDeleteRecord(r));
   const skipped=all.length-targets.length;
   if(!targets.length){ toast(t("onlyOwnSkipped",{m:skipped})); return; }
-  if(!confirm(t("confirmDeleteSelected",{n:targets.length}))) return;
+  if(!(await appConfirm(t("confirmDeleteSelected",{n:targets.length}),{danger:true}))) return;
   deletingSelected=true;
   const now=Date.now();
   for(const r of targets) trashRecord(r, now);
@@ -8068,11 +8150,11 @@ function openTrash(){
   return sheet;
 }
 let emptyingTrash=false;
-function emptyTrash(){
+async function emptyTrash(){
   if(emptyingTrash) return;
   const targets=trashedRecords().filter(r=>canDeleteRecord(r));
   if(!targets.length){ toast(t("emptyTrashNone")); return; }
-  if(!confirm(t("confirmEmptyTrash",{n:targets.length}))) return;
+  if(!(await appConfirm(t("confirmEmptyTrash",{n:targets.length}),{danger:true}))){ openTrash(); return; }
   emptyingTrash=true;
   try{
     const now=Date.now();
@@ -8092,11 +8174,11 @@ function restoreRecord(uuid){
   toast(t("restoredRecord"));
   if(isLoggedIn()) syncNow(false);
 }
-function permanentDeleteRecord(uuid){
+async function permanentDeleteRecord(uuid){
   const r=S.records.find(x=>x.uuid===uuid && isTrashed(x));
   if(!r || !canDeleteRecord(r)) return;
-  if(!confirm(t("confirmPermanentDelete",
-      {who:(r.sender||r.model),no:trackingDisplay(r)}))) return;
+  if(!(await appConfirm(t("confirmPermanentDelete",
+      {who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))){ openTrash(); return; }
   tombstoneRecord(r);
   S.records=S.records.filter(x=>x.uuid!==r.uuid);
   markPendingSync(); saveState(); renderAll(); openTrash();
@@ -8292,53 +8374,6 @@ function fmtSyncTime(ms){
   return String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")
     +" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
-/* i风格设置搜索：按行文字过滤，空了的分组（标题+卡）一起藏；
-   账号卡和搜索框本身不过滤。切到 P风格时清空搜索恢复全部。 */
-let settingsSearchQuery="";
-const SETTINGS_SEARCH_ALIASES=[
-  ["风格","主题","style","theme","经典风","简洁风","classic","simple"],
-  ["急件通知","通知","urgent","notification","notifications","通知时间","上班时间","work hours"],
-  ["google drive","drive","同步","sync","登录","sign in","logout","退出"],
-  ["用户管理","user management","users","移除","remove"],
-  ["备份","backup","导出","export","导入","import","每天自动备份","daily"],
-  ["垃圾桶","trash","还原","restore"],
-  ["关于","about","主屏幕","主画面","桌面","home screen","desktop","iphone","加入"],
-  ["用户名","username","账号","account"],
-  ["保持屏幕常亮","常亮","screen","wake lock","keep screen on"]
-];
-function filterSettingsRows(q){
-  q=String(q||"").trim().toLowerCase();
-  const root=document.querySelector("#pageSettings .settings");
-  if(!root) return;
-  const aliasGroup=q ? SETTINGS_SEARCH_ALIASES.find(g=>g.some(a=>a.includes(q)||q.includes(a))) : null;
-  const matches=hay=>!q || hay.includes(q)
-    || (aliasGroup && aliasGroup.some(a=>hay.includes(a)));
-  let heading=null;
-  for(const el of [...root.children]){
-    if(el.classList.contains("set-h")){ heading=el; continue; }
-    if(el.dataset && el.dataset.nofilter) continue;
-    if(!el.classList.contains("mix-card")) continue;
-    const rows=[...el.children].filter(c=>
-      c.classList.contains("mix-row") || c.classList.contains("mix-rowbtn")
-      || c.classList.contains("user-row") || c.classList.contains("set-timerow"));
-    let any=false;
-    for(const rowEl of rows){
-      const hay=(rowEl.textContent+" "+(rowEl.dataset.search||"")).toLowerCase();
-      const show=matches(hay);
-      rowEl.style.display=show?"":"none";
-      if(show) any=true;
-    }
-    if(!rows.length) any=matches(el.textContent.toLowerCase());
-    el.style.display=any?"":"none";
-    if(heading) heading.style.display=any?"":"none";
-    heading=null;
-  }
-}
-function clearSettingsSearch(){
-  settingsSearchQuery="";
-  const i=$("setSearch"); if(i) i.value="";
-  filterSettingsRows("");
-}
 /* Settings: same sections/order as Android, bilingual; v2.1 Mixue cards/rows.
    cache70: rebuild only when something shown actually changed (the
    15-second sync used to rebuild the whole page + reload the user
@@ -8350,7 +8385,7 @@ function settingsRenderKey(){
     S.email||"",S.username||"",!!S.usernameCreated,fmtSyncTime(S.lastSyncAt),
     trashedRecords().length,urgentNotifyEnabled(),notifyWindowMode(),
     notifyWindowStart(),notifyWindowEnd(),notifyPermissionState(),
-    installSurface(),dailyBackupState(),dailyBackupSubtitle(),
+    dailyBackupState(),dailyBackupSubtitle(),
     JSON.stringify(S.users||{}),wakeLockEnabled(),
     autoShareFailureText()]);
 }
@@ -8399,13 +8434,6 @@ function renderSettings(force){
   +'<div class="account-email">'+esc(S.email || t("notLoggedIn"))+'</div></div>'
   +'<button type="button" class="set-nametext" id="nameBtn"><span>'+esc(S.usernameCreated?t("changeUsername"):t("createUsername"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
   +'</div></div>'
-  +'<div class="set-search v97-hidden" data-nofilter="1" hidden>'
-  +'<span class="searchic" aria-hidden="true">'+SVG_IC.search+'</span>'
-  +'<input class="set-search-input" id="setSearch" maxlength="80"'
-  +' placeholder="'+esc(t("searchSettings"))+'" autocomplete="off"'
-  +' value="'+esc(settingsSearchQuery)+'">'
-  +'<button type="button" class="setsearchclear" id="setSearchClear" aria-label="'+esc(t("clear"))+'"'
-  +' style="display:'+(settingsSearchQuery?"":"none")+'">✕</button></div>'
   +'<div class="set-h">'+esc(t("themeStyle"))+'</div>'
   +'<div class="mix-card"><div class="mix-row set-segrow">'+
       '<div class="ios-seg theme-seg v311-theme-seg" role="group" aria-label="'+esc(t("themeStyle"))+'">'
@@ -8414,7 +8442,7 @@ function renderSettings(force){
       +'<button type="button" data-theme-btn="gallery">'+esc(t("themeGallery"))+'</button></div>'
       +'</div></div>'
   +'<div class="mix-card set-urgency-card">'
-  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.bell+'</span>'
+  +'<div class="mix-row switch-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.bell+'</span>'
   +'<div class="mix-main"><div class="mix-label">'+esc(t("urgentNotifyTitle"))+'</div></div>'
   +'<button type="button" class="ios-switch'+(notifyOn?" on":"")+'" id="notifyToggle"'
   +' role="switch" aria-checked="'+notifyOn+'" aria-label="'+esc(t("urgentNotifyTitle"))+'"></button></div>'
@@ -8426,18 +8454,18 @@ function renderSettings(force){
   +'<button type="button" id="notifyWindowWork" class="'+(winMode==="work"?"sel":"")+'"'
   +' aria-pressed="'+(winMode==="work")+'">'+esc(t("notifyWorkHours"))+'</button></div></div>'
   +(winMode==="work"
-    ? '<div class="mix-timerow set-timerow">'
-      +'<label class="mix-time"><span>'+esc(t("notifyStart"))+'</span>'
-      +'<input class="field" type="time" id="notifyStart" value="'+esc(notifyWindowStart())+'"></label>'
-      +'<span class="mix-time-sep" aria-hidden="true">–</span>'
-      +'<label class="mix-time"><span>'+esc(t("notifyEnd"))+'</span>'
-      +'<input class="field" type="time" id="notifyEnd" value="'+esc(notifyWindowEnd())+'"></label>'
-      +'</div>'
+    ? '<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
+      +'<div class="mix-main"><div class="mix-label">'+esc(t("notifyStart"))+'</div></div>'
+      +'<input class="field notify-time" type="time" id="notifyStart" value="'+esc(notifyWindowStart())+'" aria-label="'+esc(t("notifyStart"))+'">'
+      +'<span class="mix-chev" aria-hidden="true">›</span></div>'
+      +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
+      +'<div class="mix-main"><div class="mix-label">'+esc(t("notifyEnd"))+'</div></div>'
+      +'<input class="field notify-time" type="time" id="notifyEnd" value="'+esc(notifyWindowEnd())+'" aria-label="'+esc(t("notifyEnd"))+'">'
+      +'<span class="mix-chev" aria-hidden="true">›</span></div>'
     : "")
-  
   +'</div>'
-  +'<div class="set-h v97-hidden" hidden>'+esc(t("keepScreenOn"))+'</div>'
-  +'<div class="mix-card v97-hidden" hidden><div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.sun+'</span>'
+  +'<div class="set-h">'+esc(t("keepScreenOn"))+'</div>'
+  +'<div class="mix-card"><div class="mix-row switch-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.sun+'</span>'
   +'<div class="mix-main"><div class="mix-label">'+esc(t("keepScreenOn"))+'</div></div>'
   +'<button type="button" class="ios-switch'+(wakeLockEnabled()?" on":"")+'" id="wakeLockToggle"'
   +' role="switch" aria-checked="'+wakeLockEnabled()+'" aria-label="'+esc(t("keepScreenOn"))+'"></button></div></div>'
@@ -8445,12 +8473,10 @@ function renderSettings(force){
   +'<div class="mix-card">'
   +'<button type="button" class="mix-rowbtn" id="exportBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.upload+'</span>'
   +'<span class="mix-rowbtn-label">'+esc(t("backupExport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
-  +(isOwnerLoggedIn()
-    ? '<button type="button" class="mix-rowbtn" id="importBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.download+'</span>'
-      +'<span class="mix-rowbtn-label">'+esc(t("backupImport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
-      +'<input type="file" id="importFile" accept="application/json,.json" hidden>'
-    : "")
-  +'<div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
+  +'<button type="button" class="mix-rowbtn" id="importBtn"><span class="mix-ic" aria-hidden="true">'+SVG_IC.download+'</span>'
+  +'<span class="mix-rowbtn-label">'+esc(t("backupImport"))+'</span><span class="mix-chev" aria-hidden="true">›</span></button>'
+  +'<input type="file" id="importFile" accept="application/json,.json" hidden>' 
+  +'<div class="mix-row switch-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.clock+'</span>'
   +'<div class="mix-main"><div class="mix-label">'+esc(t("dailyBackup"))+'</div>'
   +'<div class="set-sub">'+esc(dailyBackupSubtitle())+'</div></div>'
   +'<button type="button" class="ios-switch'+(dailyBackupState().enabled?" on":"")+'" id="dailyBackupToggle"'
@@ -8476,26 +8502,19 @@ function renderSettings(force){
     ? '<div class="set-h">'+esc(t("userMgmt"))+'</div>'
       +'<div class="mix-card" id="userMgmtList"></div>'
     : "")
-  /* v99: 设置页底部「加入主屏幕」与「关于」已按 Android v3.11 去掉，设置页在「用户管理」后结束 */
+  +'<div class="set-h">'+esc(t("aboutTitle"))+'</div>'
+  +'<div class="mix-card"><div class="mix-row"><span class="mix-ic" aria-hidden="true">'+SVG_IC.info+'</span>'
+  +'<div class="mix-main"><div class="mix-label">'+esc(t("aboutBody",{version:APP_VERSION}))+'</div></div></div></div>'
   +'</div>';
   if($("settingsBackBtn")) $("settingsBackBtn").onclick=()=>{ showPage("list"); renderList(); };
   document.querySelectorAll("[data-theme-btn]").forEach(b=>
     b.onclick=()=>setTheme(b.dataset.themeBtn));
   applyTheme();
-  const setSearch=$("setSearch");
-  if(setSearch){ setSearch.addEventListener("input",()=>{
-      settingsSearchQuery=setSearch.value;
-      const cb=$("setSearchClear"); if(cb) cb.style.display=setSearch.value?"":"none";
-      filterSettingsRows(setSearch.value); });
-    if(settingsSearchQuery) filterSettingsRows(settingsSearchQuery); }
-  const setSearchClear=$("setSearchClear");
-  if(setSearchClear) setSearchClear.onclick=()=>{ clearSettingsSearch();
-    setSearchClear.style.display="none"; if(setSearch) setSearch.focus(); };
   document.querySelectorAll("#pageSettings .mix-ic").forEach((el,i)=>
     el.classList.add("ic-c"+(i%6)));
   $("notifyToggle").onclick=()=>setUrgentNotify(!urgentNotifyEnabled());
   const wlt=$("wakeLockToggle");
-  if(wlt) wlt.onclick=()=>{ setWakeLockEnabled(!wakeLockEnabled()); renderSettings(); };
+  if(wlt) wlt.onclick=async ()=>{ await setWakeLockEnabled(!wakeLockEnabled()); lastSettingsKey=""; renderSettings(); };
   $("notifyWindowAll").onclick=()=>{ setNotifyWindow("all"); renderSettings();
     checkUrgentNotifications().catch(e=>logErr("ignored error",e)); };
   $("notifyWindowWork").onclick=()=>{ setNotifyWindow("work"); renderSettings();
@@ -8508,13 +8527,12 @@ function renderSettings(force){
   const lb=$("loginBtn"); if(lb) lb.onclick=e=>login(e.currentTarget);
   const lo=$("logoutBtn"); if(lo) lo.onclick=logout;
   const sb=$("syncBtn"); if(sb){ sb.onclick=()=>syncNow(); renderSettingsSyncBtn(); }
-  const ib=$("installBtnSettings"); if(ib) ib.onclick=()=>promptInstall();
   $("nameBtn").onclick=()=>promptUsername(()=>{ renderAll(); if(isLoggedIn()) syncNow(false); });
   $("trashBtn").onclick=openTrash;
   $("exportBtn").onclick=exportBackup;
   const fileInput=$("importFile");
   if(fileInput && $("importBtn")){
-    $("importBtn").onclick=()=>fileInput.click();
+    $("importBtn").onclick=()=>{ if(!isOwnerLoggedIn()){ toast(t("importOwnerOnly")); return; } fileInput.click(); };
     fileInput.onchange=()=>{ const f=fileInput.files&&fileInput.files[0];
       fileInput.value=""; if(f) importBackupFile(f); };
   }
@@ -8528,15 +8546,15 @@ function renderSettings(force){
 }
 async function loadUserMgmt(){
   const box=$("userMgmtList"); if(!box) return;
-  let perms=null, folderId="";
+  let perms=null, folderId="", loadErr=null;
   try{
     folderId=await ensureSharedFolder();
     perms=await listFolderPermissions(folderId);
-  }catch(e){ perms=null; }
+  }catch(e){ perms=null; loadErr=e; }
   const box2=$("userMgmtList"); if(!box2) return;
   if(!perms){
     box2.innerHTML='<div class="user-row"><div class="user-main">'
-      +'<div class="user-email">'+esc(t("loadUsersFail"))+"</div></div></div>";
+      +'<div class="user-email">'+esc(t("loadUsersFail",{reason:errText(loadErr)}))+"</div></div></div>";
     return;
   }
   const others=perms.filter(x=>x.type==="user" && x.emailAddress
@@ -8562,13 +8580,13 @@ async function loadUserMgmt(){
       const email=String(perm.emailAddress);
       const name=(S.users||{})[email.toLowerCase()]||perm.displayName||"";
       if(btn.disabled) return;
-      if(!confirm(t("confirmRemoveUser",{who:name?name+" ("+email+")":email}))) return;
+      if(!(await appConfirm(t("confirmRemoveUser",{who:name?name+" ("+email+")":email}),{danger:true}))) return;
       btn.disabled=true;
       try{
         await removeFolderUser(folderId, perm);
         toast(t("removedUser",{email}));
         syncNow(false); loadUserMgmt();
-      }catch(e){ btn.disabled=false; toast(t("removeUserFail")); }
+      }catch(e){ btn.disabled=false; toast(t("removeUserFail",{reason:errText(e)})); }
     };
   });
 }
@@ -8591,7 +8609,7 @@ function exportBackup(){
     downloadBlob(new Blob([json],{type:"application/json"}),
       "叉车记录备份-"+todayStr()+".json");
     toast(t("backupExportOk"));
-  }catch(e){ toast(t("pdfFailed")); }
+  }catch(e){ toast(t("backupExportFail",{reason:errText(e)})); }
   finally{ setTimeout(()=>{ exportingBackup=false; },800); }
 }
 let importingBackup=false;
@@ -8601,11 +8619,12 @@ async function importBackupFile(file){
   importingBackup=true;
   try{
     let parsed=null;
-    try{ parsed=parseShared(await file.text()); }catch(e){ parsed=null; }
-    if(!parsed){ toast(t("importFailed")); return; }
+    let importErr=null;
+    try{ parsed=parseShared(await file.text()); }catch(e){ parsed=null; importErr=e; }
+    if(!parsed){ toast(t("importFailed")+(importErr?"（"+errText(importErr)+"）":"")); return; }
     if(!parsed.intakes.length){ toast(t("backupImportEmpty")); return; }
-    if(!confirm(t("confirmImportTitle")+"\n"+t("confirmImportMsg")
-        +"\n\n"+t("backupContains",{n:parsed.intakes.length}))) return;
+    if(!(await appConfirm(t("confirmImportTitle")+"\n"+t("confirmImportMsg")
+        +"\n\n"+t("backupContains",{n:parsed.intakes.length})))) return;
     // Merge, never wholesale replace: permanently-deleted records stay
     // deleted, a newer local/other record is never silently overwritten,
     // and records absent from the backup are kept.
@@ -8734,7 +8753,7 @@ function promptUsername(after){
   attachClearButton(sheet.querySelector("#uName"));
   sheet.querySelector("#uCancel").onclick=closeSheet;
   let submitted=false;
-  sheet.querySelector("#uOk").onclick=()=>{
+  sheet.querySelector("#uOk").onclick=async ()=>{
     if(submitted) return;
     const nameInput=sheet.querySelector("#uName");
     const name=nameInput.value.trim();
@@ -8742,7 +8761,7 @@ function promptUsername(after){
       nameInput.style.boxShadow="0 0 0 2px rgba(211,47,47,.35)";
       nameInput.focus(); toast(t("enterUsername")); return; }
     if(usernameTakenByOther(name)){ toast(t("usernameTaken")); return; }
-    if(S.usernameCreated && name!==S.username && !confirm(t("renameWarn"))) return;
+    if(S.usernameCreated && name!==S.username && !(await appConfirm(t("renameWarn")))) return;
     submitted=true;
     applyUsername(name);
     closeSheet(); renderAll();
@@ -8809,7 +8828,7 @@ function listText(items){
 async function shareText(text){
   if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e.name==="AbortError") return; } }
   try{ await navigator.clipboard.writeText(text); toast(t("copied")); }
-  catch(e){ prompt(t("copyPrompt"), text); }
+  catch(e){ appCopyDialog(text); }
 }
 function shareRecords(items){ shareText(listText(items.filter(r=>!isTrashed(r)))); }
 async function shareQr(r){
@@ -8949,7 +8968,7 @@ function wrapPdfText(ctx, text, maxW, maxLines){
 }
 function listPdfPages(items){
   const margin=84, contentW=1190-margin*2, bottom=1684-margin;
-  const frac=[0.06,0.25,0.24,0.15,0.09,0.11,0.10];
+  const frac=[0.05,0.22,0.22,0.14,0.08,0.11,0.18]; // App SharePrint fractions
   const colW=frac.map(f=>Math.floor(contentW*f));
   colW[colW.length-1]+=contentW-colW.reduce((a,b)=>a+b,0);
   const headers=[t("colNo"),t("colTracking"),t("colSender"),t("colModel"),
@@ -9067,8 +9086,8 @@ function printGrid(items){
     +"</td><td>"+esc(r.sender||"—")+"</td><td>"+esc(r.model||"—")+"</td><td class='c'>"+esc(t("units",{n:r.quantity}))
     +"</td><td class='c'>"+esc(tv(r.status))+"</td><td class='c'>"+esc((r.receiveDate||r.sendDate||"")||"—")+"</td></tr>").join("");
   doPrint("<h2>"+esc(t("printListTitle")+" · "+printScopeText())+"</h2><p>"+esc(todayStr()+" · "+recordsCount(items.length))+"</p>"
-    +"<table><colgroup><col style='width:6%'><col style='width:26%'><col style='width:23%'><col style='width:15%'>"
-    +"<col style='width:8%'><col style='width:10%'><col style='width:12%'></colgroup>"
+    +"<table><colgroup><col style='width:5%'><col style='width:22%'><col style='width:22%'><col style='width:14%'>"
+    +"<col style='width:8%'><col style='width:11%'><col style='width:18%'></colgroup>"
     +"<thead><tr><th class='c'>"+esc(t("colNo"))+"</th><th>"+esc(t("colTracking"))+"</th><th>"+esc(t("colSender"))+"</th><th>"+esc(t("colModel"))+"</th>"
     +"<th class='c'>"+esc(t("colQty"))+"</th><th class='c'>"+esc(t("colStatus"))+"</th><th class='c'>"+esc(t("colReceived"))+"</th></tr></thead>"
     +"<tbody>"+rows+"</tbody></table>");
@@ -9109,16 +9128,17 @@ async function openScan(){
     +'<video id="scanVideo" playsinline autoplay muted></video>'
     +'<canvas id="scanCanvas" hidden></canvas>'
     +'<div class="scan-manual-row">'
-    +'<input class="field" id="scanManual" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+esc(t("manualSuffixPh"))+'">'
-    +'<button class="btn" id="scanGo">'+esc(t("findRecord"))+"</button></div>", true, "scansheet");
+    +'<div class="scan-manual-wrap"><span id="scanPrefix" aria-hidden="true">ORB-</span>'
+    +'<input class="field" id="scanManual" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="最后 4–6 位，或粘贴完整 ORB- 编号" aria-label="ORB- 编号"></div>'
+    +'<button class="btn" id="scanGo">'+esc(t("findRecord"))+"</button></div>"
+    +'<button type="button" class="btn white" id="scanRetry" style="display:none;margin-top:10px">'+esc(t("cameraRetry"))+"</button>", true, "scansheet");
   scanDone=false; // openSheet 里 stopScan 会置 true，必须在开弹窗之后重置
   const handleMatch=(code)=>{
     const c=String(code||"").trim().toUpperCase(); if(!c) return;
     const m=findScanMatch(c);
-    stopScan();
-    if(m.status==="active"){ closeSheet(); openEdit(m.records[0]); }
-    else if(m.status==="trash"){ closeSheet(); toast(t("inTrashScan",{code:c})); }
-    else if(m.status==="ambiguous"){
+    if(m.status==="active"){ stopScan(); closeSheet(); openEdit(m.records[0]); }
+    else if(m.status==="trash"){ toast(t("inTrashScan",{code:c})); scanDone=false; }
+    else if(m.status==="ambiguous"){ stopScan();
       const rows=m.records.map(r=>'<button type="button" class="mix-rowbtn" data-amb="'+esc(r.uuid)+'">'
         +'<span class="mix-rowbtn-label">'+esc((r.sender||r.model||t("noSender"))+" · "+trackingDisplay(r))
         +'</span><span class="mix-chev" aria-hidden="true">›</span></button>').join("");
@@ -9128,11 +9148,15 @@ async function openScan(){
         const r=S.records.find(x=>x.uuid===b.dataset.amb);
         closeSheet(); if(r) openEdit(r); });
     }
-    else { closeSheet(); toast(t("notFoundNo",{code:c})); }
+    else { toast(t("notFoundNo",{code:c})); scanDone=false; }
   };
+  let lastReported="", lastReportedAt=0;
   const go=code=>{
     const c=String(code||"").trim().toUpperCase(); if(!c || scanDone) return;
-    scanDone=true; // one result only, camera loop cannot re-fire
+    /* 同一个找不到/垃圾桶的码数秒内只报一次（App 同），之后可再扫别的码 */
+    if(c===lastReported && Date.now()-lastReportedAt<4000) return;
+    lastReported=c; lastReportedAt=Date.now();
+    scanDone=true;
     handleMatch(c);
   };
   const manualInput=sheet.querySelector("#scanManual");
@@ -9154,8 +9178,12 @@ async function openScan(){
   manualInput.addEventListener("keydown",e=>{ if(e.key==="Enter") goManual(); });
   const hint=sheet.querySelector("#scanHint");
   const video=sheet.querySelector("#scanVideo");
+  const retryBtn=sheet.querySelector("#scanRetry");
+  if(retryBtn) retryBtn.onclick=()=>{ retryBtn.style.display="none";
+    hint.textContent=t("scanHint"); openScan(); };
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    hint.textContent=t("cameraUnsupported"); return;
+    hint.textContent=t("cameraUnsupported");
+    if(retryBtn) retryBtn.style.display=""; return;
   }
   try{
     scanStream=await navigator.mediaDevices.getUserMedia({
@@ -9166,7 +9194,8 @@ async function openScan(){
     video.setAttribute("playsinline","");
     await video.play();
   }catch(e){
-    hint.textContent=t("cameraError");
+    hint.textContent=t("cameraError")+"（"+errText(e)+"）";
+    if(retryBtn) retryBtn.style.display="";
     return;
   }
   // 快路径：浏览器自带 BarcodeDetector（部分 Android/桌面）；iPhone 走下面的 jsQR
@@ -9310,13 +9339,6 @@ function onForeground(){
     renderPendingBar(); // red banner if expired / not logged in
     trySilentAuth(false); // Safari only; standalone returns false
   } }
-$("installBtn").onclick=()=>promptInstall();
-$("installDismiss").onclick=()=>{
-  // iPhone reminder: dismiss is remembered. Install button bar:
-  // session-only, the settings entry stays available.
-  if(installSurface()==="ios") dismissIosHomeReminder();
-  else { installBarDismissed=true; renderInstallBar(); }
-};
 window.addEventListener("online",()=>{ renderPendingBar();
   checkAuthExpiry();
   if(isLoggedIn()) syncNow(false);
@@ -9328,9 +9350,9 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("beforeunload",e=>{
   if(editing && $("pageEdit").classList.contains("on") && isEditDirty()){
     e.preventDefault(); e.returnValue=""; } });
-document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=async ()=>{
 const nav=b.dataset.nav;
-if(editing && $("pageEdit").classList.contains("on") && !confirmLeaveEdit()) return;
+if(editing && $("pageEdit").classList.contains("on") && !(await confirmLeaveEdit())) return;
 if(editing && $("pageEdit").classList.contains("on")) editing=null;
 closeSheet(); // 先关掉开着的弹窗（扫码会停相机），再去按的那一页，不用先按 ✕、不叠加
 if(nav!=="list" && selectMode){ selectMode=false; selectedUuids.clear(); }
@@ -9414,6 +9436,7 @@ function updateTopCount(){
   el.textContent = (String(n).padStart(2,"0")) + " " + label;
 }
 renderChrome();
+if(localDataCorrupt) toast(t("localDataCorrupt"));
 const restoredAuth = restoreAuth();
 initAuth();
 renderAll();
