@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="134">
+<meta name="app-version" content="135">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -3044,7 +3044,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "134"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "135"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -7225,22 +7225,35 @@ function healOverlays(){
 /* cache131 与 App 一致：到端不循环（按钮变淡），左右滑动切图 */
 $("viewerPrev").onclick=()=>{ if(viewerIdx>0){ viewerIdx--; viewerShow(); } };
 $("viewerNext").onclick=()=>{ if(viewerIdx<photoCount(viewerRec)-1){ viewerIdx++; viewerShow(); } };
-/* cache134 照片放大（与 App v3.36 一致）：双指捏合 1x-4x、双击 2x/还原、
-   放大后单指拖动不换张、1x 左右滑换张（原样）、换张/关闭还原。无按钮无徽章。 */
-let vzScale=1, vzX=0, vzY=0;
+/* cache135 照片放大（cache134 加入，与 App v3.37 一致）：双指捏合 1x-4x、
+   双击 2x/还原、放大后单指拖动不换张、1x 左右滑换张（原样）、换张/关闭还原。
+   无按钮无徽章。cache135 修卡顿：base 尺寸只在手势开始量一次并缓存
+   （旧版每次 touchmove getBoundingClientRect 逼浏览器反复排版），
+   touchmove 用 rAF 合并更新，transform 用 translate3d 走 GPU。 */
+let vzScale=1, vzX=0, vzY=0, vzBaseW=0, vzBaseH=0, vzRaf=0;
+function vzMeasure(){
+  const r=$("viewerImg").getBoundingClientRect();
+  vzBaseW=r.width/Math.max(vzScale,1); vzBaseH=r.height/Math.max(vzScale,1);
+}
 function applyViewerZoom(){
   if(vzScale<=1.01){ vzScale=1; vzX=0; vzY=0; }
-  const img=$("viewerImg"), r=img.getBoundingClientRect();
-  const baseW=r.width/Math.max(vzScale,1), baseH=r.height/Math.max(vzScale,1);
-  const maxX=baseW*(vzScale-1)/2, maxY=baseH*(vzScale-1)/2;
+  if(!vzBaseW) vzMeasure();
+  const maxX=vzBaseW*(vzScale-1)/2, maxY=vzBaseH*(vzScale-1)/2;
   vzX=Math.max(-maxX,Math.min(maxX,vzX));
   vzY=Math.max(-maxY,Math.min(maxY,vzY));
-  img.style.transform=vzScale>1 ? "translate("+vzX+"px,"+vzY+"px) scale("+vzScale+")" : "";
+  $("viewerImg").style.transform=vzScale>1 ? "translate3d("+vzX+"px,"+vzY+"px,0) scale("+vzScale+")" : "";
 }
-function resetViewerZoom(){ vzScale=1; vzX=0; vzY=0; const img=$("viewerImg"); if(img) img.style.transform=""; }
+function queueViewerZoom(){
+  if(vzRaf) return;
+  vzRaf=requestAnimationFrame(()=>{ vzRaf=0; applyViewerZoom(); });
+}
+function resetViewerZoom(){ vzScale=1; vzX=0; vzY=0; vzBaseW=0; vzBaseH=0;
+  if(vzRaf){ cancelAnimationFrame(vzRaf); vzRaf=0; }
+  const img=$("viewerImg"); if(img) img.style.transform=""; }
 function toggleViewerZoom(cx,cy){
   if(vzScale>1.01){ resetViewerZoom(); return; }
   const r=$("viewerImg").getBoundingClientRect();
+  vzBaseW=r.width; vzBaseH=r.height;
   vzScale=2;
   vzX=(r.left+r.width/2-cx)*(vzScale-1);
   vzY=(r.top+r.height/2-cy)*(vzScale-1);
@@ -7248,6 +7261,7 @@ function toggleViewerZoom(cx,cy){
 }
 let vzTouch=null; // {x,y,startX,startY,pinchDist,multi,moved}
 $("viewerImg").addEventListener("touchstart",e=>{
+  if(!vzBaseW) vzMeasure();
   if(e.touches.length===2){
     const a=e.touches[0], b=e.touches[1];
     vzTouch={pinchDist:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),multi:true};
@@ -7265,13 +7279,13 @@ $("viewerImg").addEventListener("touchmove",e=>{
     const dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
     vzScale=Math.max(1,Math.min(4,vzScale*dist/vzTouch.pinchDist));
     vzTouch.pinchDist=dist;
-    applyViewerZoom();
+    queueViewerZoom();
   }else if(e.touches.length===1 && !vzTouch.multi){
     const t=e.touches[0];
     if(Math.abs(t.clientX-vzTouch.startX)+Math.abs(t.clientY-vzTouch.startY)>10) vzTouch.moved=true;
     if(vzScale>1.01){
       vzX+=t.clientX-vzTouch.x; vzY+=t.clientY-vzTouch.y;
-      applyViewerZoom();
+      queueViewerZoom();
     }
     vzTouch.x=t.clientX; vzTouch.y=t.clientY;
   }
