@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="135">
+<meta name="app-version" content="136">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -3044,7 +3044,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "135"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "136"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -7225,50 +7225,135 @@ function healOverlays(){
 /* cache131 与 App 一致：到端不循环（按钮变淡），左右滑动切图 */
 $("viewerPrev").onclick=()=>{ if(viewerIdx>0){ viewerIdx--; viewerShow(); } };
 $("viewerNext").onclick=()=>{ if(viewerIdx<photoCount(viewerRec)-1){ viewerIdx++; viewerShow(); } };
-/* cache135 照片放大（cache134 加入，与 App v3.37 一致）：双指捏合 1x-4x、
-   双击 2x/还原、放大后单指拖动不换张、1x 左右滑换张（原样）、换张/关闭还原。
-   无按钮无徽章。cache135 修卡顿：base 尺寸只在手势开始量一次并缓存
-   （旧版每次 touchmove getBoundingClientRect 逼浏览器反复排版），
-   touchmove 用 rAF 合并更新，transform 用 translate3d 走 GPU。 */
-let vzScale=1, vzX=0, vzY=0, vzBaseW=0, vzBaseH=0, vzRaf=0;
+/* cache136 完整相册手感（与 App v3.38 一致；cache134 加入放大、
+   cache135 修卡顿）：捏合跟手指中心、超范围橡皮筋松手回弹；
+   双击 250ms 动画放大 2x/还原（可打断）；放大拖动 1:1、松手
+   惯性滑动、边缘阻力/回弹；1x 左右滑跟手，超 1/4 宽或快速
+   甩动才换张（滑出+新图滑入），不够弹回，到端/单图阻力不循环。
+   无按钮无徽章。base 尺寸手势开始量一次缓存，transform 用
+   translate3d 走 GPU，touchmove 用 rAF 合并。 */
+let vzScale=1, vzRawScale=1, vzX=0, vzY=0, vzPageX=0;
+let vzBaseW=0, vzBaseH=0, vzCx=0, vzCy=0, vzRaf=0, vzAnim=0;
 function vzMeasure(){
   const r=$("viewerImg").getBoundingClientRect();
-  vzBaseW=r.width/Math.max(vzScale,1); vzBaseH=r.height/Math.max(vzScale,1);
+  vzBaseW=r.width/vzScale; vzBaseH=r.height/vzScale;
+  vzCx=r.left+r.width/2-vzX-vzPageX; vzCy=r.top+r.height/2-vzY;
+}
+function vzMaxX(){ return vzBaseW*(vzScale-1)/2; }
+function vzMaxY(){ return vzBaseH*(vzScale-1)/2; }
+function vzResist(v,max){
+  if(max<=0) return v*0.35;
+  if(v>max) return max+(v-max)*0.35;
+  if(v<-max) return -max+(v+max)*0.35;
+  return v;
 }
 function applyViewerZoom(){
-  if(vzScale<=1.01){ vzScale=1; vzX=0; vzY=0; }
   if(!vzBaseW) vzMeasure();
-  const maxX=vzBaseW*(vzScale-1)/2, maxY=vzBaseH*(vzScale-1)/2;
-  vzX=Math.max(-maxX,Math.min(maxX,vzX));
-  vzY=Math.max(-maxY,Math.min(maxY,vzY));
-  $("viewerImg").style.transform=vzScale>1 ? "translate3d("+vzX+"px,"+vzY+"px,0) scale("+vzScale+")" : "";
+  const rx=vzResist(vzX,vzMaxX())+vzPageX, ry=vzResist(vzY,vzMaxY());
+  $("viewerImg").style.transform=(vzScale!==1||rx||ry)
+    ? "translate3d("+rx+"px,"+ry+"px,0) scale("+vzScale+")" : "";
 }
 function queueViewerZoom(){
   if(vzRaf) return;
   vzRaf=requestAnimationFrame(()=>{ vzRaf=0; applyViewerZoom(); });
 }
-function resetViewerZoom(){ vzScale=1; vzX=0; vzY=0; vzBaseW=0; vzBaseH=0;
-  if(vzRaf){ cancelAnimationFrame(vzRaf); vzRaf=0; }
-  const img=$("viewerImg"); if(img) img.style.transform=""; }
-function toggleViewerZoom(cx,cy){
-  if(vzScale>1.01){ resetViewerZoom(); return; }
-  const r=$("viewerImg").getBoundingClientRect();
-  vzBaseW=r.width; vzBaseH=r.height;
-  vzScale=2;
-  vzX=(r.left+r.width/2-cx)*(vzScale-1);
-  vzY=(r.top+r.height/2-cy)*(vzScale-1);
-  applyViewerZoom();
+function vzCancelAnim(){ if(vzAnim){ cancelAnimationFrame(vzAnim); vzAnim=0; } }
+function vzAnimate(dur,update,done){
+  vzCancelAnim();
+  const t0=performance.now();
+  const step=now=>{
+    const f=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-f,3);
+    update(e);
+    if(f<1){ vzAnim=requestAnimationFrame(step); }
+    else { vzAnim=0; if(done) done(); }
+  };
+  vzAnim=requestAnimationFrame(step);
 }
-let vzTouch=null; // {x,y,startX,startY,pinchDist,multi,moved}
-$("viewerImg").addEventListener("touchstart",e=>{
+function vzAnimateTo(ts,ttx,tty,dur){
+  const s0=vzScale,x0=vzX,y0=vzY;
+  vzAnimate(dur||250,e=>{
+    vzScale=s0+(ts-s0)*e; vzRawScale=vzScale;
+    vzX=x0+(ttx-x0)*e; vzY=y0+(tty-y0)*e;
+    applyViewerZoom();
+  });
+}
+function vzClampX(v,s){ const m=vzBaseW*(s-1)/2; return Math.max(-m,Math.min(m,v)); }
+function vzClampY(v,s){ const m=vzBaseH*(s-1)/2; return Math.max(-m,Math.min(m,v)); }
+function vzSettle(){
+  const ts=Math.max(1,Math.min(4,vzScale));
+  const ttx=ts<=1.01?0:vzClampX(vzX,ts), tty=ts<=1.01?0:vzClampY(vzY,ts);
+  if(Math.abs(ts-vzScale)>0.001||Math.abs(ttx-vzX)>0.5||Math.abs(tty-vzY)>0.5)
+    vzAnimateTo(ts,ttx,tty,220);
+}
+function vzFling(vx,vy){ // px/ms
+  vzCancelAnim();
+  let last=performance.now();
+  const step=now=>{
+    const dt=Math.min(50,now-last); last=now;
+    vzX+=vx*dt; vzY+=vy*dt;
+    const decay=Math.exp(-dt/180); vx*=decay; vy*=decay;
+    if(vzX>vzMaxX()&&vx>0){ vzX=vzMaxX(); vx=0; }
+    if(vzX<-vzMaxX()&&vx<0){ vzX=-vzMaxX(); vx=0; }
+    if(vzY>vzMaxY()&&vy>0){ vzY=vzMaxY(); vy=0; }
+    if(vzY<-vzMaxY()&&vy<0){ vzY=-vzMaxY(); vy=0; }
+    applyViewerZoom();
+    if(Math.hypot(vx,vy)>0.03){ vzAnim=requestAnimationFrame(step); }
+    else { vzAnim=0; vzSettle(); }
+  };
+  vzAnim=requestAnimationFrame(step);
+}
+function resetViewerZoom(){
+  vzCancelAnim();
+  if(vzRaf){ cancelAnimationFrame(vzRaf); vzRaf=0; }
+  vzScale=1; vzRawScale=1; vzX=0; vzY=0; vzPageX=0; vzBaseW=0; vzBaseH=0;
+  const img=$("viewerImg"); if(img) img.style.transform="";
+}
+function toggleViewerZoom(cx,cy){
+  vzCancelAnim();
   if(!vzBaseW) vzMeasure();
+  if(vzScale>1.01){ vzAnimateTo(1,0,0,250); return; }
+  const ttx=vzClampX(vzCx-cx,2), tty=vzClampY(vzCy-cy,2);
+  vzAnimateTo(2,ttx,tty,250);
+}
+function vzCanSwipe(dir){
+  if(viewerSingle) return false;
+  return dir>0 ? viewerIdx<photoCount(viewerRec)-1 : viewerIdx>0;
+}
+function vzPageChange(dir){
+  const w=vzBaseW||window.innerWidth, from=vzPageX, to=dir>0?-w:w;
+  vzAnimate(180,e=>{
+    vzPageX=from+(to-from)*e; applyViewerZoom();
+  },()=>{
+    viewerIdx+=dir; viewerShow();
+    vzPageX=dir>0?w*0.3:-w*0.3;
+    if(!vzBaseW) vzMeasure();
+    applyViewerZoom();
+    const from2=vzPageX;
+    vzAnimate(200,e=>{
+      vzPageX=from2*(1-e); applyViewerZoom();
+    },()=>{ vzPageX=0; applyViewerZoom(); });
+  });
+}
+function vzPageBack(){
+  if(!vzPageX) return;
+  const from=vzPageX;
+  vzAnimate(220,e=>{
+    vzPageX=from*(1-e); applyViewerZoom();
+  },()=>{ vzPageX=0; applyViewerZoom(); });
+}
+let vzTouch=null; // {x,y,startX,startY,pinchDist,cx,cy,multi,moved,samples}
+$("viewerImg").addEventListener("touchstart",e=>{
+  vzCancelAnim(); // 动画中触摸打断，停在当前状态
+  vzMeasure();
   if(e.touches.length===2){
     const a=e.touches[0], b=e.touches[1];
-    vzTouch={pinchDist:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),multi:true};
+    vzTouch={pinchDist:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),
+      cx:(a.clientX+b.clientX)/2, cy:(a.clientY+b.clientY)/2, multi:true, moved:true};
   }else if(e.touches.length===1){
     const t=e.touches[0];
     vzTouch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,
-      time:Date.now(),multi:false,moved:false};
+      time:Date.now(),multi:false,moved:false,
+      samples:[{x:t.clientX,y:t.clientY,t:performance.now()}]};
   }
 },{passive:true});
 $("viewerImg").addEventListener("touchmove",e=>{
@@ -7277,27 +7362,60 @@ $("viewerImg").addEventListener("touchmove",e=>{
   if(e.touches.length===2 && vzTouch.pinchDist){
     const a=e.touches[0], b=e.touches[1];
     const dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-    vzScale=Math.max(1,Math.min(4,vzScale*dist/vzTouch.pinchDist));
-    vzTouch.pinchDist=dist;
+    const cx=(a.clientX+b.clientX)/2, cy=(a.clientY+b.clientY)/2;
+    const old=vzScale;
+    vzRawScale=Math.max(0.6,Math.min(6,vzRawScale*dist/vzTouch.pinchDist));
+    vzScale=vzRawScale>4 ? 4+(vzRawScale-4)*0.3
+      : vzRawScale<1 ? 1-(1-vzRawScale)*0.3 : vzRawScale;
+    vzScale=Math.max(0.8,Math.min(4.6,vzScale));
+    // 焦点跟随：焦点下内容点不动，手指中心移动图片跟着平移
+    vzX=cx-vzCx-(vzScale/old)*(vzTouch.cx-vzCx-vzX);
+    vzY=cy-vzCy-(vzScale/old)*(vzTouch.cy-vzCy-vzY);
+    vzTouch.pinchDist=dist; vzTouch.cx=cx; vzTouch.cy=cy;
     queueViewerZoom();
   }else if(e.touches.length===1 && !vzTouch.multi){
     const t=e.touches[0];
     if(Math.abs(t.clientX-vzTouch.startX)+Math.abs(t.clientY-vzTouch.startY)>10) vzTouch.moved=true;
+    vzTouch.samples.push({x:t.clientX,y:t.clientY,t:performance.now()});
+    if(vzTouch.samples.length>12) vzTouch.samples.shift();
     if(vzScale>1.01){
-      vzX+=t.clientX-vzTouch.x; vzY+=t.clientY-vzTouch.y;
+      const dx=t.clientX-vzTouch.x, dy=t.clientY-vzTouch.y;
+      vzX+=(vzX>vzMaxX()&&dx>0)||(vzX<-vzMaxX()&&dx<0) ? dx*0.35 : dx;
+      vzY+=(vzY>vzMaxY()&&dy>0)||(vzY<-vzMaxY()&&dy<0) ? dy*0.35 : dy;
+      queueViewerZoom();
+    }else{
+      const total=t.clientX-vzTouch.startX;
+      const dir=total<0?1:-1;
+      vzPageX=vzCanSwipe(dir) ? total : total*0.35;
       queueViewerZoom();
     }
     vzTouch.x=t.clientX; vzTouch.y=t.clientY;
   }
 },{passive:false});
+function vzVelocity(){ // px/ms，取最近 100ms 采样
+  const s=vzTouch.samples, now=performance.now();
+  let i=s.length-1;
+  while(i>0 && now-s[i-1].t<100) i--;
+  const a=s[i], b=s[s.length-1], dt=b.t-a.t;
+  return dt>0 ? {vx:(b.x-a.x)/dt, vy:(b.y-a.y)/dt} : {vx:0,vy:0};
+}
 let vzLastTap=0;
 $("viewerImg").addEventListener("touchend",e=>{
   if(!vzTouch) return;
+  if(e.touches.length===1 && vzTouch.multi){
+    // 双指松一指：转单指拖动
+    const t=e.touches[0];
+    vzRawScale=vzScale;
+    vzTouch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,
+      time:Date.now(),multi:false,moved:true,
+      samples:[{x:t.clientX,y:t.clientY,t:performance.now()}]};
+    return;
+  }
   const wasMulti=vzTouch.multi, moved=vzTouch.moved;
-  const dx=(e.changedTouches[0]?e.changedTouches[0].clientX:vzTouch.startX)-vzTouch.startX;
   const quick=Date.now()-(vzTouch.time||0)<300;
+  const vel=wasMulti?{vx:0,vy:0}:vzVelocity();
   vzTouch=null;
-  if(wasMulti || e.touches.length>0) return;
+  if(wasMulti){ vzRawScale=vzScale; vzSettle(); return; }
   if(!moved && quick){
     const now=Date.now();
     if(now-vzLastTap<350){
@@ -7306,11 +7424,26 @@ $("viewerImg").addEventListener("touchend",e=>{
       return;
     }
     vzLastTap=now;
+    vzPageBack();
     return;
   }
-  if(viewerSingle || vzScale>1.01) return;
-  if(dx<-80 && viewerIdx<photoCount(viewerRec)-1){ viewerIdx++; viewerShow(); }
-  else if(dx>80 && viewerIdx>0){ viewerIdx--; viewerShow(); }
+  if(vzScale>1.01){
+    const out=vzX>vzMaxX()||vzX<-vzMaxX()||vzY>vzMaxY()||vzY<-vzMaxY();
+    if(!out && Math.hypot(vel.vx,vel.vy)>0.12) vzFling(vel.vx,vel.vy);
+    else vzSettle();
+    return;
+  }
+  const dir=vzPageX<0?1:-1;
+  const flick=Math.abs(vel.vx)>0.8 && Math.abs(vzPageX)>30 && (vel.vx<0)===(vzPageX<0);
+  if(vzCanSwipe(dir) && (Math.abs(vzPageX)>(vzBaseW||window.innerWidth)/4 || flick))
+    vzPageChange(dir);
+  else vzPageBack();
+},{passive:true});
+$("viewerImg").addEventListener("touchcancel",()=>{
+  if(!vzTouch) return;
+  const wasMulti=vzTouch.multi; vzTouch=null;
+  if(wasMulti||vzScale>1.01){ vzRawScale=vzScale; vzSettle(); }
+  else vzPageBack();
 },{passive:true});
 $("viewerImg").addEventListener("dblclick",e=>{ toggleViewerZoom(e.clientX,e.clientY); });
 
