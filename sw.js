@@ -1,7 +1,20 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-141（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-142（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-141";
+const CACHE = "forklift-web-v3-142";
+function notifySwError(message){
+  return self.clients.matchAll({ type: "window" }).then(list =>
+    list.forEach(c => c.postMessage({ type: "sw-error", message })));
+}
+/* cache142: caches.put 失败不再浮动 Promise 静默消失——
+   console + 通知页面露错（页面红条 updateErrorMsg）。 */
+function cachePut(request, response){
+  return caches.open(CACHE).then(c => c.put(request, response))
+    .catch(err => {
+      console.warn("[Forklift SW] cache put failed", err);
+      return notifySwError("新版缓存写入失败：" + String(err && err.message || err));
+    });
+}
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   // cache82: reload bypasses the HTTP cache, so an old
@@ -12,9 +25,7 @@ self.addEventListener("install", e => {
     .catch(err => {
       // cache137: 安装失败不静默——通知页面露错，旧 SW 继续服务。
       console.warn("[Forklift SW] install failed", err);
-      return self.clients.matchAll({ type: "window" }).then(list =>
-        list.forEach(c => c.postMessage({
-          type: "sw-error", message: "新版缓存安装失败：" + String(err && err.message || err) })));
+      return notifySwError("新版缓存安装失败：" + String(err && err.message || err));
     }));
 });
 self.addEventListener("activate", e => {
@@ -23,9 +34,7 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim())
     .catch(err => {
       console.warn("[Forklift SW] activate failed", err);
-      return self.clients.matchAll({ type: "window" }).then(list =>
-        list.forEach(c => c.postMessage({
-          type: "sw-error", message: "新版启用失败：" + String(err && err.message || err) })));
+      return notifySwError("新版启用失败：" + String(err && err.message || err));
     }));
 });
 self.addEventListener("fetch", e => {
@@ -45,10 +54,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(
       caches.match(e.request, { ignoreSearch: true }).then(hit => {
         const network = fetch(e.request.url).then(resp => {
-          if (resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE).then(c => c.put(e.request, copy));
-          }
+          if (resp.ok) cachePut(e.request, resp.clone());
           return resp;
         }).catch(err => {
           if (hit) return hit;
@@ -71,10 +77,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线/超时才用缓存外壳
     network.then(resp => {
-      if (resp.ok) {
-        const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-      }
+      if (resp.ok) cachePut(e.request, resp.clone());
       return resp;
     }).catch(err => caches.match(e.request, { ignoreSearch: true })
       .then(hit => hit || caches.match("index.html"))
@@ -97,5 +100,8 @@ self.addEventListener("notificationclick", e => {
         }
       }
       return clients.openWindow(uuid ? "./#record=" + encodeURIComponent(uuid) : "./");
+    }).catch(err => {
+      console.warn("[Forklift SW] notification click failed", err);
+      return notifySwError("通知点开失败：" + String(err && err.message || err));
     }));
 });
