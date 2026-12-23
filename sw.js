@@ -1,7 +1,7 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-144（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-145（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-144";
+const CACHE = "forklift-web-v3-145";
 /* cache143: 报错通知本身也可能失败（matchAll 拒绝/postMessage 抛错/
    当下没有页面），不再二次静默：① 错误另存 Cache Storage 的
    sw-error，页面下次打开读出来露红条（读后删除）；② postMessage
@@ -9,8 +9,12 @@ const CACHE = "forklift-web-v3-144";
    报双份真因，绝不假装通知成功。
    cache144: sw-error 存 JSON 数组追加——旧版单槽 put，后一条错误
    覆盖前一条没人看过的。读旧值失败也 console 留痕后照写新值。 */
+/* cache145 中: sw-error 读-改-写串行化——旧版两条错误并发时
+   都读到同一旧数组、各 push 自己、后 put 覆盖先 put，先到的
+   错误没人看过就丢了。现在 store 排队逐个追加。 */
+let swErrorStoreChain = Promise.resolve();
 function notifySwError(message){
-  const store = caches.open(CACHE).then(async c => {
+  const store = swErrorStoreChain.then(() => caches.open(CACHE)).then(async c => {
     let msgs = [];
     try {
       const hit = await c.match("sw-error");
@@ -29,6 +33,7 @@ function notifySwError(message){
   }).catch(err => { console.error(
       "[Forklift SW] sw-error store failed", message, err);
       throw err; });
+  swErrorStoreChain = store.catch(() => {});
   const post = self.clients.matchAll({ type: "window" }).then(list => {
     let sent = 0, lastErr = null;
     list.forEach(c => { try {
@@ -80,13 +85,29 @@ self.addEventListener("install", e => {
     }));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k.startsWith("forklift-") && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim())
-    .catch(err => {
-      console.warn("[Forklift SW] activate failed", err);
-      return notifySwError("新版启用失败：" + String(err && err.message || err));
-    }));
+  /* cache145 中: activate 失败绝不吞——旧版 catch 后 waitUntil
+     resolve，浏览器当启用成功，旧缓存没删/没 claim 也假装好。
+     现在：每个旧缓存都试删、claim 照试，任一失败通知页面后
+     rethrow，activate 真失败留痕。 */
+  e.waitUntil((async () => {
+    const errors = [];
+    try {
+      const keys = await caches.keys();
+      const results = await Promise.allSettled(keys
+        .filter(k => k.startsWith("forklift-") && k !== CACHE)
+        .map(k => caches.delete(k)));
+      for (const r of results)
+        if (r.status === "rejected") errors.push(r.reason);
+    } catch (err) { errors.push(err); }
+    try { await self.clients.claim(); }
+    catch (err) { errors.push(err); }
+    if (errors.length) {
+      console.warn("[Forklift SW] activate failed", errors);
+      await notifySwError("新版启用失败："
+        + errors.map(err => String(err && err.message || err)).join("；"));
+      throw errors[0];
+    }
+  })());
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
@@ -151,8 +172,10 @@ self.addEventListener("notificationclick", e => {
         }
       }
       return clients.openWindow(uuid ? "./#record=" + encodeURIComponent(uuid) : "./");
-    }).catch(err => {
+    }).catch(async err => {
+      /* cache145: 同 activate——通知页面后 rethrow，不吞。 */
       console.warn("[Forklift SW] notification click failed", err);
-      return notifySwError("通知点开失败：" + String(err && err.message || err));
+      await notifySwError("通知点开失败：" + String(err && err.message || err));
+      throw err;
     }));
 });
