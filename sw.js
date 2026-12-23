@@ -1,19 +1,32 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-136（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-137（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-136";
+const CACHE = "forklift-web-v3-137";
 const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
   // cache82: reload bypasses the HTTP cache, so an old
   // index.html can never be stored as the new shell.
   e.waitUntil(caches.open(CACHE)
     .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
-    .then(() => self.skipWaiting()));
+    .then(() => self.skipWaiting())
+    .catch(err => {
+      // cache137: 安装失败不静默——通知页面露错，旧 SW 继续服务。
+      console.warn("[Forklift SW] install failed", err);
+      return self.clients.matchAll({ type: "window" }).then(list =>
+        list.forEach(c => c.postMessage({
+          type: "sw-error", message: "新版缓存安装失败：" + String(err && err.message || err) })));
+    }));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys =>
     Promise.all(keys.filter(k => k.startsWith("forklift-") && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .catch(err => {
+      console.warn("[Forklift SW] activate failed", err);
+      return self.clients.matchAll({ type: "window" }).then(list =>
+        list.forEach(c => c.postMessage({
+          type: "sw-error", message: "新版启用失败：" + String(err && err.message || err) })));
+    }));
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
@@ -37,7 +50,11 @@ self.addEventListener("fetch", e => {
             caches.open(CACHE).then(c => c.put(e.request, copy));
           }
           return resp;
-        }).catch(() => hit);
+        }).catch(err => {
+          if (hit) return hit;
+          console.warn("[Forklift SW] static fetch failed", err);
+          return new Response("离线且没有缓存，请连网后刷新", { status: 503 });
+        });
         return hit || network;
       })
     );
@@ -59,8 +76,11 @@ self.addEventListener("fetch", e => {
         caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return resp;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true })
-      .then(hit => hit || caches.match("index.html")))
+    }).catch(err => caches.match(e.request, { ignoreSearch: true })
+      .then(hit => hit || caches.match("index.html"))
+      .then(hit => hit || new Response(
+        "离线且没有缓存（" + String(err && err.message || err) + "），请连网后刷新",
+        { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } })))
   );
 });
 
