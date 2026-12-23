@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="145">
+<meta name="app-version" content="146">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "145"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-145 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "146"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-146 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3498,6 +3498,10 @@ function appCopyDialog(text){
   return p;
 }
 function appCopyDialogInner(text){
+  /* cache146 中1: 必须回传 Promise 且关闭时 resolve——旧版回传
+     undefined，confirmQueue 立即 resolve，后续确认框盖掉复制框，
+     promptIdentity 在复制框开着时对已 resolve 队列自调死循环冻结。 */
+  return new Promise(resolve=>{
   confirmActive=true;
   const sheet=openSheet('<p class="confirm-msg">'+esc(t("copyPrompt"))+'</p>'
     +'<textarea class="field" id="copyText" readonly>'+esc(text)+'</textarea>'
@@ -3512,7 +3516,8 @@ function appCopyDialogInner(text){
     confirmActive=false;
     if(copyObserver) copyObserver.disconnect();
     overlay.classList.remove("confirm-overlay");
-    if(!replaced){ overlay.onclick=null; closeSheet(); } };
+    if(!replaced){ overlay.onclick=null; closeSheet(); }
+    resolve(); };
   if(typeof MutationObserver!=="undefined"){
     copyObserver=new MutationObserver(()=>{
       if(!sheet.querySelector("#copyOk")) finish(true); });
@@ -3524,6 +3529,7 @@ function appCopyDialogInner(text){
     finish(); })(),"复制");
   overlay.onclick=e=>{ if(e.target===overlay) finish(); };
   ta.focus(); ta.select();
+  });
 }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function isDateStr(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||""); }
@@ -3734,7 +3740,9 @@ function normalizePriority(p){ return PRIORITIES.includes(p)?p:(LEGACY_PRIORITY[
    Never throws. */
 function capItemName(name){ return String(name||"").trim(); } // cache137: 不静默截断，超 80 在保存时明确拒绝
 function itemsDoneParse(raw, quantity){
-  const q=Math.max(1,parseInt(quantity,10)||1);
+  /* cache146 中2: done 索引可超出 quantity（数量减小后保留的尾部
+     物品），上限只防极大索引爆内存，不按 quantity 截断丢弃。 */
+  const q=9999;
   const s=typeof raw==="string" ? raw.trim()
     : (Array.isArray(raw) ? JSON.stringify(raw) : "");
   if(!s.startsWith("[")) return [];
@@ -3746,7 +3754,7 @@ function itemsDoneParse(raw, quantity){
   return [...out].sort((a,b)=>a-b);
 }
 function itemsDoneToJson(done, quantity){
-  const q=Math.max(1,parseInt(quantity,10)||1);
+  const q=9999; // cache146: 同上，保留尾部 done 索引
   return JSON.stringify([...new Set((done||[])
     .filter(v=>Number.isInteger(v)&&v>=0&&v<q))].sort((a,b)=>a-b));
 }
@@ -3776,19 +3784,19 @@ function isCorruptItemsField(raw, isDone){
       && e[k]!==true && e[k]!==false && e[k]!==0 && e[k]!==1);
   });
 }
-/* cache144: 物品对整体是否不可归一化：字段损坏、存的行数超过数量
-   （尾部行会被 resize 截断）、done 索引超出数量——任一成立就保留
-   原件字符串，打开编辑/保存/同步归一化都不许覆盖。 */
+/* cache146 中2: 行数/done 索引超过 quantity 不是损坏——数量减小
+   时尾部物品保留不删（待 Fuu 确认的边界假设），归一化/编辑/保存
+   全程保留尾部。只有字段类型真损坏、或 done 索引大到爆内存
+   （>=9999）才保留原件不覆盖。 */
 function itemsPairPreserve(itemsJson, itemsDoneJson, quantity){
   if(isCorruptItemsField(itemsJson)
       || isCorruptItemsField(itemsDoneJson,true)) return true;
-  const q=Math.max(1,parseInt(quantity,10)||1);
-  if(itemsParseStored(itemsJson).length>q) return true;
   let done=itemsDoneJson;
   if(typeof done==="string" && done.trim().startsWith("[")){
     try{ done=JSON.parse(done); }catch(e){ return true; } }
-  if(Array.isArray(done) && done.some(v=>Number.isInteger(v) && v>=q))
+  if(Array.isArray(done) && done.some(v=>Number.isInteger(v) && v>=9999))
     return true;
+  if(itemsParseStored(itemsJson).length>9999) return true;
   return false;
 }
 function itemsParseStored(raw){
@@ -3815,7 +3823,11 @@ function itemsResolve(itemsJson, itemsDoneJson, quantity){
   const q=Math.max(1,parseInt(quantity,10)||1);
   const stored=itemsParseStored(itemsJson);
   const doneIdx=new Set(itemsDoneParse(itemsDoneJson,q));
-  return Array.from({length:q},(_,i)=>{
+  /* cache146: 长度取 quantity/存的行数/done 最大索引三者最大，
+     尾部保留物品不被 resolve 截掉。 */
+  const len=Math.min(9999,Math.max(q,stored.length,
+    doneIdx.size?Math.max(...doneIdx)+1:0));
+  return Array.from({length:len},(_,i)=>{
     const e=stored[i];
     return {name:e?e.name:"",
       done:!!((e&&e.done)||(!e&&doneIdx.has(i)))};
@@ -8258,8 +8270,10 @@ function openEdit(existing){
     editing.itemsJson, editing.itemsDoneJson, editing.quantity);
   if(editing._itemsPreserveOriginal){
     warnCorruptField("物品",new Error("corrupt"));
-    toast("这笔记录的物品数据损坏或行数超过数量，已保留原件，物品栏改了不会保存，请联系管理员",9000);
+    toast("这笔记录的物品数据损坏，已保留原件，物品栏改了不会保存，请联系管理员",9000);
   }else{
+    if(editing._items.length>editing.quantity)
+      toast("物品行数多于数量，多出的已保留不删；把数量改大就能编辑它们",9000);
     editing.itemsJson=itemsToJson(editing._items);
     editing.itemsDoneJson=itemsDoneJsonOf(editing._items);
   }
@@ -8448,7 +8462,7 @@ function renderAppendNotes(){
     const upd=()=>{ cnt.textContent=ta.value.length+"/1000"; };
     ta.addEventListener("input",upd); upd(); ta.focus();
     const finish=()=>{ overlay.classList.remove("confirm-overlay");
-      overlay.onclick=null; editingNoteId=""; closeSheet(); };
+      overlay.onclick=null; editingNoteId=""; closeSheet(); retryPendingOpen(); };
     sheet.querySelector("#anEditCancel").onclick=finish;
     overlay.onclick=e=>{ if(e.target===overlay) finish(); };
     sheet.querySelector("#anEditSave").onclick=()=>{
@@ -8941,12 +8955,19 @@ function collectEdit(){
   if(Number.isInteger(r.quantity) && r.quantity>=1 && r.quantity<=9999)
     resizeEditItems(r.quantity);
   r._items=r._items.map(e=>({name:capItemName(e.name),done:!!e.done}));
-  if(r._itemsPreserveOriginal
-      || itemsPairPreserve(r.itemsJson,r.itemsDoneJson,r.quantity)){
+  if(r._itemsPreserveOriginal){
     warnCorruptField("物品",new Error("corrupt")); // 保留原件，不覆盖
   }else{
-    r.itemsJson=itemsToJson(r._items);
-    r.itemsDoneJson=itemsDoneJsonOf(r._items);
+    /* cache146 中2: 可见行 + overflow 尾部一起写回——旧版数量
+       3→1 时旧 itemsJson 3 行被判 preserve，存成 quantity:1+3行
+       且重开冻结假损坏。现在尾部保留、重开可编辑不报损坏。 */
+    const all=[...r._items];
+    const ov=Array.isArray(r._itemsOverflow)?r._itemsOverflow:[];
+    for(let i=r._items.length;i<ov.length;i++)
+      all[i]=ov[i]?{name:capItemName(ov[i].name),done:!!ov[i].done}
+        :{name:"",done:false};
+    r.itemsJson=itemsToJson(all);
+    r.itemsDoneJson=itemsDoneJsonOf(all);
   }
   return r;
 }
@@ -8961,7 +8982,8 @@ function editFieldTooLong(r){
   for(const [v,label,max] of checks)
     if(String(v||"").length>max)
       return label+"超过 "+max+" 字（现在 "+String(v).length+" 字），请缩短后再保存，没有截断保存";
-  for(const e of (r._items||[]))
+  for(const e of [...(r._items||[]),
+      ...(Array.isArray(r._itemsOverflow)?r._itemsOverflow.filter(Boolean):[])])
     if(String(e.name||"").length>80)
       return "物品名字超过 80 字，请缩短后再保存，没有截断保存";
   return "";
@@ -9643,6 +9665,19 @@ function setUrgentNotify(on){
 function openRecordByUuid(uuid){
   const rec = S.records.find(x=>x.uuid===uuid && !isTrashed(x));
   if(!rec) return false;
+  /* cache146 中3: 确认/复制框等答案时通知打开另一笔——旧版不查
+     confirmActive 直接 openEdit，确认持有者回来抹掉新编辑会话。
+     现在排队等弹窗队列结束再打开（队列推进时若又有新确认框，
+     本函数会再次排队，不串编辑、不吞目标）。 */
+  if(typeof confirmActive!=="undefined" && confirmActive){
+    pendingOpenUuid=uuid;
+    toast("请先处理上面的确认框，之后会打开通知的记录",9000);
+    confirmQueue.then(()=>tryOpenPendingRecord());
+    return true; }
+  if(editingNoteId){
+    pendingOpenUuid=uuid;
+    toast("请先保存或取消正在编辑的 Note，之后会打开通知的记录",9000);
+    return true; }
   /* cache145 中: 通知点击/SW open-record/深链 pending 全走这里
      （同类入口全收口）。旧版直接 closeSheet+openEdit，正在编辑
      的未保存内容被静默丢掉。现在 dirty 先弹未保存确认，取消
@@ -9653,7 +9688,11 @@ function openRecordByUuid(uuid){
       && isEditDirty()){
     if(rec.uuid===editing.uuid) return true;
     if(editingNoteId){
-      toast("请先保存或取消正在编辑的 Note",9000); return true; }
+      /* cache146: 目标排队不吞——Note 保存/取消后 retryPendingOpen
+         再打开，不再假装已处理。 */
+      pendingOpenUuid=rec.uuid;
+      toast("请先保存或取消正在编辑的 Note，之后会打开通知的记录",9000);
+      return true; }
     (async()=>{
       if(await confirmLeaveEdit()){
         editing=null; clearSettingError("deepLink");
@@ -9665,6 +9704,11 @@ function openRecordByUuid(uuid){
   clearSettingError("deepLink");
   closeSheet(); openEdit(rec);
   return true;
+}
+function retryPendingOpen(){
+  if(pendingOpenUuid && !editingNoteId
+      && !(typeof confirmActive!=="undefined" && confirmActive))
+    setTimeout(()=>tryOpenPendingRecord(),0);
 }
 function tryOpenPendingRecord(){
   if(!pendingOpenUuid) return;
