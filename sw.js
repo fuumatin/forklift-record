@@ -1,13 +1,37 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-142（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-143（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-142";
+const CACHE = "forklift-web-v3-143";
+/* cache143: 报错通知本身也可能失败（matchAll 拒绝/postMessage 抛错/
+   当下没有页面），不再二次静默：① 错误另存 Cache Storage 的
+   sw-error，页面下次打开读出来露红条（读后删除）；② postMessage
+   逐个 try，失败 console.error 留痕；③ 两条路都失败也 console.error
+   报双份真因，绝不假装通知成功。 */
 function notifySwError(message){
-  return self.clients.matchAll({ type: "window" }).then(list =>
-    list.forEach(c => c.postMessage({ type: "sw-error", message })));
+  const store = caches.open(CACHE)
+    .then(c => c.put("sw-error", new Response(message,
+      { headers: { "Content-Type": "text/plain; charset=utf-8" } })))
+    .catch(err => { console.error(
+      "[Forklift SW] sw-error store failed", message, err);
+      throw err; });
+  const post = self.clients.matchAll({ type: "window" }).then(list => {
+    let sent = 0, lastErr = null;
+    list.forEach(c => { try {
+      c.postMessage({ type: "sw-error", message }); sent++;
+    } catch (err) { lastErr = err;
+      console.error("[Forklift SW] sw-error postMessage failed", err); } });
+    if (!sent && lastErr) throw lastErr;
+    return sent;
+  }).catch(err => { console.error(
+    "[Forklift SW] sw-error notify failed", message, err); throw err; });
+  return Promise.allSettled([store, post]).then(results => {
+    if (results.every(r => r.status === "rejected"))
+      console.error("[Forklift SW] sw-error undeliverable", message,
+        results.map(r => r.reason));
+  });
 }
-/* cache142: caches.put 失败不再浮动 Promise 静默消失——
-   console + 通知页面露错（页面红条 updateErrorMsg）。 */
+/* cache142/143: caches.put 失败不再浮动 Promise 静默消失——
+   console + 通知页面露错（页面红条 updateErrors 分槽）。 */
 function cachePut(request, response){
   return caches.open(CACHE).then(c => c.put(request, response))
     .catch(err => {
@@ -54,7 +78,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(
       caches.match(e.request, { ignoreSearch: true }).then(hit => {
         const network = fetch(e.request.url).then(resp => {
-          if (resp.ok) cachePut(e.request, resp.clone());
+          if (resp.ok) e.waitUntil(cachePut(e.request, resp.clone()));
           return resp;
         }).catch(err => {
           if (hit) return hit;
@@ -77,7 +101,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     // 页面 network-first 且绕过 HTTP 缓存：有网永远拿到最新版，离线/超时才用缓存外壳
     network.then(resp => {
-      if (resp.ok) cachePut(e.request, resp.clone());
+      if (resp.ok) e.waitUntil(cachePut(e.request, resp.clone()));
       return resp;
     }).catch(err => caches.match(e.request, { ignoreSearch: true })
       .then(hit => hit || caches.match("index.html"))
