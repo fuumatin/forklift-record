@@ -1,17 +1,32 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-143（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-144（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-143";
+const CACHE = "forklift-web-v3-144";
 /* cache143: 报错通知本身也可能失败（matchAll 拒绝/postMessage 抛错/
    当下没有页面），不再二次静默：① 错误另存 Cache Storage 的
    sw-error，页面下次打开读出来露红条（读后删除）；② postMessage
    逐个 try，失败 console.error 留痕；③ 两条路都失败也 console.error
-   报双份真因，绝不假装通知成功。 */
+   报双份真因，绝不假装通知成功。
+   cache144: sw-error 存 JSON 数组追加——旧版单槽 put，后一条错误
+   覆盖前一条没人看过的。读旧值失败也 console 留痕后照写新值。 */
 function notifySwError(message){
-  const store = caches.open(CACHE)
-    .then(c => c.put("sw-error", new Response(message,
-      { headers: { "Content-Type": "text/plain; charset=utf-8" } })))
-    .catch(err => { console.error(
+  const store = caches.open(CACHE).then(async c => {
+    let msgs = [];
+    try {
+      const hit = await c.match("sw-error");
+      if (hit) {
+        const raw = await hit.text();
+        try { const a = JSON.parse(raw);
+          msgs = Array.isArray(a) ? a.map(String) : [raw];
+        } catch (e) { msgs = raw ? [raw] : []; }
+      }
+    } catch (err) {
+      console.error("[Forklift SW] sw-error readback failed", err);
+    }
+    if (!msgs.includes(message)) msgs.push(message);
+    await c.put("sw-error", new Response(JSON.stringify(msgs),
+      { headers: { "Content-Type": "application/json; charset=utf-8" } }));
+  }).catch(err => { console.error(
       "[Forklift SW] sw-error store failed", message, err);
       throw err; });
   const post = self.clients.matchAll({ type: "window" }).then(list => {
@@ -46,10 +61,22 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
     .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
     .then(() => self.skipWaiting())
-    .catch(err => {
-      // cache137: 安装失败不静默——通知页面露错，旧 SW 继续服务。
+    .catch(async err => {
+      /* cache144 高1: 安装失败绝不吞——旧版 catch 后 waitUntil
+         resolve，浏览器当安装成功走 activate，把旧的好缓存全删
+         掉只剩残缺新外壳，离线打不开页面还假报恢复。现在：
+         ① 通知页面露错；② 清掉残缺新外壳（保留 sw-error）；
+         ③ rethrow 让 install 真失败，旧 SW 继续服务、旧缓存
+         不动，下次打开浏览器会重试安装。 */
       console.warn("[Forklift SW] install failed", err);
-      return notifySwError("新版缓存安装失败：" + String(err && err.message || err));
+      await notifySwError("新版缓存安装失败：" + String(err && err.message || err));
+      try {
+        const c = await caches.open(CACHE);
+        await Promise.all(SHELL.map(u => c.delete(u)));
+      } catch (e2) {
+        console.error("[Forklift SW] partial shell cleanup failed", e2);
+      }
+      throw err;
     }));
 });
 self.addEventListener("activate", e => {

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="143">
+<meta name="app-version" content="144">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "143"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-143 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "144"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-144 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3027,8 +3027,6 @@ function clearKeyedError(map,key){
 }
 function keyedErrorText(map){ return [...map.values()].join("；"); }
 function saveStateErrorText(){ return keyedErrorText(saveStateErrors); }
-function listRenderErrorText(){ return keyedErrorText(listRenderErrors); }
-function updateErrorText(){ return keyedErrorText(updateErrors); }
 function notifyErrorText(){ return keyedErrorText(notifyErrors); }
 /* cache142: setting 错误按来源 key 分槽（Map），多个错误同时显示，
    不再单槽互相覆盖；每个来源真恢复（对应操作成功）才清自己那条，
@@ -3090,9 +3088,77 @@ function pruneStaleSettingErrors(){
   }
   if(changed) refreshPersistentErrorBar();
 }
+/* cache144: 本地启动先深验再赋值/转换——非字符串子字段、未知枚举、
+   root 子字段类型不对一律当本地损坏保留原件（localDataCorrupt 挡
+   saveState 覆盖），绝不 String()/normalize 成假值后写回丢原件。
+   记录逐笔验型（只验不替换，_extraFields
+   等本机字段原样留）。 */
+function localStateShapeValid(parsed){
+  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)
+      || !Array.isArray(parsed.records)) return false;
+  const strArr=v=>v===undefined || (Array.isArray(v)
+    && v.every(x=>typeof x==="string"));
+  const strMap=v=>v===undefined || (v && typeof v==="object"
+    && !Array.isArray(v) && Object.values(v).every(x=>typeof x==="string"));
+  const numMap=v=>v===undefined || (v && typeof v==="object"
+    && !Array.isArray(v) && Object.values(v)
+      .every(x=>typeof x==="number" && Number.isFinite(x)));
+  if(!strMap(parsed.users) || !numMap(parsed.deletedUuidTimes)) return false;
+  for(const k of ["deletedPhotoIds","deletedPhotoNames","lastSyncedUuids",
+      "localUsers","deletedUsers","removedUserEmails"])
+    if(!strArr(parsed[k])) return false;
+  for(const k of ["username","usernameEmail","email","folderId",
+      "folderAccount","folderNotice"])
+    if(parsed[k]!==undefined && typeof parsed[k]!=="string") return false;
+  for(const k of ["usernameCreated","pendingSync"])
+    if(parsed[k]!==undefined && typeof parsed[k]!=="boolean") return false;
+  for(const k of ["lastSyncAt","badIntakeCount"])
+    if(parsed[k]!==undefined
+        && (typeof parsed[k]!=="number" || !Number.isFinite(parsed[k])))
+      return false;
+  if(parsed.rootExtra!==undefined && (!parsed.rootExtra
+      || typeof parsed.rootExtra!=="object"
+      || Array.isArray(parsed.rootExtra))) return false;
+  /* 记录逐笔验型（与 intakeFromJson 同标准；启动时 INTAKE_KNOWN_KEYS
+     等 const 还没初始化，不能直接调 intakeFromJson）。 */
+  const strFields=["uuid","sender","senderType","model","sendDate",
+    "receiveDate","courier","receiver","note","returnDate",
+    "returnCourier","photosJson","photoDriveNamesJson",
+    "photoDriveIdsJson","createdBy","createdByEmail","tags",
+    "trackingNo","appendNotesJson","status","priority","shipMethod"];
+  return parsed.records.every(r=>{
+    if(!r || typeof r!=="object" || Array.isArray(r)) return false;
+    if(typeof r.uuid!=="string" || !r.uuid.trim()) return false;
+    for(const k of strFields)
+      if(r[k]!==undefined && r[k]!==null && typeof r[k]!=="string")
+        return false;
+    for(const k of ["driveUploaded","updatedAt","deletedAt","createdAt"])
+      if(r[k]!==undefined && r[k]!==null
+          && (typeof r[k]!=="number" || !Number.isFinite(r[k])))
+        return false;
+    if(r.deleted!==undefined && r.deleted!==null
+        && typeof r.deleted!=="boolean" && r.deleted!==0 && r.deleted!==1
+        && r.deleted!=="true" && r.deleted!=="false") return false;
+    for(const k of ["itemsJson","itemsDoneJson"])
+      if(r[k]!==undefined && r[k]!==null && typeof r[k]!=="string"
+          && !Array.isArray(r[k])) return false;
+    if(!String(r.sender||"").trim() && !String(r.model||"").trim())
+      return false;
+    if(r.quantity!==undefined && r.quantity!==""
+        && (!Number.isInteger(Number(r.quantity))
+          || typeof r.quantity!=="number"
+          || r.quantity<1 || r.quantity>9999)) return false;
+    const enumOk=(v,vals,legacy)=> v===undefined || v==="" || v===null
+      || vals.includes(v)
+      || Object.prototype.hasOwnProperty.call(legacy,v);
+    return enumOk(r.status,STATUSES,LEGACY_STATUS)
+      && enumOk(r.priority,PRIORITIES,LEGACY_PRIORITY)
+      && enumOk(r.shipMethod,METHODS,LEGACY_METHOD);
+  });
+}
 try { const raw = localStorage.getItem(LS_KEY);
   if (raw){ const parsed=JSON.parse(raw);
-    if(!parsed || typeof parsed!=="object" || !Array.isArray(parsed.records))
+    if(!localStateShapeValid(parsed))
       throw new Error("local state shape invalid");
     S = Object.assign(S, parsed); }
 } catch(e) { logErr("load local state corrupt",e); localDataCorrupt=true;
@@ -3104,9 +3170,10 @@ try { const raw = localStorage.getItem(LS_KEY);
   }catch(e2){ logErr("corrupt backup",e2);
     setSettingError("corruptBackup","损坏的本地数据备份存不下（"+errText(e2)+"），原数据还在原处没有覆盖，请联系管理员"); } }
 /* cache83: migrate legacy Chinese stored values in local records. */
-try { for (const r of (S.records||[])) { r.status=normalizeStatus(r.status);
+try { if(!localDataCorrupt){
+  for (const r of (S.records||[])) { r.status=normalizeStatus(r.status);
   r.priority=normalizePriority(r.priority); r.shipMethod=normalizeMethod(r.shipMethod); }
-  clearSettingError("legacyMigration"); }
+  clearSettingError("legacyMigration"); } }
 catch(e){ logErr("legacy value migration",e);
   setSettingError("legacyMigration","旧记录格式转换失败（"+errText(e)+"），有些状态/急缓可能显示不对，请同步后检查"); }
 function saveState(){
@@ -3197,7 +3264,8 @@ function persistAuth(){ try {
     clearSettingError("authSessionStore"); }
   catch(e){ logErr("auth session store",e);
     setSettingError("authSessionStore","登录状态存不下（"+errText(e)+"），刷新页面可能要重新登录"); }
-  localStorage.setItem(AUTH_KEY, v); }
+  localStorage.setItem(AUTH_KEY, v);
+  clearSettingError("authRestore"); clearSettingError("workerStartup"); }
   catch(e){ logErr("auth store",e); toast(t("tokenStoreFail",{reason:errText(e)})); } }
 function clearPersistedAuth(){
   try { sessionStorage.removeItem(AUTH_KEY); }
@@ -3266,6 +3334,7 @@ function renderAuthBar(){
   $("authExpiredBtn").textContent = t(
     st==="notlogged" ? "authLogin" : "authRelogin"); }
 let syncing = false, rerunSync = false, lastIdentityDiscoveryAt = 0;
+let loggingOut=false, backupRunning=false; // cache144: 退出/备份 in-flight 守卫
 let filter = { status:"全部", priority:"全部", month:"全部", mine:false, newNotes:false };
 /* cache70 已完成 section, cache78 clarified (Android
    CompletedLogic): 完成 and 已寄回 are SEPARATE. 已完成 = at least
@@ -3428,8 +3497,8 @@ function scanCorruptFields(records){
         || isCorruptJsonField(r.photoDriveNamesJson)
         || isCorruptJsonField(r.photoDriveIdsJson)) found.add("照片");
     if(isCorruptAppendNotes(r.appendNotesJson)) found.add("追加备注");
-    if(isCorruptItemsField(r.itemsJson)
-        || isCorruptItemsField(r.itemsDoneJson)) found.add("物品");
+    if(itemsPairPreserve(r.itemsJson,r.itemsDoneJson,r.quantity))
+      found.add("物品");
   }
   for(const k of [...corruptFieldErrors.keys()])
     if(!found.has(k)) corruptFieldErrors.delete(k);
@@ -3440,11 +3509,15 @@ function scanCorruptFields(records){
 }
 /* 字段是否为损坏的 JSON 数组字符串（空/缺失不算损坏）。 */
 function isCorruptJsonField(json){
-  if(Array.isArray(json)) return false;
-  if(json===undefined || json===null || json==="") return false;
-  if(typeof json!=="string") return true;
-  try{ return !Array.isArray(JSON.parse(json)); }
-  catch(e){ return true; }
+  /* cache144: 子字段也验——数组里混数字/对象/null 时 parseArr 的
+     String() 会把原件变成 "123"/"[object Object]" 写回，必须当
+     损坏保留原件。照片/名字/id 数组元素只认字符串。 */
+  let a=json;
+  if(typeof a==="string"){ if(!a) return false;
+    try{ a=JSON.parse(a); }catch(e){ return true; } }
+  if(a===undefined || a===null) return false;
+  if(!Array.isArray(a)) return true;
+  return a.some(x=>typeof x!=="string");
 }
 function parseArr(json, what){ try{ const a=JSON.parse(json||"[]");
   if(!Array.isArray(a)) throw new Error("not an array");
@@ -3470,7 +3543,17 @@ function isCorruptAppendNotes(json){
   if(typeof a==="string"){ if(!a) return false;
     try{ a=JSON.parse(a); }catch(e){ return true; } }
   if(!Array.isArray(a)) return !!a;
-  return a.some(n=>!n || typeof n!=="object" || !n.id);
+  /* cache144: Note 子字段类型不对（text 数字、deleted "false"、
+     createdAt 字符串等）当损坏保留原件，不 String/Number/!! 硬转。 */
+  return a.some(n=>!n || typeof n!=="object" || Array.isArray(n)
+    || typeof n.id!=="string" || !n.id
+    || ["authorName","author","authorEmail","text"].some(k=>
+        n[k]!==undefined && n[k]!==null && typeof n[k]!=="string")
+    || ["createdAt","updatedAt"].some(k=>
+        n[k]!==undefined && n[k]!==null
+        && (typeof n[k]!=="number" || !Number.isFinite(n[k])))
+    || (n.deleted!==undefined && n.deleted!==null
+        && typeof n.deleted!=="boolean"));
 }
 function parseAppendNotes(json){
   let a=json;
@@ -3559,7 +3642,12 @@ function markAppendNotesSeen(r){
   if(tokens.size===before) return;
   /* cache142: 不再封顶 1000 静默丢最旧 token（丢了旧 Note 会重现「新」）；
      全保留，真的存不下时下面如实提示。 */
-  map[r.uuid]=[...tokens]; noteSeenVersion++;
+  map[r.uuid]=[...tokens];
+  /* cache144: 已看 token 只留现存记录的，防无上限增长。 */
+  if(Object.keys(map).length>2000){
+    const live=new Set(S.records.map(x=>x.uuid));
+    for(const k of Object.keys(map)) if(!live.has(k)) delete map[k]; }
+  noteSeenVersion++;
   try{ localStorage.setItem(NOTE_SEEN_KEY, JSON.stringify(map));
     clearSettingError("noteSeenStore"); clearSettingError("noteSeenLoad");
   }catch(e){ logErr("note seen store",e); setSettingError("noteSeenStore","Note 已看状态存不下（"+errText(e)+"），「新」提示可能重复出现"); }
@@ -3603,12 +3691,42 @@ function itemsIsKnown(raw){
   return (typeof raw==="string" && raw.trim().startsWith("["))
     || Array.isArray(raw);
 }
-function isCorruptItemsField(raw){
+function isCorruptItemsField(raw, isDone){
   if(raw===undefined || raw===null || raw==="") return false;
-  if(Array.isArray(raw)) return false;
-  if(typeof raw!=="string") return true;
-  if(!raw.trim().startsWith("[")) return true;
-  try{ return !Array.isArray(JSON.parse(raw)); }catch(e){ return true; }
+  let a=raw;
+  if(typeof a==="string"){
+    if(!a.trim().startsWith("[")) return true;
+    try{ a=JSON.parse(a); }catch(e){ return true; } }
+  if(!Array.isArray(a)) return true;
+  /* cache144: 子字段验型——物品行只认字符串或 {name/model 字符串,
+     done/repaired 布尔或 0/1}，done 索引只认非负整数；数字名/
+     对象名/null 行等当损坏保留原件，不 String 化覆盖。 */
+  return a.some(e=>{
+    if(isDone) return !Number.isInteger(e) || e<0;
+    if(typeof e==="string") return false;
+    if(!e || typeof e!=="object" || Array.isArray(e)) return true;
+    if(e.name!==undefined && e.name!==null && typeof e.name!=="string")
+      return true;
+    if(e.model!==undefined && e.model!==null && typeof e.model!=="string")
+      return true;
+    return ["done","repaired"].some(k=>e[k]!==undefined && e[k]!==null
+      && e[k]!==true && e[k]!==false && e[k]!==0 && e[k]!==1);
+  });
+}
+/* cache144: 物品对整体是否不可归一化：字段损坏、存的行数超过数量
+   （尾部行会被 resize 截断）、done 索引超出数量——任一成立就保留
+   原件字符串，打开编辑/保存/同步归一化都不许覆盖。 */
+function itemsPairPreserve(itemsJson, itemsDoneJson, quantity){
+  if(isCorruptItemsField(itemsJson)
+      || isCorruptItemsField(itemsDoneJson,true)) return true;
+  const q=Math.max(1,parseInt(quantity,10)||1);
+  if(itemsParseStored(itemsJson).length>q) return true;
+  let done=itemsDoneJson;
+  if(typeof done==="string" && done.trim().startsWith("[")){
+    try{ done=JSON.parse(done); }catch(e){ return true; } }
+  if(Array.isArray(done) && done.some(v=>Number.isInteger(v) && v>=q))
+    return true;
+  return false;
 }
 function itemsParseStored(raw){
   let arr=null;
@@ -3664,7 +3782,7 @@ function itemsNormalizePair(itemsJson, itemsDoneJson, quantity){
 }
 function normalizeRecordItems(r){
   /* cache137: 物品字段损坏时保留原件，绝不归一化成 [] 覆盖。 */
-  if(isCorruptItemsField(r.itemsJson) || isCorruptItemsField(r.itemsDoneJson)){
+  if(itemsPairPreserve(r.itemsJson,r.itemsDoneJson,r.quantity)){
     warnCorruptField("物品",new Error("corrupt")); return r; }
   const pair=itemsNormalizePair(r.itemsJson,r.itemsDoneJson,r.quantity);
   r.itemsJson=pair[0]; r.itemsDoneJson=pair[1]; return r;
@@ -3704,10 +3822,10 @@ function itemsWithPrefill(itemsJson, itemsDoneJson, quantity, model){
    winner ("[]" + nothing done) never resurrects the loser. */
 function itemsMergePreserve(winnerJson,winnerDoneJson,
     loserJson,loserDoneJson,quantity){
-  if(isCorruptItemsField(winnerJson) || isCorruptItemsField(winnerDoneJson)){
+  if(itemsPairPreserve(winnerJson,winnerDoneJson,quantity)){
     warnCorruptField("物品",new Error("corrupt"));
     return [winnerJson||"", winnerDoneJson||"[]"]; }
-  if(isCorruptItemsField(loserJson) || isCorruptItemsField(loserDoneJson)){
+  if(itemsPairPreserve(loserJson,loserDoneJson,quantity)){
     warnCorruptField("物品",new Error("corrupt"));
     return [loserJson||"", loserDoneJson||"[]"]; }
   const q=Math.max(1,parseInt(quantity,10)||1);
@@ -3982,31 +4100,63 @@ function intakeFromJson(o){
   ensureIdentity(r);
   return r;
 }
-function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhotoNames, removedUserEmails, extraRawIntakes){
+function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhotoNames, removedUserEmails, extraRawIntakes, rootExtra){
   const del={}; for(const k in deletedUuidTimes) if(k) del[k]=deletedUuidTimes[k];
   const u={}; for(const k in users) if(k && users[k] && !isDeletedUser(users[k])) u[k.toLowerCase()]=users[k];
-  return JSON.stringify({ app:"ForkliftRepair", version:6, deletedUuids:del,
+  /* cache144: Drive root 未知字段原样写回（已知字段覆盖同名），不丢原件。 */
+  const extraRoot={};
+  if(rootExtra && typeof rootExtra==="object" && !Array.isArray(rootExtra))
+    for(const k of Object.keys(rootExtra))
+      if(!["app","version","deletedUuids","deletedPhotoDriveIds",
+          "deletedPhotoDriveNames","exportedAt","intakes","users",
+          "removedUserEmails"].includes(k)) extraRoot[k]=rootExtra[k];
+  return JSON.stringify(Object.assign(extraRoot, { app:"ForkliftRepair", version:6, deletedUuids:del,
     deletedPhotoDriveIds:(deletedPhotoIds||[]).filter(Boolean),
     deletedPhotoDriveNames:(deletedPhotoNames||[]).filter(Boolean),
     exportedAt:todayStr(), intakes:items.map(intakeToJson).concat(extraRawIntakes||[]), users:u,
-    removedUserEmails:[...new Set((removedUserEmails||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean))].sort() }, null, 2);
+    removedUserEmails:[...new Set((removedUserEmails||[]).map(x=>String(x).trim().toLowerCase()).filter(Boolean))].sort() }), null, 2);
 }
 function parseShared(text){
   const root = JSON.parse(text);
-  if(!root || !Array.isArray(root.intakes)) return null;
+  if(!root || typeof root!=="object" || Array.isArray(root)
+      || !Array.isArray(root.intakes)) return null;
+  /* cache144: root 子字段类型不对（users 值非字符串、墓碑值非数字、
+     照片墓碑/removed 元素非字符串、字段本身类型错）整份当读不懂
+     返回 null——同步不覆盖 Drive 原件，绝不 String/Number 硬转
+     后写回丢原件。未知 root 字段收进 rootExtra 原样写回。 */
+  const plain=v=>v && typeof v==="object" && !Array.isArray(v);
+  if(root.users!==undefined && root.users!==null && !plain(root.users))
+    return null;
+  if(plain(root.users)
+      && Object.values(root.users).some(v=>typeof v!=="string")) return null;
+  if(root.deletedUuids!==undefined && root.deletedUuids!==null
+      && !plain(root.deletedUuids)) return null;
+  if(plain(root.deletedUuids) && Object.values(root.deletedUuids)
+      .some(v=>typeof v!=="number" || !Number.isFinite(v))) return null;
+  for(const k of ["deletedPhotoDriveIds","deletedPhotoDriveNames",
+      "removedUserEmails"]){
+    if(root[k]!==undefined && root[k]!==null
+        && (!Array.isArray(root[k])
+          || root[k].some(x=>typeof x!=="string"))) return null; }
   const intakes=[], badIntakes=[];
   for(const raw of root.intakes){ const r=intakeFromJson(raw);
     if(r) intakes.push(r); else badIntakes.push(raw); }
   const users={};
-  if(root.users && typeof root.users==="object")
-    for(const k in root.users){ const v=String(root.users[k]||""); if(k&&v) users[k.toLowerCase()]=v; }
+  if(plain(root.users))
+    for(const k in root.users){ const v=root.users[k]; if(k&&v) users[k.toLowerCase()]=v; }
   const deletedUuidTimes={};
-  if(root.deletedUuids && typeof root.deletedUuids==="object" && !Array.isArray(root.deletedUuids))
-    for(const k in root.deletedUuids) if(k) deletedUuidTimes[k]=Number(root.deletedUuids[k])||0;
-  const setOf = key => Array.isArray(root[key]) ? root[key].map(String).filter(Boolean) : [];
+  if(plain(root.deletedUuids))
+    for(const k in root.deletedUuids) if(k) deletedUuidTimes[k]=root.deletedUuids[k];
+  const setOf = key => Array.isArray(root[key]) ? root[key].filter(Boolean) : [];
+  const rootExtra={};
+  for(const k of Object.keys(root))
+    if(!["app","version","deletedUuids","deletedPhotoDriveIds",
+        "deletedPhotoDriveNames","exportedAt","intakes","users",
+        "removedUserEmails"].includes(k)) rootExtra[k]=root[k];
   return { intakes, badIntakes, rawCount:root.intakes.length, users, deletedUuidTimes,
     deletedPhotoIds:setOf("deletedPhotoDriveIds"), deletedPhotoNames:setOf("deletedPhotoDriveNames"),
-    removedUserEmails:setOf("removedUserEmails").map(x=>x.toLowerCase()) };
+    removedUserEmails:setOf("removedUserEmails").map(x=>x.toLowerCase()),
+    rootExtra };
 }
 
 /* ---------------- 同步核实 / Sync verification ----------------
@@ -4164,7 +4314,14 @@ function pruneTombstones(now){
   }
   const keys=Object.keys(S.deletedUuidTimes);
   if(keys.length>5000){
-    keys.sort((a,b)=>(S.deletedUuidTimes[a]||0)-(S.deletedUuidTimes[b]||0));
+    /* cache144: legacy 0（年龄未知）排最后删——旧版 sort 升序把 0
+       排最前先删，与上面 "legacy 0 kept" 注释矛盾。先删最旧的
+       正时间墓碑，实在还超才动 legacy（toast 照常提示）。 */
+    keys.sort((a,b)=>{
+      const ta=Number(S.deletedUuidTimes[a])||0,
+            tb=Number(S.deletedUuidTimes[b])||0;
+      if((ta===0)!==(tb===0)) return ta===0 ? 1 : -1;
+      return ta-tb; });
     for(const k of keys.slice(0,keys.length-5000)){
       delete S.deletedUuidTimes[k]; prunedCap++; }
   }
@@ -4233,6 +4390,13 @@ function mergeSharedIntoLocal(shared, remoteDeletedTimes){
       sr.itemsJson=mergedItems[0]; sr.itemsDoneJson=mergedItems[1];
       Object.assign(local, sr); local.appendNotesJson=mergedNotes; updated++;
     } else {
+      const photoCorrupt2=isCorruptJsonField(local.photosJson)
+        || isCorruptJsonField(sr.photosJson)
+        || isCorruptJsonField(local.photoDriveNamesJson)
+        || isCorruptJsonField(sr.photoDriveNamesJson)
+        || isCorruptJsonField(local.photoDriveIdsJson)
+        || isCorruptJsonField(sr.photoDriveIdsJson);
+      if(photoCorrupt2) warnCorruptField("照片",new Error("corrupt"));
       const mNames=parseArr(local.photoDriveNamesJson), mIds=parseArr(local.photoDriveIdsJson);
       const rNames=parseArr(sr.photoDriveNamesJson), rIds=parseArr(sr.photoDriveIdsJson);
       const byName={}; rNames.forEach((n,i)=>{ if(n&&rIds[i]) byName[n]=rIds[i]; });
@@ -4256,7 +4420,7 @@ function mergeSharedIntoLocal(shared, remoteDeletedTimes){
       if(!local.createdAt && sr.createdAt) local.createdAt = sr.createdAt;
       if(!local.trackingNo && sr.trackingNo){ local.trackingNo=sr.trackingNo; changed=true; }
       local.appendNotesJson=mergedNotes;
-      if(changed){ local.photoDriveNamesJson=JSON.stringify(mNames);
+      if(changed && !photoCorrupt2){ local.photoDriveNamesJson=JSON.stringify(mNames);
         local.photoDriveIdsJson=JSON.stringify(mIds);
         if(mIds.length && mIds.every(Boolean)) local.driveUploaded=1; }
     }
@@ -4858,7 +5022,7 @@ async function clearLocalDataOnLogout(){
   /* cache142: 与已清本地数据绑定的 setting 错误随数据清掉（上面 remove
      失败的已进 errors 露错）；theme/通知/QR 等与数据无关的保留不遮掩。 */
   for(const k of [...settingErrors.keys()])
-    if(/^(noteSeen|autoShared|autoShareFail|clearOwnShareFailure|explicitShareState|autojoinState|syncCache|dailyBackup|thumb:|corruptBackup|legacyMigration)/.test(k))
+    if(/^(noteSeen|autoShared|autoShareFail|clearOwnShareFailure|explicitShareState|autojoinState|syncCache|dailyBackup|thumb:|corruptBackup|legacyMigration|hiddenSugg|qr:)/.test(k))
       settingErrors.delete(k);
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
   catch(e){ errors.push("本地记录: "+errText(e)); logErr("logout clear state",e); }
@@ -4877,8 +5041,16 @@ async function clearLocalDataOnLogout(){
 }
 async function logout(){
   /* cache132 与 App 一致：每次都确认；确认后退出并清除本地记录/照片/
-     用户名（Drive 上的还在，重新登录恢复）。未同步先明确警告会丢失。 */
-  if(syncing){ toast(t("logoutSyncing")); return; }
+     用户名（Drive 上的还在，重新登录恢复）。未同步先明确警告会丢失。
+     cache144: in-flight 守卫——双点退出/备份中退出/确认期间新同步
+     都挡住，loggingOut 期间 syncNow/备份/加照片不再启动或写回。 */
+  if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
+  if(syncing || backupRunning){ toast(t("logoutSyncing")); return; }
+  loggingOut=true;
+  try{ return await logoutInner(); }
+  finally{ loggingOut=false; }
+}
+async function logoutInner(){
   const unsynced = !!S.pendingSync || hasPendingPhotoWork();
   if(!(await appConfirm(t(unsynced ? "logoutUnsyncedConfirm" : "logoutPendingConfirm"),
       {okLabel:t("logout"), danger:unsynced}))) return;
@@ -5818,6 +5990,13 @@ function unionSharedList(list){
     winner.itemsDoneJson=mergedItems[1];
     if(!winner.trackingNo && loser.trackingNo)
       winner.trackingNo=loser.trackingNo;
+    const unionPhotoCorrupt=isCorruptJsonField(winner.photosJson)
+      || isCorruptJsonField(loser.photosJson)
+      || isCorruptJsonField(winner.photoDriveNamesJson)
+      || isCorruptJsonField(loser.photoDriveNamesJson)
+      || isCorruptJsonField(winner.photoDriveIdsJson)
+      || isCorruptJsonField(loser.photoDriveIdsJson);
+    if(unionPhotoCorrupt) warnCorruptField("照片",new Error("corrupt"));
     const wNames=parseArr(winner.photoDriveNamesJson),
           wIds=parseArr(winner.photoDriveIdsJson),
           lNames=parseArr(loser.photoDriveNamesJson),
@@ -5831,7 +6010,7 @@ function unionSharedList(list){
         wIds[i]=idByName[wNames[i]]; photoChanged=true; }
       if(!wNames[i] && wIds[i] && nameById[wIds[i]]){
         wNames[i]=nameById[wIds[i]]; photoChanged=true; } }
-    if(photoChanged){
+    if(photoChanged && !unionPhotoCorrupt){
       winner.photoDriveNamesJson=JSON.stringify(wNames);
       winner.photoDriveIdsJson=JSON.stringify(wIds); }
     byUuid.set(r.uuid,winner);
@@ -5852,7 +6031,9 @@ function unionSharedList(list){
       if(!seenBad.has(key)){ seenBad.add(key); badIntakes.push(b); } }
   }
   const intakes=order.map(u=>byUuid.get(u));
-  return { intakes, badIntakes,
+  const rootExtra={};
+  for(const sh of list) Object.assign(rootExtra, sh.rootExtra||{});
+  return { intakes, badIntakes, rootExtra,
     rawCount:intakes.length+badIntakes.length, users,
     deletedUuidTimes, deletedPhotoIds:[...delPhotoIds],
     deletedPhotoNames:[...delPhotoNames],
@@ -6021,6 +6202,8 @@ async function runSync(forceAutoJoin=false){
   function applyRemote(shared){
     if(!shared) return 0;
     remoteUsers=shared.users; remoteRemoved=shared.removedUserEmails||[];
+    if(shared.rootExtra && Object.keys(shared.rootExtra).length)
+      S.rootExtra=Object.assign({}, S.rootExtra||{}, shared.rootExtra);
     S.removedUserEmails=[...new Set([...(S.removedUserEmails||[]),...remoteRemoved])];
     remoteDelPhotoIds=shared.deletedPhotoIds; remoteDelPhotoNames=shared.deletedPhotoNames;
     // Union, never replace: a concurrent overwrite without the bad
@@ -6091,8 +6274,13 @@ async function runSync(forceAutoJoin=false){
           saveSyncCache(null); }
         else { setSyncVerifyOk(localFp,remoteFp);
           rememberVerifiedSync(folderId, syncFileId, remote.md5); }
-        if(!saveState()) S.pendingSync=true;
-        const pullNotes=[shareFail,S.folderNotice].filter(Boolean);
+        const pullSaveOk=saveState();
+        if(!pullSaveOk){ S.pendingSync=true;
+          /* cache144: 本地保存失败绝不 toast「已同步✓」。 */
+          setSyncVerifyPending(localFp,remoteFp); }
+        const pullNotes=[shareFail,S.folderNotice,
+          pullSaveOk?"":"本地保存失败（"+saveStateErrorText()+"），关掉页面前请确认"]
+          .filter(Boolean);
         if(pullNotes.length)
           return t("pendingSync")+" ("+pullNotes.join("; ")+")";
         return t("syncedPrefix")+recordsCount(activeRecords().length);
@@ -6274,7 +6462,7 @@ async function runSync(forceAutoJoin=false){
     if(semanticSame){
       verified=remoteShared;
     }else{
-      const json=listToJson(merged,usersOut,S.deletedUuidTimes,photoTombIds,photoTombNames,removedOut,badRawIntakes);
+      const json=listToJson(merged,usersOut,S.deletedUuidTimes,photoTombIds,photoTombNames,removedOut,badRawIntakes,S.rootExtra);
       if(!syncFileId){
         /* cache72 NEVER create when any sync file exists;
            cache82 triple gate: immediate targeted re-search
@@ -6392,7 +6580,7 @@ async function runSync(forceAutoJoin=false){
       remainingSyncFiles=Math.max(remainingSyncFiles,2);
     }else if(presentExtras.length){
       const json=listToJson(merged,usersOut,S.deletedUuidTimes,
-        photoTombIds,photoTombNames,removedOut,badRawIntakes);
+        photoTombIds,photoTombNames,removedOut,badRawIntakes,S.rootExtra);
       await mapPool(presentExtras, 4, async f=>{
         const idx=fresh.syncFiles.findIndex(x=>x.id===f.id);
         const alreadyMirrored=semanticSame
@@ -6441,7 +6629,9 @@ async function runSync(forceAutoJoin=false){
     markLocalDataRecovered();
     if(S.pendingSync) setSyncVerifyPending(localFp,remoteFp);
     else setSyncVerifyOk(localFp,remoteFp);
-    if(!saveState()) S.pendingSync=true;
+    const syncSaveOk=saveState();
+    if(!syncSaveOk){ S.pendingSync=true;
+      setSyncVerifyPending(localFp,remoteFp); }
     // Fast-path cache only when exactly one sync file remains
     // and no cleanup work is owed; duplicates left behind
     // force the next sync to be a full one.
@@ -6449,6 +6639,8 @@ async function runSync(forceAutoJoin=false){
       rememberVerifiedSync(folderId, pushedId, pushedMd5);
     else saveSyncCache(null);
     const notes=[];
+    if(!syncSaveOk) notes.push("本地保存失败（"+saveStateErrorText()
+      +"），关掉页面前请确认");
     if(shareFailText) notes.push(shareFailText);
     if(badRawIntakes.length) notes.push(badIntakeText()
       +"（列表共 "+merged.filter(r=>!isTrashed(r)).length+" 笔，不含坏行）");
@@ -6550,9 +6742,11 @@ async function ensureBackupFolder(folderId){
   return created.id;
 }
 async function maybeDailyBackup(){
+  if(backupRunning || loggingOut || !isLoggedIn()) return false;
   const st=dailyBackupState(), today=todayStr();
   if(!dailyBackupDue(st.enabled,isLoggedIn(),st.lastDate,today,
       st.lastFailAt,Date.now())) return false;
+  backupRunning=true;
   try{ const ok=await dailyBackupRun(st,today);
     if(ok && Number(S.badIntakeCount)>0)
       toast("每日备份已完成，但不含 "+S.badIntakeCount+" 笔坏行（坏行只保留在同步文件原件里）",9000);
@@ -6562,18 +6756,26 @@ async function maybeDailyBackup(){
     if(!saveDailyBackupState(st))
       toast("备份失败且失败时间存不下，下次同步可能立刻重试",9000);
     throw e; }
+  finally{ backupRunning=false; }
 }
 async function dailyBackupRun(st,today){
-  const folderId=await ensureSharedFolder();
-  const backupFolderId=await ensureBackupFolder(folderId);
-  const children=await listChildren(backupFolderId);
+  /* cache144: 退出后备份绝不继续——每步前验登录/退出中，退出清了
+     本地后继续上传空备份+清理旧备份会毁备份。 */
+  const alive=()=>{ if(loggingOut || !isLoggedIn())
+    throw new Error("已退出登录，每日备份已停止"); };
+  alive();
+  const folderId=await ensureSharedFolder(); alive();
+  const backupFolderId=await ensureBackupFolder(folderId); alive();
+  const children=await listChildren(backupFolderId); alive();
   const name=dailyBackupFileName(today);
   const json=listToJson(S.records,S.users,S.deletedUuidTimes,
-    S.deletedPhotoIds,S.deletedPhotoNames,S.removedUserEmails);
+    S.deletedPhotoIds,S.deletedPhotoNames,S.removedUserEmails,[],S.rootExtra);
   const existing=children.find(f=>f.name===name);
+  alive();
   if(existing) await updateFile(existing.id,"application/json",json);
   else await multipartCreate(backupFolderId,name,"application/json",
     new Blob([json],{type:"application/json"}));
+  alive();
   const prune=new Set(dailyBackupNamesToPrune([...children.map(f=>f.name),name]));
   const pruneFails=[];
   await mapPool(children.filter(f=>prune.has(f.name)), 4, async f=>{
@@ -6605,6 +6807,8 @@ async function removeFolderUser(folderId, perm){
 let syncPromise=null, rerunForceAutoJoin=false;
 let lastSyncErrorMsg=""; // cache131: 列表刷新/同步失败露真因（pending bar），成功才清
 function syncNow(showToast=true){
+  if(loggingOut){ if(showToast) toast("正在退出登录，同步已暂停",9000);
+    return Promise.resolve(false); }
   /* cache124: showToast=true 是用户手动点同步/重试，autojoin 绕节流；
      自动同步（15 秒/保存后）showToast=false，仍受 5 分钟节流。 */
   if(syncing && syncPromise){ rerunSync=true;
@@ -6616,7 +6820,7 @@ function syncNow(showToast=true){
     /* cache143: 中央 catch 自身（渲染/toast）抛错也不能吞掉原错误
        或变成 unhandled rejection——逐步保护，状态先落、渲染后试。 */
     try{ logErr("syncNow unhandled",e); }catch(_){ /* 已保护 */ }
-    syncing=false;
+    syncing=false; rerunSync=false; rerunForceAutoJoin=false;
     try{ lastSyncErrorMsg=t("syncListStale",{reason:errText(e)}); }
     catch(_){ lastSyncErrorMsg="同步失败，列表还是旧的"; }
     try{ markPendingSync(); }catch(_){ /* pending 标记失败不遮原错 */ }
@@ -6630,13 +6834,16 @@ function syncNow(showToast=true){
   return syncPromise;
 }
 async function doSyncNow(showToast=true){
-  if(!isLoggedIn()){ if(trySilentAuth(showToast)) return false;
+  if(loggingOut){ rerunSync=false; rerunForceAutoJoin=false; return false; }
+  if(!isLoggedIn()){ rerunSync=false; rerunForceAutoJoin=false;
+    if(trySilentAuth(showToast)) return false;
     renderPendingBar(); // cache79: red banner, never silent
     if(showToast) toast(t("loginFirstSettings")); return false; }
   if(!S.usernameCreated && !showToast
      && Date.now()-lastIdentityDiscoveryAt<10*60*1000){
     /* cache142: 节流期没真同步就如实设状态，空列表不永久假转圈。 */
     lastSyncErrorMsg="还没设置用户名，记录还没同步，请先设置用户名";
+    rerunSync=false; rerunForceAutoJoin=false;
     renderPendingBar();
     if(!S.records.length) renderList();
     return false; }
@@ -6652,6 +6859,8 @@ async function doSyncNow(showToast=true){
     syncOk=true; lastSyncErrorMsg="";
     if(showToast) toast(msg);
   }catch(e){
+    /* cache144: 同步失败 rerun 标记不残留到下一次同步。 */
+    rerunSync=false; rerunForceAutoJoin=false;
     if(e && e.code==="NEED_USERNAME"){ needUsername=true;
       /* cache142: 无用户名没同步成功，设真实错误状态，
          空列表显示未载入+原因，不永久「正在同步」。 */
@@ -6673,7 +6882,12 @@ async function doSyncNow(showToast=true){
       if(!S.records.length) renderList();
       if($("pageSettings").classList.contains("on")) renderSettings();
     }else{
-      saveState();
+      if(!saveState() && syncOk){
+        /* cache144: finally 本地保存失败不报同步成功。 */
+        syncOk=false; S.pendingSync=true;
+        lastSyncErrorMsg="本地保存失败（"+saveStateErrorText()+"），关掉页面前请确认";
+        toast(lastSyncErrorMsg,9000);
+      }
       renderAll(syncFailed ? {keepList:true} : undefined);
     }
   }
@@ -6710,20 +6924,24 @@ function setNavSel(name){
 /* v2.2: tap-only nav emoji animation. Called ONLY from the bottom-nav
    tap handler below, so programmatic selection (showPage, closeSheet
    returning highlight, openScan/openSelect) never replays it, and
-   unselected icons stay static. Re-tapping the selected tab replays it:
-   remove + reflow + re-add restarts the CSS animation. The centre +
+   unselected icons stay static. Re-tapping the selected tab replays it
+   via WAAPI (ic.animate, cancel previous run first — cache144 注释
+   与实现对齐，旧注释写的 CSS remove+reflow 早已不用）。The centre +
    has no emoji and does not animate. */
 function animateNavIcon(name){
   if(name==="add") return;
   const btn=document.querySelector('[data-nav="'+name+'"]');
   const ic=btn && btn.querySelector(".ic");
   if(!ic) return;
-  // code49: Web Animations API instead of a CSS class. The class
-  // version could be killed when closeSheet/showPage/setNavSel ran
-  // right after the tap (and by prefers-reduced-motion), so some
-  // icons looked static. WAAPI runs regardless and we cancel only
-  // this icon's previous run. Timing matches Android: 600ms,
-  // gear 1000ms, settle scale 1.1 selected / 1 unselected.
+  // code49: Web Animations API instead of a CSS class (class version
+  // could be killed when closeSheet/showPage/setNavSel ran right
+  // after the tap). cache144: WAAPI 不受 CSS media query 管，
+  // 必须自己查 prefers-reduced-motion，不绕过用户设置。
+  // Timing matches Android: 600ms, gear 1000ms,
+  // settle scale 1.1 selected / 1 unselected.
+  try{ if(window.matchMedia
+      && matchMedia("(prefers-reduced-motion: reduce)").matches) return; }
+  catch(e){ logErr("reduced motion check",e); }
   const end = btn.classList.contains("sel") ? 1.1 : 1;
   const frames = {
     list:[{transform:"scale(1) rotate(0deg) translateY(0)"},
@@ -7112,8 +7330,7 @@ function openRecordMenu(r){
     const stored=S.records.find(x=>x.uuid===r.uuid);
     if(stored) trashRecord(stored);
     markPendingSync(); const savedLocal=saveState(); renderAll();
-    toast(savedLocal?t("movedToTrash"):"移到垃圾桶本地保存失败："+saveStateErrorText(), savedLocal?undefined:9000);
-    if(isLoggedIn()) syncNow(false);
+    syncAfterDelete(savedLocal, t("movedToTrash"), "移到垃圾桶");
   };
 }
 let cardLazyObserver=null;
@@ -7914,8 +8131,20 @@ function openEdit(existing){
   editing._items=itemsWithPrefill(editing.itemsJson,
     editing.itemsDoneJson, editing.quantity, editing.model);
   editing._itemTouched=editing._items.map((_,i)=>i<storedItemCount);
-  editing.itemsJson=itemsToJson(editing._items);
-  editing.itemsDoneJson=itemsDoneJsonOf(editing._items);
+  /* cache144 高2: 物品损坏/子字段坏/尾部行超数量时打开编辑绝不
+     归一化覆盖原件——旧版这里直接 itemsToJson 写回 editing，
+     collectEdit 的保护检查看到的已是归一化后的假数据，保存就
+     把 Drive 原件冲掉。现在保留原字符串 + 标记，collectEdit/
+     saveEdit 都不写物品字段并如实提示。 */
+  editing._itemsPreserveOriginal=itemsPairPreserve(
+    editing.itemsJson, editing.itemsDoneJson, editing.quantity);
+  if(editing._itemsPreserveOriginal){
+    warnCorruptField("物品",new Error("corrupt"));
+    toast("这笔记录的物品数据损坏或行数超过数量，已保留原件，物品栏改了不会保存，请联系管理员",9000);
+  }else{
+    editing.itemsJson=itemsToJson(editing._items);
+    editing.itemsDoneJson=itemsDoneJsonOf(editing._items);
+  }
   editing._baseSnapshot=snapshotEdit(editing);
   renderEdit(!!existing);
   showPage("edit");
@@ -8107,12 +8336,14 @@ function renderAppendNotes(){
       const target=all.find(x=>x.id===n.id);
       if(text.length>1000){ toast("Note 超过 1000 字，请缩短后再保存",9000); return; }
       let persistOk=false;
+      const prevNotes=editing.appendNotesJson;
       if(target && isOwnNote(target)){ target.text=text;
         target.updatedAt=Date.now();
         editing.appendNotesJson=JSON.stringify(all);
         persistOk=persistAppendNotes(); }
       else lastNotePersistError="找不到这条 Note 或不是自己的 Note";
-      if(!persistOk){ syncNoteAndReport(false); return; }
+      if(!persistOk){ editing.appendNotesJson=prevNotes;
+        renderAppendNotes(); syncNoteAndReport(false); return; }
       editing._baseSnapshot=snapshotEdit(editing);
       finish(); renderAppendNotes(); syncNoteAndReport(true); };
   });
@@ -8121,12 +8352,14 @@ function renderAppendNotes(){
     const all=parseAppendNotes(editing.appendNotesJson);
     const n=all.find(x=>x.id===b.dataset.anDel);
     let persistOk=false;
+    const prevNotes=editing.appendNotesJson;
     if(n && isOwnNote(n)){ n.deleted=true; n.updatedAt=Date.now();
       editing.appendNotesJson=JSON.stringify(all);
       persistOk=persistAppendNotes(); }
     else lastNotePersistError="找不到这条 Note 或不是自己的 Note";
     if(editingNoteId===b.dataset.anDel) editingNoteId="";
-    if(!persistOk){ renderAppendNotes(); syncNoteAndReport(false); return; }
+    if(!persistOk){ editing.appendNotesJson=prevNotes;
+      renderAppendNotes(); syncNoteAndReport(false); return; }
     editing._baseSnapshot=snapshotEdit(editing);
     renderAppendNotes(); syncNoteAndReport(true); });
 }
@@ -8142,10 +8375,19 @@ function persistAppendNotes(){
   if(isCorruptAppendNotes(stored.appendNotesJson)){
     lastNotePersistError="追加备注数据损坏，已保留原件，不能改 Note，请联系管理员";
     warnCorruptField("追加备注",new Error("corrupt")); return false; }
+  /* cache144 高4: 先快照，saveState 失败全回滚（stored/editing/
+     pendingSync）——旧版界面显示已改已删、失败的 Note 还留在
+     内存，之后保存记录会一起存上。 */
+  const prevStored=stored.appendNotesJson,
+        prevEditing=editing.appendNotesJson,
+        prevPending=S.pendingSync;
   stored.appendNotesJson=mergeAppendNotesJson(stored.appendNotesJson, editing.appendNotesJson);
   editing.appendNotesJson=stored.appendNotesJson;
   markPendingSync();
   if(!saveState()){
+    stored.appendNotesJson=prevStored;
+    editing.appendNotesJson=prevEditing;
+    S.pendingSync=prevPending;
     lastNotePersistError=saveStateErrorText()||"Note 本地保存失败";
     return false; }
   return true;
@@ -8553,7 +8795,8 @@ function collectEdit(){
   if(Number.isInteger(r.quantity) && r.quantity>=1 && r.quantity<=9999)
     resizeEditItems(r.quantity);
   r._items=r._items.map(e=>({name:capItemName(e.name),done:!!e.done}));
-  if(isCorruptItemsField(r.itemsJson) || isCorruptItemsField(r.itemsDoneJson)){
+  if(r._itemsPreserveOriginal
+      || itemsPairPreserve(r.itemsJson,r.itemsDoneJson,r.quantity)){
     warnCorruptField("物品",new Error("corrupt")); // 保留原件，不覆盖
   }else{
     r.itemsJson=itemsToJson(r._items);
@@ -8762,35 +9005,64 @@ async function normalizePhotoOrientation(file){
 async function handlePhotoFilesChange(e){
   const files=[...e.target.files]; e.target.value="";
   if(!editing || !files.length) return;
+  /* cache144 高3: 锁定目标记录对象——异步处理期间用户切到另一笔
+     记录时，旧版把照片写进新 editing（串记录）。回来先验
+     editing 还是同一对象/uuid，不是就清理已存照片并如实提示，
+     绝不写进另一笔。照片数组也回来后重读，不用异步前的旧快照
+     覆盖期间的移除/新增。部分失败：成功的照加、失败的逐张报，
+     不留孤儿 IndexedDB 照片。 */
+  const target=editing, targetUuid=editing.uuid;
+  if(isCorruptJsonField(target.photosJson)
+      || isCorruptJsonField(target.photoDriveNamesJson)
+      || isCorruptJsonField(target.photoDriveIdsJson)){
+    warnCorruptField("照片",new Error("corrupt"));
+    toast("照片数据损坏，已保留原件，不能加照片，请联系管理员",9000); return; }
+  const results=await mapPool(files, 3, async f=>{
+    const key=newUuid();
+    try{
+      await idbPut(key, await normalizePhotoOrientation(f));
+      return {key};
+    }catch(err){ logErr("photo add one failed",err);
+      /* idbPut 可能已写入才 abort 报错——清理这张，不留孤儿。 */
+      await idbDel(key).catch(e2=>logErr("photo orphan cleanup",e2));
+      return {error:err}; }
+  });
+  const keys=results.filter(r=>r.key).map(r=>r.key);
+  const failures=results.filter(r=>r.error);
+  if(editing!==target || !editing || editing.uuid!==targetUuid
+      || loggingOut){
+    for(const key of keys) idbDelOrWarn(key,"photo-switch-cleanup");
+    toast("已切换记录，刚才选的照片没有加入，请在当前记录重新选照片",9000);
+    return; }
   if(isCorruptJsonField(editing.photosJson)
       || isCorruptJsonField(editing.photoDriveNamesJson)
       || isCorruptJsonField(editing.photoDriveIdsJson)){
+    for(const key of keys) idbDelOrWarn(key,"photo-corrupt-cleanup");
     warnCorruptField("照片",new Error("corrupt"));
     toast("照片数据损坏，已保留原件，不能加照片，请联系管理员",9000); return; }
-  const photos=parseArr(editing.photosJson), names=parseArr(editing.photoDriveNamesJson),
-        ids=parseArr(editing.photoDriveIdsJson);
-  const pn=Math.max(photos.length,names.length,ids.length);
-  while(photos.length<pn) photos.push("");
-  while(names.length<pn) names.push("");
-  while(ids.length<pn) ids.push("");
-  let keys;
-  try{
-    keys=await mapPool(files, 3, async f=>{
-      const key=newUuid();
-      await idbPut(key, await normalizePhotoOrientation(f));
-      return key;
-    });
-  }catch(err){ logErr("photo add failed",err);
-    toast(t("photoAddFail",{reason:errText(err)})); return; }
-  for(const key of keys){
-    photos.push("web-pending:"+key); names.push(""); ids.push("");
+  if(keys.length){
+    const photos=parseArr(editing.photosJson),
+          names=parseArr(editing.photoDriveNamesJson),
+          ids=parseArr(editing.photoDriveIdsJson);
+    const pn=Math.max(photos.length,names.length,ids.length);
+    while(photos.length<pn) photos.push("");
+    while(names.length<pn) names.push("");
+    while(ids.length<pn) ids.push("");
+    for(const key of keys){
+      photos.push("web-pending:"+key); names.push(""); ids.push("");
+    }
+    editing.photosJson=JSON.stringify(photos);
+    editing.photoDriveNamesJson=JSON.stringify(names);
+    editing.photoDriveIdsJson=JSON.stringify(ids);
+    editing.driveUploaded=0;
+    catchAsync(renderEditPhotos(),"编辑页照片");
   }
-  editing.photosJson=JSON.stringify(photos);
-  editing.photoDriveNamesJson=JSON.stringify(names);
-  editing.photoDriveIdsJson=JSON.stringify(ids);
-  editing.driveUploaded=0;
-  catchAsync(renderEditPhotos(),"编辑页照片");
-  toast(t("photoAdded"));
+  if(failures.length)
+    toast((keys.length
+      ? "已加入 "+keys.length+" 张照片，"+failures.length+" 张失败（"
+      : "照片加入失败（")
+      +errText(failures[0].error)+"），失败的请重试",9000);
+  else toast(t("photoAdded"));
 }
 $("photoInput").addEventListener("change", e=>catchAsync(handlePhotoFilesChange(e),"加照片"));
 if($("photoCameraInput")) $("photoCameraInput").addEventListener("change", e=>catchAsync(handlePhotoFilesChange(e),"加照片"));
@@ -8819,25 +9091,28 @@ function removePhoto(i){
 }
 let savingEdit=false;
 async function saveEdit(){
-  if(savingEdit || !editing) return;
+  if(savingEdit || !editing || loggingOut) return;
+  /* cache144: 守卫入口就置位——旧版确认框 await 期间双点保存会
+     跑两遍。早退路径逐个释放（身份门回调会重新进 saveEdit）。 */
+  savingEdit=true;
+  const release=()=>{ savingEdit=false; };
   const existing=S.records.find(x=>x.uuid===editing.uuid);
   /* cache137: canEditRecord 恒 true 的永假分支已删（全员可编辑）。 */
   const r=collectEdit();
   const tooLong=editFieldTooLong(r);
-  if(tooLong){ toast(tooLong,9000); return; }
-  if(!r.sender && !r.model){ toast(t("senderOrModel")); return; }
-  if(r.status==="returned" && !r.returnDate){ toast(t("returnDateRequired")); return; }
-  if(!requireIdentity(()=>catchAsync(saveEdit(),"保存记录"))) return;
+  if(tooLong){ toast(tooLong,9000); release(); return; }
+  if(!r.sender && !r.model){ toast(t("senderOrModel")); release(); return; }
+  if(r.status==="returned" && !r.returnDate){ toast(t("returnDateRequired")); release(); return; }
+  if(!requireIdentity(()=>catchAsync(saveEdit(),"保存记录"))){ release(); return; }
   const dw=dateWarningDetail(r);
-  if(dw && !(await appConfirm(t("dateWarn",{detail:dw})))) return;
+  if(dw && !(await appConfirm(t("dateWarn",{detail:dw})))){ release(); return; }
   if(existing && editing._baseUpdatedAt!==undefined
      && (existing.updatedAt||0)!==editing._baseUpdatedAt){
     // Auto-sync brought a newer version while editing: never silently
     // overwrite it. Append Notes are merged either way.
     r.appendNotesJson=mergeAppendNotesJson(existing.appendNotesJson, r.appendNotesJson);
-    if(!(await appConfirm(t("recordChangedConfirm")))) return;
+    if(!(await appConfirm(t("recordChangedConfirm")))){ release(); return; }
   }
-  savingEdit=true;
   const btn=$("eSave"); if(btn) btn.disabled=true;
   try{
     ensureIdentity(r); r.updatedAt=Date.now();
@@ -8852,6 +9127,7 @@ async function saveEdit(){
     delete clean._appendDraft; delete clean._isNew; delete clean._baseUpdatedAt;
     delete clean._baseSnapshot; delete clean._pendingPhotoDeletes;
     delete clean._items; delete clean._itemTouched;
+    delete clean._itemsPreserveOriginal;
     const idx=S.records.findIndex(x=>x.uuid===clean.uuid);
     if(idx>=0) S.records[idx]=clean; else S.records.push(clean);
     markPendingSync(); scanCorruptFields();
@@ -8883,36 +9159,56 @@ function tombstoneRecord(r, now){
 function trashRecord(r, now){
   r.deleted=true; r.deletedAt=now||Date.now(); r.updatedAt=r.deletedAt;
 }
+/* cache144: 删除类同步完成前不报完成——先报本地已做+正在同步，
+   同步结果出来再报最终状态（与 saveEdit 一致）。 */
+function syncAfterDelete(savedLocal, doneMsg, failLabel){
+  if(!savedLocal){
+    toast(failLabel+"本地保存失败："+saveStateErrorText(),9000);
+    if(isLoggedIn()) catchAsync(syncNow(false).then(ok=>toast(ok
+      ? "已同步到 Drive，但本地保存失败，关掉页面前请确认："+saveStateErrorText()
+      : t("savedPending"),9000)),"删除后同步");
+    return; }
+  if(!isLoggedIn()){ toast(doneMsg+"（本地），还没同步到 Drive，稍后会自动重试",9000); return; }
+  toast(doneMsg+"（本地），正在同步…");
+  catchAsync(syncNow(false).then(ok=>toast(ok?doneMsg
+    : doneMsg+"（本地），还没同步到 Drive，稍后会自动重试", ok?undefined:9000)),"删除后同步");
+}
+let deletingEdit=false;
 async function deleteEdit(){
+  if(deletingEdit || loggingOut) return;
   const r=editing;
   if(!canDeleteRecord(r)){ toast(t("onlyOwnDelete")); return; }
-  if(!(await appConfirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))) return;
-  const stored=S.records.find(x=>x.uuid===r.uuid);
-  if(stored) trashRecord(stored);
-  markPendingSync(); editing=null;
-  const savedLocal=saveState(); showPage("list"); renderAll();
-  toast(savedLocal?t("movedToTrash"):"移到垃圾桶本地保存失败："+saveStateErrorText(), savedLocal?undefined:9000);
-  if(isLoggedIn()) syncNow(false);
+  deletingEdit=true;
+  try{
+    if(!(await appConfirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))) return;
+    const stored=S.records.find(x=>x.uuid===r.uuid);
+    if(stored) trashRecord(stored);
+    markPendingSync(); editing=null;
+    const savedLocal=saveState(); showPage("list"); renderAll();
+    syncAfterDelete(savedLocal, t("movedToTrash"), "移到垃圾桶");
+  }finally{ deletingEdit=false; }
 }
 let deletingSelected=false;
 async function deleteSelected(){
-  if(deletingSelected) return;
+  if(deletingSelected || loggingOut) return;
+  deletingSelected=true;
+  try{ return await deleteSelectedInner(); }
+  finally{ deletingSelected=false; }
+}
+async function deleteSelectedInner(){
   const all=S.records.filter(r=>selectedUuids.has(r.uuid) && !isTrashed(r));
   if(!all.length) return;
   const targets=all.filter(r=>canDeleteRecord(r));
   const skipped=all.length-targets.length;
   if(!targets.length){ toast(t("onlyOwnSkipped",{m:skipped})); return; }
   if(!(await appConfirm(t("confirmDeleteSelected",{n:targets.length}),{danger:true}))) return;
-  deletingSelected=true;
   const now=Date.now();
   for(const r of targets) trashRecord(r, now);
   selectMode=false; selectedUuids.clear();
   markPendingSync(); const savedLocal=saveState(); renderAll();
-  deletingSelected=false;
-  toast(!savedLocal ? "批量删除本地保存失败："+saveStateErrorText()
-    : skipped>0 ? t("skippedOthers",{n:targets.length,m:skipped})
-    : t("movedToTrash"), savedLocal?undefined:9000);
-  if(isLoggedIn()) syncNow(false);
+  syncAfterDelete(savedLocal,
+    skipped>0 ? t("skippedOthers",{n:targets.length,m:skipped})
+      : t("movedToTrash"), "批量删除");
 }
 /* ---------------- 垃圾桶 / Trash (v1.1) ----------------
    设置里的 🗑️ 垃圾桶行打开这个列表：每笔可还原（清 deleted 标记并同步）
@@ -8963,40 +9259,42 @@ function openTrash(){
 }
 let emptyingTrash=false;
 async function emptyTrash(){
-  if(emptyingTrash) return;
-  const targets=trashedRecords().filter(r=>canDeleteRecord(r));
-  if(!targets.length){ toast(t("emptyTrashNone")); return; }
-  if(!(await appConfirm(t("confirmEmptyTrash",{n:targets.length}),{danger:true}))){ openTrash(); return; }
+  if(emptyingTrash || loggingOut) return;
   emptyingTrash=true;
+  const targets=trashedRecords().filter(r=>canDeleteRecord(r));
+  if(!targets.length){ emptyingTrash=false; toast(t("emptyTrashNone")); return; }
+  if(!(await appConfirm(t("confirmEmptyTrash",{n:targets.length}),{danger:true}))){ emptyingTrash=false; openTrash(); return; }
   try{
     const now=Date.now();
     for(const r of targets) tombstoneRecord(r, now);
     const gone=new Set(targets.map(r=>r.uuid));
     S.records=S.records.filter(x=>!gone.has(x.uuid));
     markPendingSync(); const savedLocal=saveState(); renderAll(); openTrash();
-    toast(savedLocal?t("emptiedTrash",{n:targets.length})
-      :"清空垃圾桶本地保存失败："+saveStateErrorText(), savedLocal?undefined:9000);
-    if(isLoggedIn()) syncNow(false);
+    syncAfterDelete(savedLocal, t("emptiedTrash",{n:targets.length}), "清空垃圾桶");
   }finally{ emptyingTrash=false; }
 }
 function restoreRecord(uuid){
   const r=S.records.find(x=>x.uuid===uuid && isTrashed(x));
   if(!r || !canDeleteRecord(r)) return;
+  if(loggingOut) return;
   r.deleted=false; r.deletedAt=0; r.updatedAt=Date.now();
   markPendingSync(); const savedLocal=saveState(); renderAll(); openTrash();
-  toast(savedLocal?t("restoredRecord"):"还原本地保存失败："+saveStateErrorText(), savedLocal?undefined:9000);
-  if(isLoggedIn()) syncNow(false);
+  syncAfterDelete(savedLocal, t("restoredRecord"), "还原");
 }
+let permDeleting=false;
 async function permanentDeleteRecord(uuid){
+  if(permDeleting || loggingOut) return;
   const r=S.records.find(x=>x.uuid===uuid && isTrashed(x));
   if(!r || !canDeleteRecord(r)) return;
-  if(!(await appConfirm(t("confirmPermanentDelete",
-      {who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))){ openTrash(); return; }
-  tombstoneRecord(r);
-  S.records=S.records.filter(x=>x.uuid!==r.uuid);
-  markPendingSync(); const savedLocal=saveState(); renderAll(); openTrash();
-  toast(savedLocal?t("permanentDeleted"):"彻底删除本地保存失败："+saveStateErrorText(), savedLocal?undefined:9000);
-  if(isLoggedIn()) syncNow(false);
+  permDeleting=true;
+  try{
+    if(!(await appConfirm(t("confirmPermanentDelete",
+        {who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))){ openTrash(); return; }
+    tombstoneRecord(r);
+    S.records=S.records.filter(x=>x.uuid!==r.uuid);
+    markPendingSync(); const savedLocal=saveState(); renderAll(); openTrash();
+    syncAfterDelete(savedLocal, t("permanentDeleted"), "彻底删除");
+  }finally{ permDeleting=false; }
 }
 
 
@@ -9110,7 +9408,17 @@ function loadNotifiedUuids(){
 }
 function saveNotifiedUuids(list){
   /* cache143: 不再 slice(-500) 静默丢最旧已通知 token（丢了旧急件
-     会重现通知）；全保留，存不下走下面 catch 露错。 */
+     会重现通知）；cache144: 只清记录已不存在的 token 防无上限
+     增长（现存记录的 token 全保留，不会重弹）。 */
+  list=[...new Set(list)];
+  if(list.length>2000){
+    const live=new Set(S.records.map(r=>r.uuid));
+    list=list.filter(tok=>live.has(String(tok).split("|")[0]));
+    if(list.length>2000)
+      setKeyedError(notifyErrors,"listSize",
+        "急件已通知名单有 "+list.length+" 条，占用本机空间；现存记录的不会删，急件不会因此重弹");
+    else clearKeyedError(notifyErrors,"listSize");
+  }
   try{ localStorage.setItem(NOTIFIED_KEY, JSON.stringify(list));
     notifiedListCorrupt=false;
     clearKeyedError(notifyErrors,"listSave");
@@ -9217,11 +9525,22 @@ async function showUrgentNotification(title, body, uuid){
     setKeyedError(notifyErrors,"show","急件通知弹出失败（"+errText(e)+"）");
     return false; }
 }
-async function checkUrgentNotifications(){
+let urgentCheckPromise=null;
+function checkUrgentNotifications(){
+  /* cache144: 并发调用共用同一次检查——旧版两次同时读已通知名单，
+     同一急件弹两次。 */
+  if(urgentCheckPromise) return urgentCheckPromise;
+  urgentCheckPromise=checkUrgentNotificationsInner()
+    .finally(()=>{ urgentCheckPromise=null; });
+  return urgentCheckPromise;
+}
+async function checkUrgentNotificationsInner(){
   if(!urgentNotifyEnabled()){
-    /* 用户关了通知：权限黄条不再适用，只清 perm，其他来源保留。 */
-    if(notifyPermNeeded){ notifyPermNeeded=false;
-      clearKeyedError(notifyErrors,"perm"); }
+    /* cache144: 用户关了通知，perm/check/show/unsupported 都不再
+       适用，一并清残留；名单类错误（list*）与开关无关保留。 */
+    notifyPermNeeded=false;
+    for(const k of ["perm","check","show","unsupported"])
+      clearKeyedError(notifyErrors,k);
     return 0; }
   if(!isWithinNotifyWindow()) return 0; // unmarked: catch-up when the window opens
   const urgent = S.records.filter(isUrgentRecord);
@@ -9234,6 +9553,9 @@ async function checkUrgentNotifications(){
   const fresh = urgent.filter(r=>!seen.has(notifyToken(r)) && !seen.has(r.uuid));
   if(!fresh.length){
     clearKeyedError(notifyErrors,"check");
+    clearKeyedError(notifyErrors,"show");
+    if(notifyPermissionState()==="granted")
+      clearKeyedError(notifyErrors,"unsupported");
     if(notifiedListCorrupt) saveNotifiedUuids(urgent.map(notifyToken));
     if(notifyPermNeeded && notifyPermissionState()==="granted"){
       notifyPermNeeded=false; clearKeyedError(notifyErrors,"perm"); }
@@ -9246,6 +9568,7 @@ async function checkUrgentNotifications(){
     clearKeyedError(notifyErrors,"check");
     return 0; } // unmarked: retry after permission
   notifyPermNeeded=false; clearKeyedError(notifyErrors,"perm");
+  clearKeyedError(notifyErrors,"unsupported");
   const shown = [];
   if(fresh.length > 1){
     // One summary, never per-record spam.
@@ -9274,6 +9597,7 @@ async function checkUrgentNotifications(){
 try{
   if(navigator.serviceWorker && navigator.serviceWorker.addEventListener)
     navigator.serviceWorker.addEventListener("message", e=>{
+      clearKeyedError(updateErrors,"swListener");
       const d = e && e.data;
       if(d && d.type==="sw-error"){
         /* cache143: SW 错误按内容分槽，多条同显；自动更新检查
@@ -9536,7 +9860,7 @@ function exportBackup(){
   exportingBackup=true;
   try{
     const json=listToJson(S.records,S.users,S.deletedUuidTimes,
-      S.deletedPhotoIds,S.deletedPhotoNames,S.removedUserEmails);
+      S.deletedPhotoIds,S.deletedPhotoNames,S.removedUserEmails,[],S.rootExtra);
     downloadBlob(new Blob([json],{type:"application/json"}),
       "叉车记录备份-"+todayStr()+".json");
     toast(t("backupExportOk")
@@ -9555,6 +9879,8 @@ async function importBackupFile(file){
     let importErr=null;
     try{ parsed=parseShared(await file.text()); }catch(e){ parsed=null; importErr=e; }
     if(!parsed){ toast(t("importFailed")+(importErr?"（"+errText(importErr)+"）":""),9000); return; }
+    if(parsed.rootExtra && Object.keys(parsed.rootExtra).length)
+      S.rootExtra=Object.assign({}, S.rootExtra||{}, parsed.rootExtra);
     const badN=(parsed.badIntakes||[]).length;
     if(!parsed.intakes.length){
       toast(badN ? "备份里有 "+badN+" 笔坏行读不懂，没有可导入的记录，坏行没有被导入"
@@ -9619,6 +9945,12 @@ function usernameTakenByOther(name){
   return false;
 }
 function applyUsername(name){
+  /* cache144: 改名先快照，本地保存失败全回滚——旧版先改内存后存，
+     存失败界面已是新名、之后同步还会把没存好的改名推上 Drive。 */
+  const prev={username:S.username, usernameCreated:S.usernameCreated,
+    usernameEmail:S.usernameEmail, users:Object.assign({},S.users),
+    localUsers:[...(S.localUsers||[])],
+    deletedUsers:[...(S.deletedUsers||[])], pendingSync:S.pendingSync};
   S.username=name; S.usernameCreated=true;
   S.usernameEmail=S.email||"";
   if(S.email) S.users[S.email.toLowerCase()]=S.username;
@@ -9626,7 +9958,9 @@ function applyUsername(name){
   S.deletedUsers=S.deletedUsers.filter(x=>x!==S.username.toLowerCase());
   if(!S.localUsers.some(x=>x.toLowerCase()===S.username.toLowerCase())) S.localUsers.push(S.username);
   markPendingSync();
-  return saveState();
+  if(saveState()) return true;
+  Object.assign(S,prev);
+  return false;
 }
 /* cache132 与 App 对齐的 Welcome 门（改造复用原 identity sheet，不叠加
    第二套）：设置未完成不可关闭（无 ✕/无取消/点背景不关，closeSheet 守卫）。
@@ -10340,20 +10674,43 @@ function registerServiceWorker(){
      SW 会把错误另存 Cache Storage 的 sw-error；这里读出来露红条，
      读到后删掉（删不掉下次还会再报，不静默丢）。 */
   if(window.caches) caches.match("sw-error").then(async hit=>{
-    if(!hit) return;
-    const m=(await hit.text())+"，可能还在用旧版，请刷新页面重试";
-    if(setKeyedError(updateErrors,"sw:"+m,m)) toast(m,9000);
+    /* cache144: 读成功（有或没有）清 swErrorRead 残留；sw-error
+       是 JSON 数组（多条不互相覆盖，兼容旧版纯文本）。 */
+    clearKeyedError(updateErrors,"swErrorRead");
+    if(!hit){ clearKeyedError(updateErrors,"swErrorClear"); return; }
+    const raw=await hit.text();
+    let msgs=[raw];
+    try{ const a=JSON.parse(raw);
+      if(Array.isArray(a) && a.length) msgs=a.map(String); }catch(e){ /* 旧版纯文本 */ }
+    for(const one of msgs){
+      const m=one+"，可能还在用旧版，请刷新页面重试";
+      if(setKeyedError(updateErrors,"sw:"+m,m)) toast(m,9000); }
     const keys=await caches.keys();
     await Promise.all(keys.filter(k=>k.startsWith("forklift-"))
       .map(async k=>{ const c=await caches.open(k);
-        if(!(await c.delete("sw-error")))
-          setKeyedError(updateErrors,"swErrorClear",
-            "Service Worker 旧错误标记清不掉，下次打开可能重复提示"); }));
+        await c.delete("sw-error"); }));
+    /* cache144: delete 返回 false 只代表那个缓存里本来没有，
+       不是失败——删完复查还在才报清不掉（旧版误报假红条）。 */
+    if(await caches.match("sw-error"))
+      setKeyedError(updateErrors,"swErrorClear",
+        "Service Worker 旧错误标记清不掉，下次打开可能重复提示");
+    else clearKeyedError(updateErrors,"swErrorClear");
   }).catch(e=>{ logErr("sw error cache read",e);
     setKeyedError(updateErrors,"swErrorRead",
       "Service Worker 错误记录读不到（"+errText(e)+"），新版状态可能不正常，请刷新页面"); });
   navigator.serviceWorker.register("sw.js", {updateViaCache:"none"})
-    .then(reg=>{ if(reg && reg.update) return reg.update(); })
+    .then(reg=>{
+      /* cache144: 新 SW 真 activated = 真恢复，清 sw:* 残留红条
+         （旧版四类错误永不清）。install 失败走 redundant 不清。 */
+      const watch=w=>{ if(!w) return;
+        w.addEventListener("statechange",()=>{
+          if(w.state==="activated")
+            for(const k of [...updateErrors.keys()])
+              if(k.startsWith("sw:")) clearKeyedError(updateErrors,k);
+        }); };
+      if(reg){ watch(reg.installing); watch(reg.waiting);
+        reg.addEventListener("updatefound",()=>watch(reg.installing)); }
+      if(reg && reg.update) return reg.update(); })
     .then(()=>{ clearKeyedError(updateErrors,"swRegister");
       clearKeyedError(updateErrors,"swUnsupported"); })
     .catch(e=>{ logErr("sw register/update",e);
