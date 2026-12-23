@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="139">
+<meta name="app-version" content="140">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -3008,7 +3008,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "139"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "140"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -9541,9 +9541,11 @@ function recordBody(r){
   }
   if(r.priority) lines.push(t("priority")+sep+tv(r.priority));
   lines.push(t("trackingNo")+sep+trackingDisplay(r));
-  if(r.note) lines.push(t("note")+sep+r.note);
+  /* cache140: 备注/追加前空一行（Fuu 2026-12-23），段存在才加。 */
+  if(r.note){ lines.push(""); lines.push(t("note")+sep+r.note); }
   const ans=visibleAppendNotes(r);
   if(ans.length){
+    lines.push("");
     lines.push(t("appendNotes")+sep);
     for(const n of ans)
       lines.push("- "+(n.authorName||n.authorEmail||"")+" "
