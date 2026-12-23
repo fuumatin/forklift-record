@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="138">
+<meta name="app-version" content="139">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -3008,7 +3008,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "138"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "139"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -9509,21 +9509,26 @@ function recordBody(r){
   ensureTrackingNo(r);
   const sep = "：";
   const lines=[];
-  if(r.sender) lines.push(t("sender")+sep+r.sender);
-  if(r.model) lines.push(t("model")+sep+r.model);
-  lines.push(t("quantityPlain")+sep+t("units",{n:r.quantity}));
+  /* cache139 分享格式（Fuu 2026-12-23 确认照截图，与 App 一致）：
+     顶部四项标签加半角括号、型号带 Model，每项后空一行；
+     物品有几件列几件「1.) 名字」，没填名字的用型号（与编辑页预填
+     一致），型号也没有才用「物品n」；已修好后缀保留。
+     其余字段（寄出/收到/寄件方式/快递公司/收件人/状态/寄回/
+     急缓/编号/备注/追加备注）顺序与有无条件照旧，一个不删。 */
+  if(r.sender){ lines.push("("+t("sender")+")"+sep+r.sender); lines.push(""); }
+  if(r.model){ lines.push("("+t("colModel")+")"+sep+r.model); lines.push(""); }
+  lines.push("("+t("quantityPlain")+")"+sep+t("units",{n:r.quantity}));
+  lines.push("");
   const doneN=recordDoneCount(r);
   if(doneN>0)
     lines.push(t("repairedLine")+sep+doneN+"/"+r.quantity+" "
       +"件");
   const namedItems=recordItems(r);
-  if(namedItems.some(e=>e.name)){
-    lines.push(t("itemsLine")+sep);
-    namedItems.forEach((e,i)=>{
-      lines.push((i+1)+". "+(e.name||t("itemN",{n:i+1}))
-        +(e.done?t("itemRepairedSuffix"):""));
-    });
-  }
+  lines.push("("+t("itemsLine")+")"+sep);
+  namedItems.forEach((e,i)=>{
+    lines.push((i+1)+".) "+(e.name||r.model||t("itemN",{n:i+1}))
+      +(e.done?t("itemRepairedSuffix"):""));
+  });
   if(r.sendDate) lines.push(t("sent")+sep+r.sendDate);
   if(r.receiveDate) lines.push(t("received")+sep+r.receiveDate);
   if(r.shipMethod) lines.push(t("shipMethod")+sep+tv(r.shipMethod));
@@ -9555,11 +9560,14 @@ function printScopeText(){
   return parts.length ? t("printScopeFiltered",{scope:parts.join(" · ")}) : t("printScopeAll");
 }
 function listText(items){
-  const base = t("listTitle") + " · " + printScopeText() + " · " + todayStr();
-  if(!items.length) return base;
-  const header = base+"（"+recordsCount(items.length)+"）";
-  return header+"\n"+SEPARATOR+"\n"
-    + items.map((r,i)=>t("recordN",{n:i+1})+"\n"+recordBody(r)).join("\n"+SEPARATOR+"\n");
+  /* cache139: 分享头照确认格式只留「叉车记录」+原分隔线
+     （旧版的范围/日期/笔数头与单笔【记录 1】去掉）；
+     多笔时保留【记录 n】分笔，笔间仍用原分隔线。 */
+  const header = t("listTitle")+"\n"+SEPARATOR;
+  if(!items.length) return header;
+  return header+"\n"
+    + items.map((r,i)=>(items.length>1?t("recordN",{n:i+1})+"\n":"")
+        +recordBody(r)).join("\n"+SEPARATOR+"\n");
 }
 async function shareText(text){
   if(navigator.share){ try{ await navigator.share({text}); return; }
