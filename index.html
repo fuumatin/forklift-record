@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="137">
+<meta name="app-version" content="138">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -69,6 +69,12 @@ html[lang="en"] .prio{font-size:var(--fs-prio-en);letter-spacing:-.2px}
 .cardqr{flex:none;width:40px;height:40px}
 .cardqr canvas{width:40px;height:40px;display:block}
 .empty{text-align:center;color:var(--muted);padding:50px 20px;line-height:1.8}
+/* cache138: 首次同步加载（照 Fuu 确认预览）：中间转圈+两行字 */
+.syncing-empty{padding-top:20vh}
+.sync-spinner{width:80px;height:80px;margin:0 auto 30px;border-radius:50%;border:10px solid transparent;border-top-color:#16294d;border-right-color:#16294d;border-bottom-color:#16294d;animation:syncspin 1s linear infinite}
+@keyframes syncspin{to{transform:rotate(360deg)}}
+.syncing-title{font-size:20px;font-weight:700;color:var(--text,#222);line-height:1.5}
+.syncing-sub{font-size:14px;color:var(--muted);margin-top:6px}
 /* v1.9 bottom nav: 5 EXACTLY equal slots. minmax(0,1fr) stops a slot's
    min-content (56px + circle, bold label, wide emoji) from forcing its
    track wider than the others (plain 1fr = minmax(auto,1fr) can); side
@@ -2967,7 +2973,7 @@ main,#main{padding:4px 16px 18px!important}
    <button type="button" class="searchcancel" id="searchCancel">取消</button>
   </div>
   <div class="active-context-bar" id="activeContextBar" style="display:none"></div>
-  <div class="pendingbar" id="pendingBar" role="status"><span id="pendingText"></span><button type="button" id="pendingRetry">重试同步</button></div>
+  <div class="pendingbar" id="pendingBar" role="status"><span id="pendingText"></span><button type="button" id="pendingNotify" style="display:none">允许通知</button><button type="button" id="pendingRetry">重试同步</button></div>
   <div class="batchbar" id="batchBar"><span class="batchcount" id="batchCount"></span><button type="button" class="btn white batch-all" id="batchSelectAll">全选</button><button type="button" class="btn white" id="batchCancel">取消</button><button type="button" class="btn red" id="batchDelete">删除已选</button></div>
   <div id="recordList"></div>
  </section>
@@ -3002,7 +3008,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "137"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
+const APP_VERSION = "138"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v2-84 同步）；显示版本 v3.0。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3160,12 +3166,14 @@ let localDataCorrupt=false;
    与设置页 Drive 卡；成功/恢复才清。 */
 let saveStateError="", listRenderError="", updateErrorMsg="",
     notifyErrorMsg="", settingErrorMsg="";
+/* cache138: 通知权限黄条专用标记——按钮改「允许通知」，与同步失败的「重试同步」区分。 */
+let notifyPermNeeded=false;
 const corruptFieldErrors=new Map();
 function badIntakeText(){
   const n=Number(S && S.badIntakeCount)||0;
   return n>0 ? "Drive 同步文件里有 "+n+" 笔坏行读不懂，已保留原件不覆盖、未显示在列表，每次同步都会提示，请联系管理员检查" : "";
 }
-function persistentErrorText(){
+function persistentErrorText(excludeNotify){
   const parts=[];
   if(localDataCorrupt) parts.push("本地记录数据损坏，已保留原数据不覆盖；请登录同步恢复，或联系管理员");
   if(saveStateError) parts.push(saveStateError);
@@ -3174,7 +3182,7 @@ function persistentErrorText(){
   if(S && S.folderNotice) parts.push(S.folderNotice);
   if(listRenderError) parts.push(listRenderError);
   if(updateErrorMsg) parts.push(updateErrorMsg);
-  if(notifyErrorMsg) parts.push(notifyErrorMsg);
+  if(notifyErrorMsg && !excludeNotify) parts.push(notifyErrorMsg);
   if(settingErrorMsg) parts.push(settingErrorMsg);
   return [...new Set(parts)].join("；");
 }
@@ -3364,7 +3372,7 @@ let editing = null; // 正在编辑的记录副本
    this set and are always re-queried, so no stale detached node). */
 const $staticIds = new Set(["appTitle","navAddBtn","viewerClose",
   "searchBox","searchClear","pendingBar","pendingText",
-  "pendingRetry","authExpiredBar","authExpiredTitle","authExpiredText","authExpiredBtn",
+  "pendingRetry","pendingNotify","authExpiredBar","authExpiredTitle","authExpiredText","authExpiredBtn",
   "batchBar","batchCount","batchCancel","batchDelete",
   "recordList","pageList","pageEdit","pageSettings","overlay","sheet",
   "viewer","viewerImg","viewerCount","viewerPrev","viewerNext","toast",
@@ -4858,7 +4866,7 @@ async function clearLocalDataOnLogout(){
     localUsers: [], deletedUsers: [], removedUserEmails: [],
     folderId: "", folderAccount: "", badIntakeCount: 0, folderNotice: "" };
   localDataCorrupt=false; saveStateError=""; corruptFieldErrors.clear();
-  listRenderError=""; notifyErrorMsg="";
+  listRenderError=""; notifyErrorMsg=""; notifyPermNeeded=false;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
   catch(e){ errors.push("本地记录: "+errText(e)); logErr("logout clear state",e); }
   noteSeenCache=null; noteSeenVersion++;
@@ -6543,6 +6551,7 @@ async function doSyncNow(showToast=true){
      && Date.now()-lastIdentityDiscoveryAt<10*60*1000) return false;
   if(!S.usernameCreated) lastIdentityDiscoveryAt=Date.now();
   syncing=true; renderSettingsSyncBtn(); renderPendingBar();
+  if(!S.records.length) renderList(); // cache138: 空列表切「正在同步」
   let syncOk=false, needUsername=false, syncFailed=false;
   try{
     let msg=await runSync(!!showToast);
@@ -6567,6 +6576,7 @@ async function doSyncNow(showToast=true){
       /* Nothing changed: lastSyncAt persists on the next real save;
          avoid rewriting the whole local state + list every 15s. */
       renderPendingBar(); renderSettingsSyncBtn();
+      if(!S.records.length) renderList();
       if($("pageSettings").classList.contains("on")) renderSettings();
     }else{
       saveState();
@@ -6675,8 +6685,18 @@ function renderPendingBar(){
   bar.classList.toggle("on", show);
   bar.classList.toggle("ok", verified);
   bar.classList.toggle("mismatch", mismatch);
+  if(!show){ const nb=$("pendingNotify"); if(nb) nb.style.display="none"; }
   if(show){
     const retry=$("pendingRetry");
+    const notifyBtn=$("pendingNotify");
+    if(notifyBtn){
+      /* cache138: 只有通知权限问题时显示「允许通知」（已拒绝则引导去设置）；
+         mismatch/verified 分支不显示，避免按钮与条文不对口。 */
+      const showNotify=notifyPermNeeded && !verified && !mismatch;
+      notifyBtn.style.display=showNotify ? "" : "none";
+      if(showNotify) notifyBtn.textContent=
+        notifyPermissionState()==="denied" ? "去设置允许" : "允许通知";
+    }
     if(verified){
       $("pendingText").textContent=t("syncVerified",
         {n:verify.local.count, p:verify.local.photoCount});
@@ -6692,7 +6712,12 @@ function renderPendingBar(){
       $("pendingText").textContent=[lastSyncErrorMsg,persistErr,shareFail]
           .filter(Boolean).join("；")
         || (offline ? t("offlinePending") : t("pendingSync"));
-      retry.style.display="";
+      /* cache138: 条里只有通知权限问题时藏「重试同步」，只留「允许通知」；
+         还有同步/其他错误时两按钮都在，各管各的。 */
+      const onlyNotify=notifyPermNeeded && !lastSyncErrorMsg && !shareFail
+        && !persistentErrorText(true) && !S.pendingSync
+        && !(S.records.length>0 && !verifiedCurrent);
+      retry.style.display=onlyNotify ? "none" : "";
       retry.textContent=t("retrySync");
       retry.disabled=!!syncing;
     }
@@ -6716,7 +6741,7 @@ function renderAll(opts){
      good list on screen instead of rebuilding from a half-merged or
      transiently empty state. Pending bar/settings still update, and
      the next successful sync (or tapping 记录) re-renders. */
-  if(!(opts && opts.keepList && $("recordList").children.length))
+  if(!(opts && opts.keepList && S.records.length && $("recordList").children.length))
     renderList();
   if($("pageSettings").classList.contains("on")) renderSettings();
 }
@@ -7111,13 +7136,22 @@ $("recordList").addEventListener("click",e=>{
    15-second sync case) renderList skips the rebuild entirely: same
    DOM nodes, same scroll position, photos stay put. */
 let lastListRenderKey="", listByUuid=new Map();
+/* cache138: 登录后首次同步完成前，空列表不显示「还没有记录」误导——
+   同步中显示加载提示，同步失败显示未载入（红条有真因），
+   同步完成真 0 笔才显示还没有记录。 */
+function emptyListState(){
+  if(S.records.length || !isLoggedIn()) return "";
+  if(syncing || (!S.lastSyncAt && !lastSyncErrorMsg)) return "syncing";
+  if(!S.lastSyncAt && lastSyncErrorMsg) return "syncfail";
+  return "";
+}
 function listRenderKey(list, shownCount){
   const slice=list.slice(0,shownCount);
   const q=$("searchBox").value.trim();
   const emptyKind=list.length ? "" :
-    ((!q && (listTab==="completed" || filter.status==="returned")
+    (emptyListState() || ((!q && (listTab==="completed" || filter.status==="returned")
       && filter.status!=="pending" && filter.status!=="repairing"
-      && filter.status!=="repaired") ? "completed" : "list");
+      && filter.status!=="repaired") ? "completed" : "list"));
   return syncHash(JSON.stringify([
     LANG, THEME, selectMode, [...selectedUuids].sort(),
     isLoggedIn(), S.email||"", boundUsername(), noteSeenVersion,
@@ -7277,12 +7311,18 @@ function renderListInner(){
       const q=$("searchBox").value.trim();
       const completedView=!q && (listTab==="completed" || filter.status==="returned")
         && filter.status!=="pending" && filter.status!=="repairing" && filter.status!=="repaired";
-      holder.innerHTML='<div class="empty">'
-        +t(completedView ? "emptyCompleted" : "emptyList")
-        +(!isLoggedIn()
-          ? '<button type="button" class="empty-login-btn" id="emptyLoginBtn">'
-            +esc(t("authLogin"))+"</button>" : "")
-        +"</div>";
+      const emptyState=q ? "" : emptyListState();
+      holder.innerHTML=emptyState==="syncing"
+        ? '<div class="empty syncing-empty"><div class="sync-spinner"></div>'
+          +'<div class="syncing-title">正在跟 Drive 同步，稍等…</div>'
+          +'<div class="syncing-sub">记录马上回来，不要关页面</div></div>'
+        : '<div class="empty">'
+          +(emptyState==="syncfail" ? "同步失败，记录还没载入，请点上面「重试同步」"
+            : t(completedView ? "emptyCompleted" : "emptyList"))
+          +(!isLoggedIn()
+            ? '<button type="button" class="empty-login-btn" id="emptyLoginBtn">'
+              +esc(t("authLogin"))+"</button>" : "")
+          +"</div>";
     }else{
       const built=cardsHtmlFor(list.slice(0,shownTarget), null, {total:list.length, pending:pendingN, urgent:urgentN});
       day=built.day;
@@ -8975,7 +9015,10 @@ async function showUrgentNotification(title, body, uuid){
     return false; }
 }
 async function checkUrgentNotifications(){
-  if(!urgentNotifyEnabled()) return 0;
+  if(!urgentNotifyEnabled()){
+    if(notifyPermNeeded){ notifyPermNeeded=false; notifyErrorMsg="";
+      refreshPersistentErrorBar(); }
+    return 0; }
   if(!isWithinNotifyWindow()) return 0; // unmarked: catch-up when the window opens
   const urgent = S.records.filter(isUrgentRecord);
   const notified = loadNotifiedUuids();
@@ -8987,12 +9030,16 @@ async function checkUrgentNotifications(){
   if(!fresh.length){
     if(notifiedListCorrupt && saveNotifiedUuids(urgent.map(notifyToken))){
       notifyErrorMsg=""; refreshPersistentErrorBar(); }
+    else if(notifyPermNeeded && notifyPermissionState()==="granted"){
+      notifyPermNeeded=false; notifyErrorMsg=""; refreshPersistentErrorBar(); }
     return 0; }
   if(notifyPermissionState() !== "granted"){
+    notifyPermNeeded=true;
     notifyErrorMsg="有 "+fresh.length+" 笔新急件，但通知权限未允许（"
       +notifyPermissionState()+"），不会弹出；允许后会再提醒";
     refreshPersistentErrorBar();
     return 0; } // unmarked: retry after permission
+  notifyPermNeeded=false;
   const shown = [];
   if(fresh.length > 1){
     // One summary, never per-record spam.
@@ -10064,6 +10111,41 @@ $("searchBox").addEventListener("input",()=>{
 $("searchClear").onclick=()=>{ $("searchBox").value=""; renderPendingBar();
   listShown=LIST_PAGE; renderList(); $("searchBox").focus(); };
 $("pendingRetry").onclick=()=>syncNow(true);
+/* cache138: 黄条「允许通知」——真调 requestPermission；已拒绝/不支持时
+   浏览器不会再弹框，如实引导去浏览器网站设置，不假装成功。 */
+function allowNotifyFromBar(){
+  const state=notifyPermissionState();
+  if(state==="denied"){
+    notifyErrorMsg="通知权限已被拒绝，急件不会弹出；请在浏览器网站设置里允许通知，允许后会再提醒";
+    refreshPersistentErrorBar();
+    toast("通知已被拒绝：点地址栏左侧图标 → 网站设置 → 通知 → 允许",9000);
+    return; }
+  if(state==="unsupported"){
+    notifyErrorMsg="这个浏览器不支持通知，急件不会弹出";
+    refreshPersistentErrorBar();
+    toast("这个浏览器不支持通知，急件不会弹出",9000);
+    return; }
+  requestNotifyPermission().then(async perm=>{
+    if(perm==="granted"){
+      notifyPermNeeded=false; notifyErrorMsg="";
+      refreshPersistentErrorBar();
+      toast("通知已允许，正在补发急件提醒");
+      let n=0;
+      try{ n=await checkUrgentNotifications(); }
+      catch(e){ logErr("urgent notify",e);
+        notifyErrorMsg="急件通知检查失败（"+errText(e)+"）";
+        refreshPersistentErrorBar(); }
+      if(!n && !notifyErrorMsg) toast("通知已允许，下次新急件会弹出提醒");
+    }else if(perm==="denied"){
+      notifyErrorMsg="通知权限已被拒绝，急件不会弹出；请在浏览器网站设置里允许通知，允许后会再提醒";
+      refreshPersistentErrorBar();
+      toast("通知已被拒绝：点地址栏左侧图标 → 网站设置 → 通知 → 允许",9000);
+    }else{
+      toast("还没允许通知，急件不会弹出",9000);
+      refreshPersistentErrorBar(); }
+  });
+}
+$("pendingNotify").onclick=allowNotifyFromBar;
 $("authExpiredBtn").onclick=e=>login(e.currentTarget);
 /* cache79: token lifecycle check, run on the 15s tick and whenever
    the page returns to the foreground. Expired -> red banner state;
@@ -10189,7 +10271,9 @@ function updateTopCount(){
   const compN=all.filter(r=>isCompletedRecord(r)).length, progN=all.filter(r=>isInProgressRecord(r)).length;
   const n = listTab==="completed" ? compN : progN;
   const label = listTab==="completed" ? t("tabCompleted") : t("tabInProgress");
-  el.textContent = (String(n).padStart(2,"0")) + " " + label;
+  /* cache138: 首次同步中计数显示 --，不显示 00 误导 */
+  el.textContent = (emptyListState()==="syncing" ? "--"
+    : String(n).padStart(2,"0")) + " " + label;
 }
 renderChrome();
 if(localDataCorrupt) toast(t("localDataCorrupt"),9000);
