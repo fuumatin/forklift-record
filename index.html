@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="144">
+<meta name="app-version" content="145">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "144"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-144 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "145"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-145 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -3119,6 +3119,23 @@ function localStateShapeValid(parsed){
   if(parsed.rootExtra!==undefined && (!parsed.rootExtra
       || typeof parsed.rootExtra!=="object"
       || Array.isArray(parsed.rootExtra))) return false;
+  /* cache145 中: 本地/Drive 验型一致——syncVerify 旧版完全不验，
+     坏形状（status 数字/diffs 字符串等）会进内存假装已同步；
+     与 Drive root 同标准：类型不对整份当本地损坏保留原件。 */
+  if(parsed.syncVerify!==undefined && parsed.syncVerify!==null){
+    const v=parsed.syncVerify;
+    if(!v || typeof v!=="object" || Array.isArray(v)) return false;
+    if(!["ok","pending","mismatch"].includes(v.status)) return false;
+    if(v.at!==undefined && (typeof v.at!=="number"
+        || !Number.isFinite(v.at))) return false;
+    if(v.localRecordsHash!==undefined
+        && typeof v.localRecordsHash!=="string") return false;
+    if(v.diffs!==undefined && (!Array.isArray(v.diffs)
+        || v.diffs.some(x=>typeof x!=="string"))) return false;
+    for(const k of ["local","remote"])
+      if(v[k]!==undefined && (!v[k] || typeof v[k]!=="object"
+          || Array.isArray(v[k]))) return false;
+  }
   /* 记录逐笔验型（与 intakeFromJson 同标准；启动时 INTAKE_KNOWN_KEYS
      等 const 还没初始化，不能直接调 intakeFromJson）。 */
   const strFields=["uuid","sender","senderType","model","sendDate",
@@ -3142,6 +3159,9 @@ function localStateShapeValid(parsed){
     for(const k of ["itemsJson","itemsDoneJson"])
       if(r[k]!==undefined && r[k]!==null && typeof r[k]!=="string"
           && !Array.isArray(r[k])) return false;
+    if(r._extraFields!==undefined && (!r._extraFields
+        || typeof r._extraFields!=="object"
+        || Array.isArray(r._extraFields))) return false;
     if(!String(r.sender||"").trim() && !String(r.model||"").trim())
       return false;
     if(r.quantity!==undefined && r.quantity!==""
@@ -3205,7 +3225,7 @@ function markPendingSync(){ S.pendingSync=true; }
 function boundUsername(){ const em=String(S.email||"").trim().toLowerCase();
   return (em && S.users && S.users[em]) || (S.usernameCreated ? S.username : "") || ""; }
 function isIdentityReady(){ return !!(S.usernameCreated && S.username && S.email && isLoggedIn()); }
-let identityPromptOpen=false, pendingAfterIdentity=null;
+let identityPromptOpen=false, pendingAfterIdentity=null, identityPromptQueued=false;
 /* cache132 与 App 对齐：设置未完成（无用户名 / 未登录）显示不可关闭的
    Welcome 门。启动静默续登（Worker refresh / GIS silent）未 settle 前
    绝不弹门，已登录+有用户名永不弹；有可恢复 session（Worker bearer /
@@ -3428,9 +3448,23 @@ function errText(e){
 /* cache131: 自绘确认弹窗（与 App AlertDialog+DialogButtons 一致：居中卡、
    等宽 pill 按钮 h44、危险操作红 #DC2626），不再用原生 confirm/prompt。
    返回 Promise<boolean>；点背景/✕ = 取消。 */
+/* cache145 中: 确认框串行队列——旧版并发 appConfirm 第二个
+   openSheet 直接盖掉第一个，第一个 Promise 永不 resolve，
+   持有它的保存/删除/退出守卫永久泄漏。现在逐个显示、逐个
+   resolve；confirmActive 期间 closeSheet/导航/promptIdentity
+   都不能拆掉正在等答案的确认框（见 closeSheet/nav/promptIdentity）。
+   复制弹窗同走此队列（同类入口全收口）。 */
+let confirmActive=false, confirmQueue=Promise.resolve();
 function appConfirm(msg, opts){
+  const run=()=>appConfirmInner(msg,opts);
+  const p=confirmQueue.then(run,run);
+  confirmQueue=p.then(()=>{},()=>{});
+  return p;
+}
+function appConfirmInner(msg, opts){
   opts=opts||{};
   return new Promise(resolve=>{
+    confirmActive=true;
     const sheet=openSheet('<p class="confirm-msg">'+esc(msg)+'</p>'
       +'<div class="confirm-btns">'
       +'<button type="button" class="btn white" id="confirmCancel">'+esc(opts.cancelLabel||t("cancel"))+'</button>'
@@ -3438,16 +3472,33 @@ function appConfirm(msg, opts){
       +'</div>', false, "confirm-sheet");
     const overlay=$("overlay"); overlay.classList.add("confirm-overlay");
     const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove();
-    let done=false;
-    const finish=v=>{ if(done) return; done=true;
-      overlay.classList.remove("confirm-overlay"); overlay.onclick=null; closeSheet(); resolve(v); };
+    let done=false, observer=null;
+    const finish=(v,replaced)=>{ if(done) return; done=true;
+      confirmActive=false;
+      if(observer) observer.disconnect();
+      overlay.classList.remove("confirm-overlay");
+      /* cache145: sheet 被其他弹窗盖掉时按取消 resolve，绝不悬挂
+         泄漏守卫；也不 closeSheet 关掉新弹窗、不动它的 onclick。 */
+      if(!replaced){ overlay.onclick=null; closeSheet(); }
+      resolve(v); };
     sheet.querySelector("#confirmCancel").onclick=()=>finish(false);
     sheet.querySelector("#confirmOk").onclick=()=>finish(true);
     overlay.onclick=e=>{ if(e.target===overlay) finish(false); };
+    if(typeof MutationObserver!=="undefined"){
+      observer=new MutationObserver(()=>{
+        if(!sheet.querySelector("#confirmOk")) finish(false,true); });
+      observer.observe(sheet,{childList:true}); }
   });
 }
 /* cache131: 复制文字弹窗（替代原生 prompt）：只读框全选 + 复制按钮 */
 function appCopyDialog(text){
+  const run=()=>appCopyDialogInner(text);
+  const p=confirmQueue.then(run,run);
+  confirmQueue=p.then(()=>{},()=>{});
+  return p;
+}
+function appCopyDialogInner(text){
+  confirmActive=true;
   const sheet=openSheet('<p class="confirm-msg">'+esc(t("copyPrompt"))+'</p>'
     +'<textarea class="field" id="copyText" readonly>'+esc(text)+'</textarea>'
     +'<div class="confirm-btns"><button type="button" class="btn white" id="copyCancel">'+esc(t("cancel"))+'</button>'
@@ -3456,8 +3507,17 @@ function appCopyDialog(text){
   const overlay=$("overlay"); overlay.classList.add("confirm-overlay");
   const closeBtn=sheet.querySelector(".sheetclose"); if(closeBtn) closeBtn.remove();
   const ta=sheet.querySelector("#copyText");
-  const finish=()=>{ overlay.classList.remove("confirm-overlay"); overlay.onclick=null; closeSheet(); };
-  sheet.querySelector("#copyCancel").onclick=finish;
+  let copyDone=false, copyObserver=null;
+  const finish=replaced=>{ if(copyDone) return; copyDone=true;
+    confirmActive=false;
+    if(copyObserver) copyObserver.disconnect();
+    overlay.classList.remove("confirm-overlay");
+    if(!replaced){ overlay.onclick=null; closeSheet(); } };
+  if(typeof MutationObserver!=="undefined"){
+    copyObserver=new MutationObserver(()=>{
+      if(!sheet.querySelector("#copyOk")) finish(true); });
+    copyObserver.observe(sheet,{childList:true}); }
+  sheet.querySelector("#copyCancel").onclick=()=>finish();
   sheet.querySelector("#copyOk").onclick=()=>catchAsync((async ()=>{
     try{ await navigator.clipboard.writeText(text); toast(t("copied")); }
     catch(e){ ta.focus(); ta.select(); toast(t("copyPrompt")); return; }
@@ -3538,7 +3598,10 @@ async function mapPool(items, limit, fn){
    删除只打 deleted 墓碑不真删，同步按 id 合并、updatedAt 大者胜，
    这样两个人同时各加一条不会互相盖掉。 */
 function isCorruptAppendNotes(json){
-  if(isCorruptJsonField(json)) return true;
+  /* cache145 高2: 绝不能先调 isCorruptJsonField——那是照片/名字/id
+     的字符串数组验型，Note 元素是对象，非空 Append Notes 会被
+     全部误判损坏，Note 增/编/删全坏（探针证实）。这里只按 Note
+     自己的结构验：JSON 数组 + 每条对象子字段类型。 */
   let a=json;
   if(typeof a==="string"){ if(!a) return false;
     try{ a=JSON.parse(a); }catch(e){ return true; } }
@@ -4042,7 +4105,7 @@ function intakeFromJson(o){
     "receiveDate","courier","receiver","note","returnDate",
     "returnCourier","photosJson","photoDriveNamesJson",
     "photoDriveIdsJson","createdBy","createdByEmail","tags",
-    "trackingNo","appendNotesJson"];
+    "trackingNo","appendNotesJson","status","priority","shipMethod"];
   for(const k of strFields)
     if(o[k]!==undefined && o[k]!==null && typeof o[k]!=="string")
       return null;
@@ -4059,9 +4122,13 @@ function intakeFromJson(o){
         && !Array.isArray(o[k])) return null;
   const sender=String(o.sender||"").trim(), model=String(o.model||"").trim();
   if(!sender && !model) return null;
-  const qty=Number(o.quantity);
+  /* cache145 中: 与本地 localStateShapeValid 同标准——quantity
+     只认数字整数；旧版 Drive 侧 "3"/true 被 Number() 硬转接受、
+     本地侧却判损坏，两边不一致且原件被改写。 */
   if(o.quantity!==undefined && o.quantity!==""
-      && (!Number.isInteger(qty) || qty<1 || qty>9999)) return null;
+      && (typeof o.quantity!=="number"
+        || !Number.isInteger(o.quantity)
+        || o.quantity<1 || o.quantity>9999)) return null;
   const enumOk=(v,vals,legacy)=> v===undefined || v===""
     || vals.includes(v) || Object.prototype.hasOwnProperty.call(legacy,v);
   if(!enumOk(o.status,STATUSES,LEGACY_STATUS)) return null;
@@ -4125,17 +4192,25 @@ function parseShared(text){
      返回 null——同步不覆盖 Drive 原件，绝不 String/Number 硬转
      后写回丢原件。未知 root 字段收进 rootExtra 原样写回。 */
   const plain=v=>v && typeof v==="object" && !Array.isArray(v);
-  if(root.users!==undefined && root.users!==null && !plain(root.users))
+  /* cache145 中: 与本地同标准——root 已知字段 null/类型错整份
+     读不懂保留原件（旧版 Drive 容忍 null、本地判损坏，不一致）；
+     app/version/exportedAt 类型错也不硬转覆盖原件。 */
+  if(root.app!==undefined && typeof root.app!=="string") return null;
+  if(root.version!==undefined && typeof root.version!=="number")
+    return null;
+  if(root.exportedAt!==undefined
+      && typeof root.exportedAt!=="string") return null;
+  if(root.users!==undefined && !plain(root.users))
     return null;
   if(plain(root.users)
       && Object.values(root.users).some(v=>typeof v!=="string")) return null;
-  if(root.deletedUuids!==undefined && root.deletedUuids!==null
+  if(root.deletedUuids!==undefined
       && !plain(root.deletedUuids)) return null;
   if(plain(root.deletedUuids) && Object.values(root.deletedUuids)
       .some(v=>typeof v!=="number" || !Number.isFinite(v))) return null;
   for(const k of ["deletedPhotoDriveIds","deletedPhotoDriveNames",
       "removedUserEmails"]){
-    if(root[k]!==undefined && root[k]!==null
+    if(root[k]!==undefined
         && (!Array.isArray(root[k])
           || root[k].some(x=>typeof x!=="string"))) return null; }
   const intakes=[], badIntakes=[];
@@ -4206,7 +4281,7 @@ function canonicalIntake(r){
   delete o.createdAt; // cache73 sort-only; old versions drop it, never a mismatch
   return o;
 }
-function syncFingerprint(records, badRawIntakes){
+function syncFingerprint(records, badRawIntakes, rootExtra){
   const list=(records||[]).filter(Boolean);
   const canon=list.map(canonicalIntake)
     .sort((a,b)=>String(a.uuid).localeCompare(String(b.uuid)));
@@ -4227,7 +4302,10 @@ function syncFingerprint(records, badRawIntakes){
     // canonicalIntake key order is fixed (intakeToJson literal), so
     // plain JSON.stringify is deterministic here and much faster
     // than recursive stable stringify at 1000 records.
-    hash:syncHash(JSON.stringify(canon)+"|"+bad.join("|")) };
+    /* cache145 中: rootExtra 进指纹——旧版未知 root 字段变了/丢了
+       hash 不变，本地与 Drive 不一致也报已同步✓。 */
+    hash:syncHash(JSON.stringify(canon)+"|"+bad.join("|")
+      +"|"+stableStringify(rootExtra||{})) };
 }
 function compareSyncFingerprints(local, remote){
   const diffs=[];
@@ -4244,7 +4322,7 @@ function syncVerifyState(){
 }
 function setSyncVerifyOk(localFp, remoteFp){
   S.syncVerify={ status:"ok", at:Date.now(), local:localFp, remote:remoteFp,
-    localRecordsHash:syncFingerprint(S.records).hash, diffs:[] };
+    localRecordsHash:syncFingerprint(S.records,[],S.rootExtra).hash, diffs:[] };
 }
 function setSyncVerifyPending(localFp, remoteFp){
   /* cache82: records match but work is still owed (photo /
@@ -4283,12 +4361,13 @@ function localRecordsSignature(){
       +String(r.note||"").length+String(r.status||"").length
       +String(r.courier||"").length+String(r.receiver||"").length);
   }
-  return h.toString(16)+":"+S.records.length;
+  return h.toString(16)+":"+S.records.length+":"
+    +syncHash(stableStringify(S.rootExtra||{}));
 }
 function currentLocalHash(){
   const sig=localRecordsSignature();
   if(localHashCache.sig===sig) return localHashCache.hash;
-  const hash=syncFingerprint(S.records).hash;
+  const hash=syncFingerprint(S.records,[],S.rootExtra).hash;
   localHashCache={sig,hash};
   return hash;
 }
@@ -4364,11 +4443,16 @@ function mergeSharedIntoLocal(shared, remoteDeletedTimes){
         || isCorruptJsonField(sr.photoDriveNamesJson)
         || isCorruptJsonField(local.photoDriveIdsJson)
         || isCorruptJsonField(sr.photoDriveIdsJson);
+      /* cache145 高1: sp 必须在 else 外声明——旧版 const sp 只在
+         else 块内，下面 ids 检查引用 sp 必抛 ReferenceError，
+         远端较新记录 merge 全坏（探针证实）。损坏时 sp=[]，
+         不 parse 损坏原件、也不误设 driveUploaded。 */
+      let sp=[];
       if(photoCorrupt){
         /* cache137: 照片字段损坏保留较新原件，不重组覆盖。 */
         warnCorruptField("照片",new Error("corrupt"));
       }else{
-      const lp=parseArr(local.photosJson), sp=parseArr(sr.photosJson);
+      const lp=parseArr(local.photosJson); sp=parseArr(sr.photosJson);
       if(lp.length===sp.length && lp.length) sr.photosJson = local.photosJson;
       const lNames=parseArr(local.photoDriveNamesJson), lIds=parseArr(local.photoDriveIdsJson);
       const byName={}; lNames.forEach((n,i)=>{ if(n&&lIds[i]) byName[n]=lIds[i]; });
@@ -4955,6 +5039,7 @@ async function workerStartupAuth(){
 
 let loginInFlight=false;
 function login(btn){
+  if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
   if(loginInFlight) return;
   if(authWorkerEnabled()){ loginInFlight=true; workerLogin(btn); return; }
   if(!clientIdReady()){ toast(t("noClientIdToast")); showPage("settings"); renderSettings(true); return; }
@@ -5045,7 +5130,13 @@ async function logout(){
      cache144: in-flight 守卫——双点退出/备份中退出/确认期间新同步
      都挡住，loggingOut 期间 syncNow/备份/加照片不再启动或写回。 */
   if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
-  if(syncing || backupRunning){ toast(t("logoutSyncing")); return; }
+  /* cache145 中: logout 守卫补全——保存/删除/清空/彻底删/加Note/
+     导入/导出任一 in-flight 时不退出（旧版只挡 sync/backup，
+     退出清本地后那些操作回来会把旧数据写回/报假成功）。 */
+  if(syncing || backupRunning || savingEdit || deletingEdit
+      || deletingSelected || emptyingTrash || permDeleting
+      || addingNote || importingBackup || exportingBackup){
+    toast(t("logoutSyncing")); return; }
   loggingOut=true;
   try{ return await logoutInner(); }
   finally{ loggingOut=false; }
@@ -5857,7 +5948,8 @@ function semanticHashOf(parts){
     delPhotoIds:sortedStringSet(parts.deletedPhotoIds),
     delPhotoNames:sortedStringSet(parts.deletedPhotoNames),
     removed:sortedStringSet((parts.removedUserEmails||[])
-      .map(x=>String(x).toLowerCase())) }));
+      .map(x=>String(x).toLowerCase())),
+    rootExtra:parts.rootExtra||{} }));
 }
 let localSemanticCache={sig:"",small:"",hash:""};
 function localSemanticHash(){
@@ -5871,17 +5963,19 @@ function localSemanticHash(){
     delPhotoIds:sortedStringSet(S.deletedPhotoIds),
     delPhotoNames:sortedStringSet(S.deletedPhotoNames),
     removed:sortedStringSet((S.removedUserEmails||[])
-      .map(x=>String(x).toLowerCase())) }));
+      .map(x=>String(x).toLowerCase())),
+    rootExtra:S.rootExtra||{} }));
   const sig=localRecordsSignature();
   if(localSemanticCache.sig===sig && localSemanticCache.small===small)
     return localSemanticCache.hash;
   const hash=semanticHashOf({
-    fingerprint:syncFingerprint(S.records),
+    fingerprint:syncFingerprint(S.records,[],S.rootExtra),
     users:normalizeUsersForSync(S.users,S.removedUserEmails),
     deletedUuidTimes:S.deletedUuidTimes,
     deletedPhotoIds:S.deletedPhotoIds,
     deletedPhotoNames:S.deletedPhotoNames,
-    removedUserEmails:S.removedUserEmails });
+    removedUserEmails:S.removedUserEmails,
+    rootExtra:S.rootExtra||{} });
   localSemanticCache={sig,small,hash};
   return hash;
 }
@@ -6248,8 +6342,9 @@ async function runSync(forceAutoJoin=false){
        && S.email && remoteUsers[S.email.toLowerCase()]===S.username){
       // Pull-only fast path still verifies local vs Drive before
       // claiming 已同步✓; on mismatch fall through to push+verify.
-      const localFp=syncFingerprint(S.records);
-      const remoteFp=syncFingerprint(remote.shared.intakes, remote.shared.badIntakes);
+      const localFp=syncFingerprint(S.records,[],S.rootExtra);
+      const remoteFp=syncFingerprint(remote.shared.intakes,
+        remote.shared.badIntakes, remote.shared.rootExtra);
       /* cache72: only claim pull-only synced when a fresh targeted
          search still shows exactly this one file; a duplicate that
          appeared meanwhile falls through to merge/mirror/trash. */
@@ -6421,10 +6516,11 @@ async function runSync(forceAutoJoin=false){
     const photoTombNames=[...new Set([...S.deletedPhotoNames,...remoteDelPhotoNames])]
       .filter(n=>!liveNames.has(n));
     // Bad remote rows are carried through verbatim, never cascade-deleted.
-    const localFpPre=syncFingerprint(merged,badRawIntakes);
+    const localFpPre=syncFingerprint(merged,badRawIntakes,S.rootExtra);
     const remoteShared=fresh.shared;
     const remoteFpPre=remoteShared
-      ? syncFingerprint(remoteShared.intakes,remoteShared.badIntakes) : null;
+      ? syncFingerprint(remoteShared.intakes,remoteShared.badIntakes,
+          remoteShared.rootExtra) : null;
     /* cache70: merged payload semantically identical to the file we
        just re-checked (records fingerprint + users + tombstones +
        photo tombstones + removed list; exportedAt ignored) needs no
@@ -6434,7 +6530,7 @@ async function runSync(forceAutoJoin=false){
     const mergedSemantic=semanticHashOf({fingerprint:localFpPre,
       users:usersOut, deletedUuidTimes:S.deletedUuidTimes,
       deletedPhotoIds:photoTombIds, deletedPhotoNames:photoTombNames,
-      removedUserEmails:removedOut});
+      removedUserEmails:removedOut, rootExtra:S.rootExtra||{}});
     // cache71: skip-upload only when EVERY duplicate already equals
     // the merged union; a subset duplicate must still be mirrored.
     // cache72: per-file semantics (md5-identical copies reuse the
@@ -6446,12 +6542,13 @@ async function runSync(forceAutoJoin=false){
       if(md5 && semanticByMd5.has(md5)) return semanticByMd5.get(md5);
       const v=semanticHashOf({
         fingerprint:(fresh.sharedList.length===1 ? remoteFpPre
-          : syncFingerprint(sh.intakes,sh.badIntakes)),
+          : syncFingerprint(sh.intakes,sh.badIntakes,sh.rootExtra)),
         users:normalizeUsersForSync(sh.users,sh.removedUserEmails),
         deletedUuidTimes:sh.deletedUuidTimes,
         deletedPhotoIds:sh.deletedPhotoIds,
         deletedPhotoNames:sh.deletedPhotoNames,
-        removedUserEmails:sh.removedUserEmails });
+        removedUserEmails:sh.removedUserEmails,
+        rootExtra:sh.rootExtra||{} });
       if(md5) semanticByMd5.set(md5,v);
       return v; });
     const semanticSame=!!(syncFileId && remoteShared && remoteFpPre
@@ -6509,7 +6606,8 @@ async function runSync(forceAutoJoin=false){
     // we just re-downloaded). 已同步✓ is shown only on a full match.
     const localFp=localFpPre;
     const remoteFp=semanticSame ? remoteFpPre
-      : (verified?syncFingerprint(verified.intakes,verified.badIntakes):null);
+      : (verified?syncFingerprint(verified.intakes,verified.badIntakes,
+          verified.rootExtra):null);
     const cmp=compareSyncFingerprints(localFp,remoteFp);
     const conflict=!verified || !cmp.match
       || verifiedUuids.size!==pushedUuids.size
@@ -6850,14 +6948,16 @@ async function doSyncNow(showToast=true){
   if(!S.usernameCreated) lastIdentityDiscoveryAt=Date.now();
   syncing=true; renderSettingsSyncBtn(); renderPendingBar();
   if(!S.records.length) renderList(); // cache138: 空列表切「正在同步」
-  let syncOk=false, needUsername=false, syncFailed=false;
+  let syncOk=false, needUsername=false, syncFailed=false, syncMsg="";
   try{
-    let msg=await runSync(!!showToast);
+    syncMsg=await runSync(!!showToast);
     while(rerunSync){ rerunSync=false;
       const force=rerunForceAutoJoin; rerunForceAutoJoin=false;
-      msg=await runSync(force); }
+      syncMsg=await runSync(force); }
     syncOk=true; lastSyncErrorMsg="";
-    if(showToast) toast(msg);
+    /* cache145 中: 成功 toast 延后到 finally 本地保存验过之后——
+       旧版先 toast 已同步✓、finally saveState 失败再 toast 纠正，
+       用户先看到假成功。 */
   }catch(e){
     /* cache144: 同步失败 rerun 标记不残留到下一次同步。 */
     rerunSync=false; rerunForceAutoJoin=false;
@@ -6891,6 +6991,7 @@ async function doSyncNow(showToast=true){
       renderAll(syncFailed ? {keepList:true} : undefined);
     }
   }
+  if(syncOk && showToast && syncMsg) toast(syncMsg);
   if(needUsername){ promptIdentity(()=>syncNow(true)); return false; }
   if(identityPromptOpen && setupComplete()) closeSheet(true); // cache85/132: sync restored username, gate must not stay
   if(syncOk){
@@ -7324,9 +7425,11 @@ function openRecordMenu(r){
   sheet.querySelector("#rmShare").onclick=()=>{ closeSheet(); shareRecords([r]); };
   const del=sheet.querySelector("#rmDelete");
   if(del) del.onclick=async ()=>{
+    if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
     closeSheet();
     if(!canDeleteRecord(r)){ toast(t("onlyOwnDelete")); return; }
     if(!(await appConfirm(t("confirmDelete",{who:(r.sender||r.model),no:trackingDisplay(r)}),{danger:true}))) return;
+    if(loggingOut){ toast("正在退出登录，记录没有删除",9000); return; }
     const stored=S.records.find(x=>x.uuid===r.uuid);
     if(stored) trashRecord(stored);
     markPendingSync(); const savedLocal=saveState(); renderAll();
@@ -7720,6 +7823,11 @@ function openSheet(html, tall=false, extraClass=""){
   return sheet;
 }
 function closeSheet(force){
+  /* cache145 中: 确认/复制弹窗等答案期间，任何 closeSheet
+     （导航/同步关 Welcome 门/背景点击）都不能把它拆掉让
+     Promise 悬挂；identity 标记照清（弹窗内容早已不是门）。 */
+  if(typeof confirmActive!=="undefined" && confirmActive){
+    identityPromptOpen=false; identityGateOpen=false; return false; }
   /* cache132: Welcome 门不可关闭（点背景/导航/✕ 都不关）；只有设置完成
      或内部 force（登录成功关门去同步恢复用户名、输入步完成）才关。 */
   if(identityGateOpen && !force && !setupComplete()) return false;
@@ -7803,33 +7911,41 @@ function openQrDialog(r){
 }
 
 /* ---------------- 照片大图 ---------------- */
-let viewerRec=null, viewerIdx=0, viewerSingle=false;
+let viewerRec=null, viewerIdx=0, viewerSingle=false, viewerSeq=0;
 async function viewerShow(){
+  /* cache145 中: 世代号防异步竞态——快速切图/关掉重开时，慢的
+     drivePhotoUrl 回来不能盖掉当前图/弹过期 toast。 */
+  const seq=++viewerSeq, idx=viewerIdx;
   const r=viewerRec, ids=parseArr(r.photoDriveIdsJson), photos=parseArr(r.photosJson);
+  const stale=()=>seq!==viewerSeq
+    || !$("viewer").classList.contains("on");
   $("viewerCount").textContent=(viewerIdx+1)+" / "+photoCount(r);
   $("viewerPrev").style.opacity=viewerIdx>0?"1":"0.35";
   $("viewerNext").style.opacity=viewerIdx<photoCount(r)-1?"1":"0.35";
   $("viewer").querySelector(".bar").style.display=viewerSingle?"none":"";
   resetViewerZoom();
   const img=$("viewerImg"); img.removeAttribute("src");
-  img.onerror=()=>{ logErr("viewer img",new Error("img error"));
+  img.onerror=()=>{ if(stale()) return;
+    logErr("viewer img",new Error("img error"));
     toast(t("photoDownloadFailNet"),9000); };
   try{
-    const peekUrl = ids[viewerIdx] ? drivePhotoCache.peek(ids[viewerIdx]) : "";
+    const peekUrl = ids[idx] ? drivePhotoCache.peek(ids[idx]) : "";
     if(peekUrl) img.src=peekUrl;
-    else if(ids[viewerIdx] && isLoggedIn()){
-      const url=await drivePhotoUrl(ids[viewerIdx]);
+    else if(ids[idx] && isLoggedIn()){
+      const url=await drivePhotoUrl(ids[idx]);
+      if(stale()) return;
       if(url) img.src=url; else toast(t("photoMissing"),9000); }
-    else if(photos[viewerIdx] && (photos[viewerIdx].startsWith("data:") || photos[viewerIdx].startsWith("blob:"))) img.src=photos[viewerIdx];
-    else if(photos[viewerIdx] && photos[viewerIdx].startsWith("web-pending:")){
-      const url=await pendingPhotoUrl(photos[viewerIdx].slice(12));
+    else if(photos[idx] && (photos[idx].startsWith("data:") || photos[idx].startsWith("blob:"))) img.src=photos[idx];
+    else if(photos[idx] && photos[idx].startsWith("web-pending:")){
+      const url=await pendingPhotoUrl(photos[idx].slice(12));
+      if(stale()) return;
       if(url) img.src=url; else toast(t("photoMissing"));
     } else toast(t("photoNotInDrive"));
-  }catch(e){ logErr("viewerShow",e);
+  }catch(e){ if(stale()) return; logErr("viewerShow",e);
     toast(t("photoDownloadFailNet")+"（"+errText(e)+"）",9000); }
 }
 function openViewer(r,idx,single=false){ viewerRec=r; viewerIdx=idx; viewerSingle=!!single; $("viewer").classList.add("on"); $("viewer").setAttribute("aria-hidden","false"); updateScrollLock(); catchAsync(viewerShow(),"打开照片"); }
-function closeViewer(){ resetViewerZoom(); $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); }
+function closeViewer(){ viewerSeq++; resetViewerZoom(); $("viewer").classList.remove("on"); $("viewer").setAttribute("aria-hidden","true"); $("viewerImg").removeAttribute("src"); updateScrollLock(); }
 $("viewerClose").onclick=closeViewer;
 $("viewer").onclick=e=>{ if(e.target===$("viewer")) closeViewer(); };
 /* cache73 self-heal: if a sheet/viewer is not open, nothing of it may
@@ -8113,6 +8229,7 @@ async function confirmLeaveEdit(){
   return appConfirm(t("leaveUnsavedConfirm"),{danger:true,okLabel:t("confirmLeave")});
 }
 function openEdit(existing){
+  if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
   if(existing){ markAppendNotesSeen(existing);
     /* cache143: deepLink 解码失败后 pendingOpenUuid 为空、永不重试，
        错误会永久残留；用户手动打开任一记录 = 已自己找到，清掉。
@@ -8131,6 +8248,7 @@ function openEdit(existing){
   editing._items=itemsWithPrefill(editing.itemsJson,
     editing.itemsDoneJson, editing.quantity, editing.model);
   editing._itemTouched=editing._items.map((_,i)=>i<storedItemCount);
+  editing._itemsOverflow=[]; editing._itemTouchedOverflow=[];
   /* cache144 高2: 物品损坏/子字段坏/尾部行超数量时打开编辑绝不
      归一化覆盖原件——旧版这里直接 itemsToJson 写回 editing，
      collectEdit 的保护检查看到的已是归一化后的假数据，保存就
@@ -8145,8 +8263,12 @@ function openEdit(existing){
     editing.itemsJson=itemsToJson(editing._items);
     editing.itemsDoneJson=itemsDoneJsonOf(editing._items);
   }
-  editing._baseSnapshot=snapshotEdit(editing);
   renderEdit(!!existing);
+  /* cache145: 基线快照在 render+collect 归一化之后取——旧版快照
+     取在归一化前（如 self 时 courier 被 collect 清空），没改也
+     判 dirty，离开/通知打开同笔被误挡。 */
+  if($("eSender")) collectEdit();
+  editing._baseSnapshot=snapshotEdit(editing);
   showPage("edit");
 }
 function chipsHtml(name,vals,cur,disp){
@@ -8330,6 +8452,7 @@ function renderAppendNotes(){
     sheet.querySelector("#anEditCancel").onclick=finish;
     overlay.onclick=e=>{ if(e.target===overlay) finish(); };
     sheet.querySelector("#anEditSave").onclick=()=>{
+      if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
       const text=ta.value.trim();
       if(!text){ toast(t("noteEmpty")); return; }
       const all=parseAppendNotes(editing.appendNotesJson);
@@ -8348,7 +8471,9 @@ function renderAppendNotes(){
       finish(); renderAppendNotes(); syncNoteAndReport(true); };
   });
   box.querySelectorAll("[data-an-del]").forEach(b=>b.onclick=async ()=>{
+    if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
     if(!(await appConfirm(t("confirmDeleteNote"),{danger:true}))) return;
+    if(loggingOut){ toast("正在退出登录，Note 没有删除",9000); return; }
     const all=parseAppendNotes(editing.appendNotesJson);
     const n=all.find(x=>x.id===b.dataset.anDel);
     let persistOk=false;
@@ -8402,7 +8527,7 @@ function syncNoteAndReport(persistOk){
 }
 let addingNote=false;
 function addAppendNote(){
-  if(addingNote) return;
+  if(addingNote || loggingOut) return;
   const input=$("eAppendInput"), text=input?input.value.trim():"";
   if(!text){ toast(t("noteEmpty")); return; }
   if(!requireIdentity(()=>addAppendNote())) return;
@@ -8464,16 +8589,37 @@ function resizeEditItems(qty){
   const q=Math.max(1,parseInt(qty,10)||1);
   if(!Array.isArray(editing._items)) editing._items=[];
   if(!Array.isArray(editing._itemTouched)) editing._itemTouched=[];
+  /* cache145 中: 数量减小先把尾部物品存进 overflow，改回大时
+     原样恢复（名字+已修好+ touched）——旧版直接 pop 丢掉，
+     用户误改数量再改回，尾部物品全没了。未 touched 的恢复行
+     名字跟当前型号预填走，done 保留。保存时 overflow 不进
+     记录（saveEdit clean 删除），真减小保存才真丢尾部。 */
+  if(!Array.isArray(editing._itemsOverflow)) editing._itemsOverflow=[];
+  if(!Array.isArray(editing._itemTouchedOverflow))
+    editing._itemTouchedOverflow=[];
   const modelEl=$("eModel");
   const prefill=itemsPrefillNames(
     modelEl?modelEl.value:editing.model, q);
-  while(editing._items.length<q){
-    editing._items.push({name:prefill[editing._items.length],done:false});
-    editing._itemTouched.push(false);
-  }
   while(editing._items.length>q){
-    editing._items.pop();
-    if(editing._itemTouched.length>q) editing._itemTouched.pop();
+    const i=editing._items.length-1;
+    editing._itemsOverflow[i]=editing._items.pop();
+    editing._itemTouchedOverflow[i]=
+      editing._itemTouched.length>q ? editing._itemTouched.pop() : false;
+  }
+  while(editing._items.length<q){
+    const i=editing._items.length;
+    const stashed=editing._itemsOverflow[i];
+    if(stashed){
+      const touched=!!editing._itemTouchedOverflow[i];
+      editing._items.push({name:touched?stashed.name:prefill[i],
+        done:!!stashed.done});
+      editing._itemTouched.push(touched);
+      delete editing._itemsOverflow[i];
+      delete editing._itemTouchedOverflow[i];
+    }else{
+      editing._items.push({name:prefill[i],done:false});
+      editing._itemTouched.push(false);
+    }
   }
   while(editing._itemTouched.length<q) editing._itemTouched.push(false);
 }
@@ -9004,6 +9150,7 @@ async function normalizePhotoOrientation(file){
 }
 async function handlePhotoFilesChange(e){
   const files=[...e.target.files]; e.target.value="";
+  if(loggingOut){ toast("正在退出登录，照片没有加入",9000); return; }
   if(!editing || !files.length) return;
   /* cache144 高3: 锁定目标记录对象——异步处理期间用户切到另一笔
      记录时，旧版把照片写进新 editing（串记录）。回来先验
@@ -9068,6 +9215,7 @@ $("photoInput").addEventListener("change", e=>catchAsync(handlePhotoFilesChange(
 if($("photoCameraInput")) $("photoCameraInput").addEventListener("change", e=>catchAsync(handlePhotoFilesChange(e),"加照片"));
 
 function removePhoto(i){
+  if(loggingOut){ toast("正在退出登录，请稍等",9000); return; }
   // Staged only: Drive tombstones are written on Save. Cancelling /
   // leaving the edit deletes nothing.
   const r=editing;
@@ -9094,27 +9242,32 @@ async function saveEdit(){
   if(savingEdit || !editing || loggingOut) return;
   /* cache144: 守卫入口就置位——旧版确认框 await 期间双点保存会
      跑两遍。早退路径逐个释放（身份门回调会重新进 saveEdit）。 */
+  /* cache145 中: 全程 try/finally 释放守卫——旧版 try 只包后半段，
+     collectEdit/校验/确认框任一抛错 savingEdit 永久 true，
+     之后再也保存不了（守卫泄漏）。实际释放统一走 finally。 */
   savingEdit=true;
   const release=()=>{ savingEdit=false; };
+  let btn=null;
+  try{
   const existing=S.records.find(x=>x.uuid===editing.uuid);
   /* cache137: canEditRecord 恒 true 的永假分支已删（全员可编辑）。 */
   const r=collectEdit();
   const tooLong=editFieldTooLong(r);
-  if(tooLong){ toast(tooLong,9000); release(); return; }
-  if(!r.sender && !r.model){ toast(t("senderOrModel")); release(); return; }
-  if(r.status==="returned" && !r.returnDate){ toast(t("returnDateRequired")); release(); return; }
-  if(!requireIdentity(()=>catchAsync(saveEdit(),"保存记录"))){ release(); return; }
+  if(tooLong){ toast(tooLong,9000); return; }
+  if(!r.sender && !r.model){ toast(t("senderOrModel")); return; }
+  if(r.status==="returned" && !r.returnDate){ toast(t("returnDateRequired")); return; }
+  if(!requireIdentity(()=>catchAsync(saveEdit(),"保存记录"))) return;
   const dw=dateWarningDetail(r);
-  if(dw && !(await appConfirm(t("dateWarn",{detail:dw})))){ release(); return; }
+  if(dw && !(await appConfirm(t("dateWarn",{detail:dw})))) return;
   if(existing && editing._baseUpdatedAt!==undefined
      && (existing.updatedAt||0)!==editing._baseUpdatedAt){
     // Auto-sync brought a newer version while editing: never silently
     // overwrite it. Append Notes are merged either way.
     r.appendNotesJson=mergeAppendNotesJson(existing.appendNotesJson, r.appendNotesJson);
-    if(!(await appConfirm(t("recordChangedConfirm")))){ release(); return; }
+    if(!(await appConfirm(t("recordChangedConfirm")))) return;
   }
-  const btn=$("eSave"); if(btn) btn.disabled=true;
-  try{
+  btn=$("eSave"); if(btn) btn.disabled=true;
+  {
     ensureIdentity(r); r.updatedAt=Date.now();
     if(!existing){ r.createdAt=r.updatedAt; // cache73 newest-first key
       r.createdBy=currentUsername(); r.createdByEmail=S.email||""; }
@@ -9127,6 +9280,7 @@ async function saveEdit(){
     delete clean._appendDraft; delete clean._isNew; delete clean._baseUpdatedAt;
     delete clean._baseSnapshot; delete clean._pendingPhotoDeletes;
     delete clean._items; delete clean._itemTouched;
+    delete clean._itemsOverflow; delete clean._itemTouchedOverflow;
     delete clean._itemsPreserveOriginal;
     const idx=S.records.findIndex(x=>x.uuid===clean.uuid);
     if(idx>=0) S.records[idx]=clean; else S.records.push(clean);
@@ -9142,6 +9296,7 @@ async function saveEdit(){
       ok&&savedLocal ? t("savedSynced")
       : ok ? "已同步到 Drive，但本地保存失败，关掉页面前请确认："+saveStateErrorText()
       : t("savedPending"), ok&&!savedLocal?9000:undefined)),"保存后同步");
+  }
   }finally{ savingEdit=false; if(btn) btn.disabled=false; }
 }
 /* 彻底删除墓碑：记录 uuid + Drive 照片 id/名字一起记下，同步时其他手机
@@ -9261,16 +9416,20 @@ let emptyingTrash=false;
 async function emptyTrash(){
   if(emptyingTrash || loggingOut) return;
   emptyingTrash=true;
-  const targets=trashedRecords().filter(r=>canDeleteRecord(r));
-  if(!targets.length){ emptyingTrash=false; toast(t("emptyTrashNone")); return; }
-  if(!(await appConfirm(t("confirmEmptyTrash",{n:targets.length}),{danger:true}))){ emptyingTrash=false; openTrash(); return; }
+  /* cache145 中: 全程 try/finally——旧版确认框抛错/被盖时
+     emptyingTrash 永久 true，清空垃圾桶再也用不了。 */
   try{
+  const targets=trashedRecords().filter(r=>canDeleteRecord(r));
+  if(!targets.length){ toast(t("emptyTrashNone")); return; }
+  if(!(await appConfirm(t("confirmEmptyTrash",{n:targets.length}),{danger:true}))){ openTrash(); return; }
+  {
     const now=Date.now();
     for(const r of targets) tombstoneRecord(r, now);
     const gone=new Set(targets.map(r=>r.uuid));
     S.records=S.records.filter(x=>!gone.has(x.uuid));
     markPendingSync(); const savedLocal=saveState(); renderAll(); openTrash();
     syncAfterDelete(savedLocal, t("emptiedTrash",{n:targets.length}), "清空垃圾桶");
+  }
   }finally{ emptyingTrash=false; }
 }
 function restoreRecord(uuid){
@@ -9484,6 +9643,25 @@ function setUrgentNotify(on){
 function openRecordByUuid(uuid){
   const rec = S.records.find(x=>x.uuid===uuid && !isTrashed(x));
   if(!rec) return false;
+  /* cache145 中: 通知点击/SW open-record/深链 pending 全走这里
+     （同类入口全收口）。旧版直接 closeSheet+openEdit，正在编辑
+     的未保存内容被静默丢掉。现在 dirty 先弹未保存确认，取消
+     保留输入；同一笔不重开；Note 编辑框开着时先完成它，不让
+     确认框盖掉 Note 文字。列表/菜单/扫码入口在编辑页不可达
+     （导航离开已 confirmLeave），不改它们的同步语义。 */
+  if(editing && $("pageEdit").classList.contains("on")
+      && isEditDirty()){
+    if(rec.uuid===editing.uuid) return true;
+    if(editingNoteId){
+      toast("请先保存或取消正在编辑的 Note",9000); return true; }
+    (async()=>{
+      if(await confirmLeaveEdit()){
+        editing=null; clearSettingError("deepLink");
+        closeSheet(); openEdit(rec); }
+    })().catch(e=>{ logErr("openRecord leave confirm",e);
+      toast("打开记录失败（"+errText(e)+"），未保存内容还在",9000); });
+    return true;
+  }
   clearSettingError("deepLink");
   closeSheet(); openEdit(rec);
   return true;
@@ -9830,8 +10008,9 @@ async function loadUserMgmt(){
       const perm=others[Number(btn.dataset.removeUser)];
       const email=String(perm.emailAddress);
       const name=(S.users||{})[email.toLowerCase()]||perm.displayName||"";
-      if(btn.disabled) return;
+      if(btn.disabled || loggingOut) return;
       if(!(await appConfirm(t("confirmRemoveUser",{who:name?name+" ("+email+")":email}),{danger:true}))) return;
+      if(loggingOut){ toast("正在退出登录，用户没有移除",9000); return; }
       btn.disabled=true;
       try{
         await removeFolderUser(folderId, perm);
@@ -9856,7 +10035,7 @@ function downloadBlob(blob, fileName){
 }
 let exportingBackup=false;
 function exportBackup(){
-  if(exportingBackup) return;
+  if(exportingBackup || loggingOut) return;
   exportingBackup=true;
   try{
     const json=listToJson(S.records,S.users,S.deletedUuidTimes,
@@ -9871,7 +10050,7 @@ function exportBackup(){
 }
 let importingBackup=false;
 async function importBackupFile(file){
-  if(importingBackup) return;
+  if(importingBackup || loggingOut) return;
   if(!isOwnerLoggedIn()){ toast(t("importOwnerOnly")); return; }
   importingBackup=true;
   try{
@@ -9879,8 +10058,6 @@ async function importBackupFile(file){
     let importErr=null;
     try{ parsed=parseShared(await file.text()); }catch(e){ parsed=null; importErr=e; }
     if(!parsed){ toast(t("importFailed")+(importErr?"（"+errText(importErr)+"）":""),9000); return; }
-    if(parsed.rootExtra && Object.keys(parsed.rootExtra).length)
-      S.rootExtra=Object.assign({}, S.rootExtra||{}, parsed.rootExtra);
     const badN=(parsed.badIntakes||[]).length;
     if(!parsed.intakes.length){
       toast(badN ? "备份里有 "+badN+" 笔坏行读不懂，没有可导入的记录，坏行没有被导入"
@@ -9888,6 +10065,10 @@ async function importBackupFile(file){
     if(!(await appConfirm(t("confirmImportTitle")+"\n"+t("confirmImportMsg")
         +"\n\n"+t("backupContains",{n:parsed.intakes.length})
         +(badN ? "\n另有 "+badN+" 笔坏行读不懂，不会被导入" : "")))) return;
+    /* cache145: rootExtra 确认后才并入——旧版确认前就改内存，
+       用户取消导入也已污染本地 rootExtra 并进同步指纹。 */
+    if(parsed.rootExtra && Object.keys(parsed.rootExtra).length)
+      S.rootExtra=Object.assign({}, S.rootExtra||{}, parsed.rootExtra);
     // Merge, never wholesale replace: permanently-deleted records stay
     // deleted, a newer local/other record is never silently overwritten,
     // and records absent from the backup are kept.
@@ -9945,6 +10126,7 @@ function usernameTakenByOther(name){
   return false;
 }
 function applyUsername(name){
+  if(loggingOut) return false;
   /* cache144: 改名先快照，本地保存失败全回滚——旧版先改内存后存，
      存失败界面已是新名、之后同步还会把没存好的改名推上 Drive。 */
   const prev={username:S.username, usernameCreated:S.usernameCreated,
@@ -9970,6 +10152,15 @@ function applyUsername(name){
    已登录但同步确认无用户名时直接进第二步，按钮改 创建用户名
    （已登录再写登录 Google Drive 是假文案）。 */
 function promptIdentity(after){
+  /* cache145 中: 确认框等答案时不 openSheet 盖掉它，排队等确认
+     结束再弹门（只排一次，后续 after 更新回调）。 */
+  if(typeof confirmActive!=="undefined" && confirmActive){
+    if(after) pendingAfterIdentity=after;
+    if(!identityPromptQueued){ identityPromptQueued=true;
+      confirmQueue.then(()=>{ identityPromptQueued=false;
+        const cb=pendingAfterIdentity; pendingAfterIdentity=null;
+        promptIdentity(cb); }); }
+    return; }
   if(identityPromptOpen){ if(after) pendingAfterIdentity=after; return; }
   if(setupComplete()){ if(after) after(); return; }
   identityPromptOpen=true; identityGateOpen=true;
@@ -10807,6 +10998,8 @@ window.addEventListener("beforeunload",e=>{
   if(editing && $("pageEdit").classList.contains("on") && isEditDirty()){
     e.preventDefault(); e.returnValue=""; } });
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>catchAsync((async ()=>{
+if(typeof confirmActive!=="undefined" && confirmActive){
+  toast("请先处理上面的确认框",9000); return; } // cache145: 导航不能拆确认框/清 editing 泄漏守卫
 if(identityGateOpen && !setupComplete()) return; // cache132: Welcome 门期间导航不响应
 const nav=b.dataset.nav;
 if(editing && $("pageEdit").classList.contains("on") && !(await confirmLeaveEdit())) return;
