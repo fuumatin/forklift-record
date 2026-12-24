@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="148">
+<meta name="app-version" content="149">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "148"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-148 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "149"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-149 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -5110,7 +5110,8 @@ async function clearLocalDataOnLogout(){
         {enabled:!(v && v.enabled===false), lastDate:"", lastAt:0, lastFailAt:0,
          folderId:keepStr(v && v.folderId),
          folderParent:keepStr(v && v.folderParent),
-         folderNotice:keepStr(v && v.folderNotice)})); }
+         folderNotice:keepStr(v && v.folderNotice),
+         cleanupNoPermCount:0})); }
   }catch(e){ errors.push("每日备份状态: "+errText(e)); logErr("logout clear daily backup",e); }
   S = { records: [], users: {}, deletedUuidTimes: {},
     deletedPhotoIds: [], deletedPhotoNames: [],
@@ -5500,7 +5501,24 @@ async function deleteDriveFileVerified(fileId){
   const resp=await driveFetch(DRIVE_API+"/files/"+encodeURIComponent(fileId)+"?supportsAllDrives=true",
     {method:"DELETE"});
   if(resp.ok || resp.status===404) return;
-  throw localError("deleteDrivePhotoFail",{code:resp.status});
+  /* cache149: 保留 status/reason——旧备份清理要分辨 403
+     insufficientFilePermissions（没权限跳过）与限流/5xx（照报）。
+     错误体读不懂只 log 留痕，照样抛删除失败，不当没权限。 */
+  const e=localError("deleteDrivePhotoFail",{code:resp.status});
+  e.status=resp.status; e.reason="";
+  try{
+    const text=(typeof resp.text==="function") ? await resp.text() : "";
+    let json=null;
+    try{ json=text ? JSON.parse(text) : null; }
+    catch(parseErr){ logErr("delete drive file error parse",parseErr); }
+    const g=(json && json.error && typeof json.error==="object")
+      ? json.error : {};
+    const first=(Array.isArray(g.errors) && g.errors[0]) ? g.errors[0] : {};
+    e.reason=String(first.reason || g.status || "");
+    e.googleStatus=String(g.status||"");
+    e.googleMessage=String(g.message || first.message || "");
+  }catch(readErr){ logErr("delete drive file error read",readErr); }
+  throw e;
 }
 /* cache70 photo objectURL caches: LRU-capped (evicted URLs revoked),
    concurrent loads of the same photo share one download/decode, and a
@@ -6783,7 +6801,7 @@ async function runSync(forceAutoJoin=false){
 /* code60 daily auto-backup: first successful sync of the local day
    uploads export-format JSON to Drive 备份/forklift-backup-YYYY-MM-DD.json
    (same name per day = dedupe across users), keeps latest 7. */
-const DAILY_BACKUP_KEY="forklift_web_daily_backup"; // {enabled,lastDate,lastAt,lastFailAt,folderId,folderParent,folderNotice}
+const DAILY_BACKUP_KEY="forklift_web_daily_backup"; // {enabled,lastDate,lastAt,lastFailAt,folderId,folderParent,folderNotice,cleanupNoPermCount}
 let dailyBackupCorrupt=false;
 function dailyBackupState(){
   let raw=null, loadErr=null;
@@ -6795,31 +6813,38 @@ function dailyBackupState(){
     dailyBackupCorrupt=true;
     setSettingError("dailyBackupLoad","每天自动备份状态读不到（"+errText(loadErr)+"），已暂停自动备份，请在设置里重新打开开关");
     return {enabled:false,lastDate:"",lastAt:0,lastFailAt:0,
-      folderId:"",folderParent:"",folderNotice:"",corrupt:true}; }
+      folderId:"",folderParent:"",folderNotice:"",
+      cleanupNoPermCount:0,corrupt:true}; }
   if(raw===null || raw===undefined || raw===""){
     dailyBackupCorrupt=false; clearSettingError("dailyBackupLoad");
     return {enabled:true,lastDate:"",lastAt:0,lastFailAt:0,
-      folderId:"",folderParent:"",folderNotice:""}; }
+      folderId:"",folderParent:"",folderNotice:"",
+      cleanupNoPermCount:0}; }
   try{ const v=JSON.parse(raw);
     if(!v || typeof v!=="object" || Array.isArray(v)
         || typeof v.enabled!=="boolean"
         || (v.folderId!==undefined && typeof v.folderId!=="string")
         || (v.folderParent!==undefined && typeof v.folderParent!=="string")
-        || (v.folderNotice!==undefined && typeof v.folderNotice!=="string"))
+        || (v.folderNotice!==undefined && typeof v.folderNotice!=="string")
+        || (v.cleanupNoPermCount!==undefined
+            && (!Number.isInteger(v.cleanupNoPermCount)
+                || v.cleanupNoPermCount<0)))
       throw new Error("bad shape");
     dailyBackupCorrupt=false; clearSettingError("dailyBackupLoad");
     return {enabled:v.enabled,
       lastDate:String(v.lastDate||""), lastAt:Number(v.lastAt)||0,
       lastFailAt:Number(v.lastFailAt)||0,
       folderId:v.folderId||"", folderParent:v.folderParent||"",
-      folderNotice:v.folderNotice||""};
+      folderNotice:v.folderNotice||"",
+      cleanupNoPermCount:v.cleanupNoPermCount||0};
   }catch(e){ logErr("daily backup corrupt",e);
     /* cache137: 状态损坏不把关掉的备份静默重开——暂停并提示，
        用户在设置里重新开关才恢复。 */
     dailyBackupCorrupt=true;
     setSettingError("dailyBackupLoad","每天自动备份状态损坏（"+errText(e)+"），已暂停自动备份，请在设置里重新打开开关");
     return {enabled:false,lastDate:"",lastAt:0,lastFailAt:0,
-      folderId:"",folderParent:"",folderNotice:"",corrupt:true}; }
+      folderId:"",folderParent:"",folderNotice:"",
+      cleanupNoPermCount:0,corrupt:true}; }
 }
 function saveDailyBackupState(v){
   try{ localStorage.setItem(DAILY_BACKUP_KEY,JSON.stringify(v));
@@ -6849,12 +6874,19 @@ function dailyBackupSubtitle(){
   if(st.corrupt) return "备份状态损坏，已暂停，请重新打开开关";
   if(st.lastFailAt && st.lastFailAt>st.lastAt)
     return "上次备份失败，1 小时后会再试";
-  if(st.folderNotice) return "⚠️ "+st.folderNotice;
-  if(!st.lastAt) return t("dailyBackupNever");
-  const d=new Date(st.lastAt);
-  const pad=n=>String(n).padStart(2,"0");
-  return t("dailyBackupLast",{time:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())
-    +" "+pad(d.getHours())+":"+pad(d.getMinutes())});
+  /* cache149: 备份成功照常显示时间；没权限清理的旧备份只加一句
+     简短中文提示留几个，不刷长英文错误。 */
+  const parts=[];
+  if(st.folderNotice) parts.push("⚠️ "+st.folderNotice);
+  if(st.lastAt){
+    const d=new Date(st.lastAt);
+    const pad=n=>String(n).padStart(2,"0");
+    parts.push(t("dailyBackupLast",{time:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())
+      +" "+pad(d.getHours())+":"+pad(d.getMinutes())}));
+  }else if(!parts.length) parts.push(t("dailyBackupNever"));
+  if(st.cleanupNoPermCount>0)
+    parts.push("留 "+st.cleanupNoPermCount+" 个旧备份没权限清理");
+  return parts.join("；");
 }
 /* cache148: 备份文件夹记住编号（照 App v3.56）——存 folder ID
    + 父共用文件夹 ID，后续按 ID 向 Drive 验证直用；ID 真失效
@@ -7053,13 +7085,26 @@ async function dailyBackupRun(st,today){
     new Blob([json],{type:"application/json"}));
   alive();
   const prune=new Set(dailyBackupNamesToPrune([...children.map(f=>f.name),name]));
-  const pruneFails=[];
+  const pruneFails=[]; let pruneNoPerm=0;
   await mapPool(children.filter(f=>prune.has(f.name)), 4, async f=>{
     try{ await deleteDriveFileVerified(f.id); }
-    catch(e){ pruneFails.push(errText(e)); } });
+    catch(e){
+      /* cache149（照 App）：旧备份是别人建的、这个账号没权限删
+         （403 insufficientFilePermissions）跳过该文件，不算备份
+         失败；限流/5xx/网络/读不懂等其他清理错误照旧如实报。 */
+      if(e && e.status===403
+          && String(e.reason||"").toLowerCase()
+            ==="insufficientfilepermissions") pruneNoPerm++;
+      else pruneFails.push(errText(e)); } });
+  st.cleanupNoPermCount=pruneNoPerm;
   if(pruneFails.length) throw new Error("旧备份清理失败（"+pruneFails[0]+"）");
   st.lastDate=today; st.lastAt=Date.now(); st.lastFailAt=0;
-  if(st.folderNotice) toast("每天自动备份："+st.folderNotice,9000);
+  const backupNotices=[];
+  if(st.folderNotice) backupNotices.push(st.folderNotice);
+  if(pruneNoPerm>0)
+    backupNotices.push("留 "+pruneNoPerm+" 个旧备份没权限清理");
+  if(backupNotices.length)
+    toast("每天自动备份："+backupNotices.join("；"),9000);
   if(!saveDailyBackupState(st))
     throw new Error("备份文件已上传，但备份状态存不下，下次同步会再备份一次");
   return true;
