@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="150">
+<meta name="app-version" content="151">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -748,7 +748,7 @@ html[lang="en"] .chips .chip{font-size:11px;letter-spacing:-.2px}
 
 /* ================================================================
    v1 code62 themes + fixes (identical Android):
-   i风格 (default): account card, settings search, colourful rounded
+   i风格 (default): account card, colourful rounded
    icon squares, bottom-sheet dialogs (grab handle + slide-up),
    long-press record menu. P风格: white bg, #f1f2f4 grey cards,
    white rounded icon squares, bold section titles, grey account.
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "150"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-150 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "151"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-151 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -2975,9 +2975,10 @@ function prioDotHtml(p){
 const L = { zh: {"appTitle": "叉车记录", "themeStyle": "风格", "themeMatte": "哑光胶囊", "themeSwiss": "时间轴极简", "themeGallery": "画廊卡片", "navOptions": "选项", "unitRecords": "笔", "syncedShort": "已同步✓", "trackingHint": "扫 QR 或报编号就能找到这笔记录", "removePhoto": "移除", "photosTaken": "已拍 {n} 张照片", "photoRowDrive": "照片 {n} · 已传 Drive", "photoRowNotDrive": "照片 {n} · 未传 Drive", "photoRowLocal": "照片 {n} · 只存本地", "optCompletedSub": "{n} 笔", "optCloseSearch": "关闭搜索", "optCloseSearchSub": "清除并恢复全部记录", "optSearchSub": "寄件人 / 型号 / 编号 / 备注", "optFilterOn": "已启用筛选 · 点此修改或清除", "optFilterSub": "状态 · 急缓 · 月份", "optShareSub": "分享记录", "optSelectSub": "批量删除", "optScanSub": "扫 QR 找记录", "optPrintSub": "打印记录 / QR", "takePhoto": "拍照", "pickGallery": "从相册选", "selectAll": "全选", "deselectAll": "全不选", "secStatusPrio": "状态与急缓", "secPhotos": "照片", "secBasic": "基本信息", "secNotes": "备注与追加 Notes", "secDateShip": "日期与寄送", "secQr": "编号 / QR", "latestRecord": "最新记录", "statActive": "进行中", "statUrgent": "紧急", "statPending": "待修", "ownerBadge": "管理员", "adminBadge": "管理员", "signingIn": "登录中…", "notLoggedIn": "未登录", "add": "新增", "searchPh": "搜索寄件人 / 型号 / 编号", "tabInProgress": "进行中", "tabCompleted": "已完成", "emptyCompleted": "还没有已完成的记录", "filter": "筛选", "navScan": "扫码", "navPrint": "打印", "navSettings": "设置", "storageFull": "手机储存空间不够，记录可能没存好", "qrTooLong": "QR 文字太长", "loggedInAs": "已登录：{email}", "loginIncomplete": "登录没完成，请再试一次", "loginCancelled": "登录被取消或失败，请再试一次", "noClientIdToast": "还没设置 Web Client ID，看设置页说明", "googleLoading": "Google 登录还在加载，稍等一下再按", "loggedOut": "已退出登录，本地记录已清除", "loginExpired": "登录已过期，请重新登录 Google Drive", "driveError": "Drive 错误 {code}", "sharedFolderNotFound": "还没找到共用文件夹「{folder}」。请先让 {owner} 登录一次建立并分享文件夹，再用这个账号同步。", "autoJoinFail": "自动加入共用文件夹失败（{reason}），本地记录还在，请稍后再按同步重试", "autoJoinOwnerNotReady": "自动加入失败：管理员还没在新版登录过，请让管理员先打开一次网页版登录，再按同步", "downloadSyncFail": "下载同步文件失败 {code}", "uploadNoId": "上传到 Drive 失败：没有拿到文件编号", "updateSyncFail": "更新同步文件失败 {code}", "deleteDrivePhotoFail": "删除 Drive 照片失败 {code}", "photoDownloadFail": "照片下载失败", "loginFirstDrive": "请先登录 Google Drive", "syncUnreadable": "Drive 上的同步文件读不懂，已保留本地记录，没有覆盖它", "syncVerifyFail": "同步不一致：本地与 Drive 检查不通过，请再按同步重试", "missingPhotos": "有 {n} 张照片不存在 / 已被删除，无法上传", "photosNotUploaded": "有照片未传 Drive，同步时会重试", "driveDeleteFailures": "有 {n} 张 Drive 照片删除失败，下次同步重试", "loginFirstSettings": "请先在设置里登录 Google", "syncFailLocal": "同步失败，本地记录还在", "onlyMine": "只看我的", "lastSync": "上次同步 {time}", "emptyList": "还没有记录<br>点击「+ 新增记录」开始登记，或在设置里登录 Google 同步", "noDate": "未填日期", "units": "{n} 件", "receivedShort": "收到", "filterTitle": "筛选", "status": "状态", "priority": "急缓", "month": "月份", "onlyMineRecords": "只看我的记录", "clear": "清除", "ok": "确定", "cancel": "取消", "photoMissing": "照片不存在 / 已被删除", "photoNotInDrive": "照片还没传到 Drive，先同步再看", "photoDownloadFailNet": "照片下载失败，检查网络或重新登录", "editRecord": "编辑记录", "newRecord": "新增记录", "share": "分享", "shareRecords": "分享记录", "select": "选择", "deleteSelected": "删除已选", "confirmDeleteSelected": "确定把已选的 {n} 笔记录移到垃圾桶？\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "print": "打印", "sender": "寄件人", "model": "型号", "quantity": "数量（件）", "qtyOtherHint": "输入数量", "sendDate": "寄出日期", "receiveDate": "收到日期", "shipMethod": "寄件方式", "courier": "快递公司", "receiver": "收件人", "returnDate": "寄回日期", "returnCourier": "寄回快递公司", "note": "备注", "photos": "照片", "save": "保存", "back": "返回", "noPhotos": "还没有照片", "photoAdded": "照片已加入，保存后自动上传 Drive", "senderOrModel": "请填写寄件人或型号", "savedSynced": "已保存", "confirmDelete": "确定把这笔记录移到垃圾桶？\n{who} · {no}\n会同步到其他手机，照片会保留，可在设置里的垃圾桶还原。", "syncRecords": "同步记录", "logout": "退出登录", "loginGoogle": "登录 Google Drive", "notCreated": "未设置用户名字", "changeUsername": "改用户名", "createUsername": "创建用户名", "createUsernameTitle": "创建用户名", "usernameWarn": "登录 Google Drive 后，记录会同步和恢复。", "username": "用户名", "usernamePh": "输入用户名", "enterUsername": "请先输入用户名字", "sent": "寄出", "received": "收到", "trackingNo": "编号", "quantityPlain": "数量", "listTitle": "叉车记录", "recordN": "【记录 {n}】", "copied": "已复制，粘贴到 WhatsApp 就行", "copyPrompt": "复制下面的文字：", "qrDownloaded": "QR 图片已生成并开始下载，请确认下载完成", "noRecordsShare": "没有记录可以选择", "noRecordsPrint": "没有记录可以选择", "selectedCount": "已选 {n} 笔", "printRecords": "打印记录", "printQr": "打印 QR", "shareQr": "分享 QR", "selectShareFirst": "请先选择至少一笔记录", "selectPrintFirst": "请先选择至少一笔记录", "printListTitle": "叉车记录清单", "colNo": "序号", "colTracking": "编号", "colSender": "寄件人", "colModel": "型号 Model", "colQty": "数量", "colStatus": "状态", "colReceived": "收到", "scan": "扫码找记录", "scanHint": "把 QR 对准相机中间，扫到会自动打开记录", "findRecord": "查找", "close": "关闭", "notFoundNo": "找不到编号 {code}，先同步再试", "cameraError": "相机开不到（可能没给权限），请用下面手动打编号。", "cameraUnsupported": "这台手机的浏览器不支持开相机，请用下面手动打编号。", "noSender": "(未填寄件人)", "urgentNotifyTitle": "急件通知", "urgentNotifyMsgTitle": "急件：{sender}", "urgentNotifySummaryTitle": "{n} 笔新的急件", "urgentNotifySummaryBody": "按一下打开叉车记录查看", "syncedPrefix": "已同步✓：", "countOne": "共 1 笔", "countMany": "共 {n} 笔", "sharePdf": "分享 PDF", "recordsListPdf": "记录清单 PDF", "qrLabelsPdf": "QR 标签 PDF", "creatingPdf": "正在生成 PDF…", "pdfShareFallback": "这个浏览器不能直接分享文件，PDF 已开始下载，请确认下载完成后从下载里分享。", "pdfFailed": "PDF 生成失败，请重试", "notSyncedYet": "还没有同步过", "backupTitle": "备份与还原", "backupExport": "导出备份", "backupImport": "导入备份", "backupExportOk": "备份文件已生成并开始下载，请确认下载完成", "backupImportOk": "已导入 {n} 笔记录", "backupImportEmpty": "备份文件里没有记录", "importFailed": "导入失败：文件格式不对", "confirmImportTitle": "导入备份", "confirmImportMsg": "导入会与当前记录合并：每笔保留较新的一版，别人的较新记录不会被覆盖，已彻底删除的不会复活。确定继续吗？", "backupContains": "备份中有 {n} 笔记录。", "notifyWindowTitle": "通知时间", "notifyAllDay": "全天", "notifyWorkHours": "上班时间", "notifyStart": "开始时间", "notifyEnd": "结束时间", "updateBanner": "有新版本，自动更新中…", "trash": "垃圾桶", "trashEmpty": "垃圾桶是空的", "restore": "还原", "permanentDelete": "彻底删", "confirmPermanentDelete": "确定彻底删除这笔记录？\n{who} · {no}\n会同步删除其他手机的这笔记录，Drive 照片也会删，找不回来。", "movedToTrash": "已移到垃圾桶", "restoredRecord": "已还原", "permanentDeleted": "已彻底删除", "trashedOn": "删除于 {time}", "manualSuffixHint": "请输入编号最后 4–6 位", "appendNotes": "追加 Notes", "appendNotesTitle": "追加 Notes", "addMyNote": "添加我的 Note", "appendNotePh": "写我的 Note…", "notePh": "有什么、有什么问题、随件有什么配件…", "priorityFull": "急缓程度", "statusFull": "维修状态", "shipMethodFull": "寄件方式（什么寄）", "receiverFull": "收件人（谁收物件）", "pickDate": "选日期", "editNote": "编辑", "deleteNote": "删除", "noAppendNotes": "还没有追加 Note", "noteEmpty": "请先写 Note 内容", "confirmDeleteNote": "删除这条 Note？删除后其他人也看不到这条 Note。", "appendNoteCount": "💬 {n} 条追加备注", "newBadge": "新", "newAppendNotes": "有新追加Note", "dailyBackup": "每天自动备份", "dailyBackupNever": "还没备份", "dailyBackupLast": "上次：{time} · Drive 备份文件夹", "userMgmt": "用户管理", "removeAccess": "移除", "confirmRemoveUser": "确定移除 {who} 的访问吗？移除后他暂时看不到共用文件夹和记录；但只要他重新登录网页版，就会自动重新分享给他，又能看到。", "removedUser": "已移除 {email}", "removeUserFail": "移除失败（{reason}），请重试", "noOtherUsers": "还没有其他用户", "loadUsersFail": "读不到用户列表（{reason}），同步后再看", "onlyOwnDelete": "只能删除自己建的记录", "skippedOthers": "已删除 {n} 笔，跳过 {m} 笔别人的记录", "onlyOwnSkipped": "只能删除自己建的记录，已跳过 {m} 笔别人的记录", "identityTitle": "创建用户名", "identityWarn": "登录 Google Drive 后，记录会同步和恢复。", "linkDrive": "登录 Google Drive", "createUsernameFirst": "请先创建用户名，之后才会同步", "photoRemovedOnSave": "照片已标记移除，保存后才会删 Drive 里的那张；取消编辑不会删", "importOwnerOnly": "只有管理员 orbitcomm1@gmail.com 登录后才能导入备份", "inTrashScan": "编号 {code} 的记录在垃圾桶里，可在设置 → 垃圾桶还原", "ambiguousScan": "编号 {code} 对应多笔记录，请选一笔", "confirmEmptyTrash": "确定彻底删除垃圾桶里你自己的 {n} 笔记录？找不回来。", "emptiedTrash": "已清空 {n} 笔", "emptyTrashNone": "垃圾桶里没有你自己的记录可清空", "pendingSync": "待同步：有记录还没同步到 Drive", "mirrorPending": "有重复同步文件还没合并完，稍后会自动重试", "duplicateCleanupFailed": "重复同步文件清理失败，下次同步重试", "clockSkewWarn": "（手机时间跟 Drive 服务器差很多，请检查手机时间自动设置）", "syncFileMissingAdmin": "待同步：找不到同步文件，只有管理员账号可以建立第一个同步文件，已保留本地记录，请让管理员先同步", "syncFileExistsRetry": "Drive 已有同步文件，已保留本地记录，请再按同步重试", "offlinePending": "离线中，待同步：有记录还没同步，连网后会自动重试", "syncVerified": "已同步✓ · 本地与 Drive 一致（{n} 笔 · {p} 张照片）", "syncMismatch": "同步不一致（本地 {ln} 笔 · {lp} 张照片 / Drive {rn} 笔 · {rp} 张照片），请重试", "retrySync": "重试同步", "syncTimeout": "同步超时，已保留本地记录，请重试", "recordChangedConfirm": "这笔记录刚被别人更新过。确定要用你现在填的内容覆盖吗？取消则保留你的输入，可先返回查看最新版。", "leaveUnsavedConfirm": "有未保存的修改，确定离开吗？未保存内容会丢掉。", "dateWarn": "日期看起来不对：{detail}。确定照这样保存吗？", "dateSendAfterReceive": "寄出日期晚于收到日期", "dateReceiveAfterReturn": "收到日期晚于寄回日期", "dateFuture": "有日期在未来", "dateInvalid": "有日期格式不对", "renameWarn": "改名后，新记录会用新名字；旧记录上的名字不会变。", "usernameTaken": "这个用户名已被其他账号使用，请换一个", "savedPending": "已保存本地，还没同步到 Drive，稍后会自动重试", "noteSavedSynced": "Note 已保存", "noteSavedPending": "Note 已保存本地，还没同步，稍后重试", "othersCannotSelect": "别人的记录不能选来批量删除", "printScopeAll": "全部记录", "printScopeFiltered": "筛选：{scope}", "searchScope": "搜索「{q}」", "itemsTitle": "每件物品（名字/型号 + 修好情况）", "itemsSummary": "已修好 {done}/{qty} 件（勾了在已完成看得到；未寄回前仍在进行中，已寄回是另外的状态）", "itemN": "物品{n}", "itemNamePh": "输入物品名字/型号", "itemsMore": "数量较多，只显示前 {n} 件", "repairedLine": "已修好", "itemsLine": "物品", "itemRepairedSuffix": "（已修好）", "authExpiredTitle": "登录已过期 · 新 record 收不到", "authExpiringTitle": "登录即将过期", "authNotLoggedTitle": "还没登录 · 登录后收到 record", "authExpiredBody": "新 record 暂时收不到，点右边重新登录", "authExpiringBody": "新 record 可能收不到，点右边重新登录续期", "authRelogin": "重新登录", "authNotLoggedBody": "登录后才会收到 record", "authLogin": "登录", "logoutPendingConfirm": "确定要退出登录吗？本地记录和照片会被清除，Drive 上的记录还在，重新登录会恢复。", "logoutUnsyncedConfirm": "确定要退出登录吗？有未同步的记录/照片，退出清除后会丢失，找不回来。Drive 上已同步的记录还在，重新登录会恢复。", "logoutClearFail": "已退出，但本地清除失败：{reason}。请重新登录后再退出一次，不要把设备交给别人。", "logoutSyncing": "正在同步，请等同步完成再退出", "identityNameTitle": "先创用户名字 + 登录 Google", "saveRecord": "保存记录", "deleteShort": "删除", "editShort": "编辑", "senderHint": "打字，或点一下选之前输过的寄件人", "modelHint": "打字，或点一下选之前输过的型号", "courierHint": "例如 J&T / Pos Laju / Ninja Van / DHL / 自送", "receiverHint": "打字，或点一下选之前输过的收件人", "saveFirstSharePrint": "请先保存记录，再分享 / 打印", "trashDesc": "删除的记录会先放在这里，可以还原；彻底删了就找不回来，Drive 照片也会一起删除。", "emptyTrashCount": "清空垃圾桶（{n} 笔）", "dailyBackupFail": "每天自动备份失败（{reason}），1 小时后会再试", "backupExportFail": "导出备份失败（{reason}），请重试", "loginExchangeFail": "登录换取失败（{reason}），请重新登录", "loginRefreshFail": "登录续期失败（{reason}），请重新登录", "fetchEmailFail": "已拿到登录，但读不到账号邮箱（{reason}），请按同步重试或重新登录", "tokenStoreFail": "登录状态存不下（{reason}），关掉页面后可能要重新登录", "photoAddFail": "照片加入失败（{reason}），请重试", "localDataCorrupt": "本地记录数据损坏，已保留原数据不覆盖；请登录同步恢复，或联系管理员", "syncListStale": "同步失败，列表还是旧的（{reason}）", "returnDateRequired": "已寄回必须填寄回日期", "noteEdited": "已编辑", "editNoteTitle": "编辑 Note", "cameraRetry": "允许相机", "gisLoadFail": "Google 登录加载失败（{reason}），检查网络后刷新页面再试", "confirmLeave": "确定离开", "clearDate": "清除日期"} };
 const VAL_ZH = {"pending":"待修","repairing":"修理中","repaired":"已修好","returned":"已寄回","urgent":"急","soon":"较急","low":"慢","todo":"待处理","courier":"快递","self":"自己送来","pickup":"上门取","other":"其他"};
 function t(k, vars){ let str = (L[LANG] && L[LANG][k]) || L.zh[k] || k;
-  if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name]));
+  /* cache151 低: 参数缺失/undefined 不拼出字面 "undefined" 露给用户。 */
+  if(vars) for(const name in vars) str = str.split("{"+name+"}").join(String(vars[name] ?? ""));
   return str; }
-function tv(v){ return VAL_ZH[v] || v; }
+function tv(v){ return VAL_ZH[v] || v || ""; }
 /* 用户可见错误用 localError 标记中文文案，toast 据此区分自家
    文案与浏览器/网络原始错误（原始错误带错误码/reason 露真因）。 */
 function localError(k, vars){ const e=new Error(t(k,vars)); e.localized=true; return e; }
@@ -3007,7 +3008,7 @@ let S = {
   syncVerify: null,
   localUsers: [], deletedUsers: [], removedUserEmails: [],
   folderId: "", folderAccount: "",
-  badIntakeCount: 0, folderNotice: ""
+  badIntakeCount: 0, folderNotice: "", rootExtra: {}, rootExtraBase: null
 };
 let localDataCorrupt=false;
 /* cache137 审计修复：失败必须持久可见，不靠 3.2 秒 toast。
@@ -3119,6 +3120,9 @@ function localStateShapeValid(parsed){
   if(parsed.rootExtra!==undefined && (!parsed.rootExtra
       || typeof parsed.rootExtra!=="object"
       || Array.isArray(parsed.rootExtra))) return false;
+  if(parsed.rootExtraBase!==undefined && parsed.rootExtraBase!==null
+      && (typeof parsed.rootExtraBase!=="object"
+      || Array.isArray(parsed.rootExtraBase))) return false;
   /* cache145 中: 本地/Drive 验型一致——syncVerify 旧版完全不验，
      坏形状（status 数字/diffs 字符串等）会进内存假装已同步；
      与 Drive root 同标准：类型不对整份当本地损坏保留原件。 */
@@ -3191,6 +3195,9 @@ try { const raw = localStorage.getItem(LS_KEY);
     setSettingError("corruptBackup","损坏的本地数据备份存不下（"+errText(e2)+"），原数据还在原处没有覆盖，请联系管理员"); } }
 /* cache83: migrate legacy Chinese stored values in local records. */
 try { if(!localDataCorrupt){
+  { const before=(S.records||[]).length;
+    S.records=dedupeRecordsByUuid(S.records||[]);
+    if(S.records.length!==before) S.pendingSync=true; }
   for (const r of (S.records||[])) { r.status=normalizeStatus(r.status);
   r.priority=normalizePriority(r.priority); r.shipMethod=normalizeMethod(r.shipMethod); }
   clearSettingError("legacyMigration"); } }
@@ -3264,6 +3271,7 @@ function requireIdentity(after){ if(isIdentityReady()) return true;
 let accessToken = "", tokenExpiry = 0, tokenClient = null;
 const AUTH_KEY = "forklift_web_auth_v1";
 let silentAuthPending = false, silentAuthTried = false, gisSilentFailed = false;
+let silentAuthGen = 0, silentAuthTimedOutGen = 0; // cache151: 超时后迟到回调仍认静默
 /* cache79: auth-expired state. Google web tokens last ~1h; expiry
    must never silently stop sync (iPhone users stopped receiving
    new records with no hint). authExpired drives the red banner;
@@ -3391,11 +3399,13 @@ const $ = id => {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* cache137: toast 排队逐条显示，后一条不盖掉前一条的失败提示；
    长文案自动留久一点。重要失败另有持久红条，不只靠 toast。 */
-const toastQueue=[]; let toastShowing=false;
+const toastQueue=[]; let toastShowing=false, toastShowingText="";
 function toast(msg, ms){
   const text=String(msg||""); if(!text) return;
   const dur=ms||Math.min(10000, Math.max(3200, text.length*90));
-  if(toastQueue.some(q=>q.text===text)) return;
+  /* cache151 低: 去重含正在显示的那条——旧版它已 shift 出队列，
+     同文案再来会再排一条，显示完又重复弹一次。 */
+  if(text===toastShowingText || toastQueue.some(q=>q.text===text)) return;
   toastQueue.push({text,dur});
   if(!toastShowing) showNextToast();
 }
@@ -3427,13 +3437,14 @@ function catchAsync(promise,label){
     return false; });
 }
 function showNextToast(){
-  const el=$("toast"); const next=toastQueue.shift();
-  if(!el || !next){ toastShowing=false; return; }
-  toastShowing=true;
+  const el=$("toast"); const next=toastQueue[0];
+  if(!el || !next){ toastShowing=false; toastShowingText=""; return; }
+  toastQueue.shift();
+  toastShowing=true; toastShowingText=next.text;
   el.textContent=next.text; el.style.display="block";
   clearTimeout(el._h);
   el._h=setTimeout(()=>{ el.style.display="none"; toastShowing=false;
-    showNextToast(); }, next.dur);
+    toastShowingText=""; showNextToast(); }, next.dur);
 }
 /* cache131: 真因文本（错误码/reason/原始 message），失败提示一律带它，不吞错 */
 function errText(e){
@@ -3625,6 +3636,11 @@ function isCorruptAppendNotes(json){
         && typeof n.deleted!=="boolean"));
 }
 function parseAppendNotes(json){
+  /* cache151 低: 损坏 Note 不硬转假内容显示（text 数字→"123"、
+     deleted "false"→true 等）；原件由 merge/写回路径保留并露红条，
+     显示侧当无可见 Note。 */
+  if(isCorruptAppendNotes(json)){
+    warnCorruptField("追加备注",new Error("corrupt")); return []; }
   let a=json;
   if(typeof a==="string"){ try{ a=JSON.parse(a||"[]"); }catch(e){ warnCorruptField("追加备注",e); return []; } }
   if(!Array.isArray(a)){ if(a) warnCorruptField("追加备注",new Error("not an array")); return []; }
@@ -3648,12 +3664,60 @@ function mergeAppendNotesJson(aJson,bJson){
   const byId=new Map();
   for(const n of parseAppendNotes(aJson).concat(parseAppendNotes(bJson))){
     const cur=byId.get(n.id);
-    if(!cur || n.updatedAt>cur.updatedAt
+    if(!cur){ byId.set(n.id,n); continue; }
+    /* cache151 低: 同 id 但作者/创建时间/内容都不同 = 两条真 Note
+       撞 id（坏数据），旧版按 id 合并一条静默消失。现在后到那条
+       改确定性派生 id 两条都留（重合并同派生 id 不增殖）；同作者
+       同创建时间只是改文案 = 正常编辑，仍 updatedAt 大者胜。 */
+    const distinct=!n.deleted && !cur.deleted
+      && (n.createdAt!==cur.createdAt
+        || n.authorEmail!==cur.authorEmail
+        || n.authorName!==cur.authorName)
+      && n.text!==cur.text;
+    if(distinct){
+      const baseId=n.id+"#dup-"+syncHash(stableStringify(
+        [n.authorEmail,n.authorName,n.createdAt,n.text]));
+      let dupId=baseId, k=2;
+      while(byId.has(dupId)
+          && stableStringify(byId.get(dupId))!==stableStringify(
+            Object.assign({},n,{id:dupId})))
+        dupId=baseId+"-"+(k++);
+      if(!byId.has(dupId)) byId.set(dupId,Object.assign({},n,{id:dupId}));
+      continue;
+    }
+    if(n.updatedAt>cur.updatedAt
         || (n.updatedAt===cur.updatedAt && n.deleted && !cur.deleted))
       byId.set(n.id,n);
   }
   return JSON.stringify([...byId.values()]
     .sort((a,b)=>(a.createdAt-b.createdAt)||(a.updatedAt-b.updatedAt)));
+}
+/* cache151 低: 本地/单文件重复 uuid 去重——旧版 localByUuid Map
+   后者盖前者、两条都留在 S.records 显示/写回 Drive。现在按
+   updatedAt 大者胜（同刻留先到），Note 合并、编号/创建时间/
+   物品名从落选副本补，不静默丢内容。 */
+function dedupeRecordsByUuid(records){
+  const byUuid=new Map(), out=[];
+  for(const r of (records||[])){
+    if(!r || !r.uuid){ if(r) out.push(r); continue; }
+    const cur=byUuid.get(r.uuid);
+    if(!cur){ byUuid.set(r.uuid,r); out.push(r); continue; }
+    const winner=(r.updatedAt||0)>(cur.updatedAt||0) ? r : cur;
+    const loser=winner===r ? cur : r;
+    winner.appendNotesJson=mergeAppendNotesJson(
+      winner.appendNotesJson, loser.appendNotesJson);
+    if(!winner.trackingNo && loser.trackingNo)
+      winner.trackingNo=loser.trackingNo;
+    if(!winner.createdAt && loser.createdAt)
+      winner.createdAt=loser.createdAt;
+    const mergedItems=itemsMergePreserve(
+      winner.itemsJson,winner.itemsDoneJson,
+      loser.itemsJson,loser.itemsDoneJson,winner.quantity);
+    winner.itemsJson=mergedItems[0]; winner.itemsDoneJson=mergedItems[1];
+    if(winner!==cur) out[out.indexOf(cur)]=winner;
+    byUuid.set(r.uuid,winner);
+  }
+  return out;
 }
 function fmtNoteTime(ts){
   if(!ts) return "";
@@ -3739,7 +3803,7 @@ function normalizePriority(p){ return PRIORITIES.includes(p)?p:(LEGACY_PRIORITY[
    merge preserves the other side's names; "[]" = known/cleared.
    Never throws. */
 function capItemName(name){ return String(name||"").trim(); } // cache137: 不静默截断，超 80 在保存时明确拒绝
-function itemsDoneParse(raw, quantity){
+function itemsDoneParse(raw){
   /* cache146 中2: done 索引可超出 quantity（数量减小后保留的尾部
      物品），上限只防极大索引爆内存，不按 quantity 截断丢弃。 */
   const q=9999;
@@ -3753,7 +3817,7 @@ function itemsDoneParse(raw, quantity){
   }
   return [...out].sort((a,b)=>a-b);
 }
-function itemsDoneToJson(done, quantity){
+function itemsDoneToJson(done){
   const q=9999; // cache146: 同上，保留尾部 done 索引
   return JSON.stringify([...new Set((done||[])
     .filter(v=>Number.isInteger(v)&&v>=0&&v<q))].sort((a,b)=>a-b));
@@ -3822,7 +3886,7 @@ function itemsToJson(entries){
 function itemsResolve(itemsJson, itemsDoneJson, quantity){
   const q=Math.max(1,parseInt(quantity,10)||1);
   const stored=itemsParseStored(itemsJson);
-  const doneIdx=new Set(itemsDoneParse(itemsDoneJson,q));
+  const doneIdx=new Set(itemsDoneParse(itemsDoneJson));
   /* cache146: 长度取 quantity/存的行数/done 最大索引三者最大，
      尾部保留物品不被 resolve 截掉。 */
   const len=Math.min(9999,Math.max(q,stored.length,
@@ -3836,8 +3900,7 @@ function itemsResolve(itemsJson, itemsDoneJson, quantity){
 function itemsDoneJsonOf(entries){
   const list=entries||[];
   return itemsDoneToJson(
-    list.map((e,i)=>e&&e.done?i:-1).filter(i=>i>=0),
-    Math.max(1,list.length));
+    list.map((e,i)=>e&&e.done?i:-1).filter(i=>i>=0));
 }
 function itemsIsMeaningful(entries){
   return (entries||[]).some(e=>e&&(String(e.name||"").trim()||e.done));
@@ -3910,9 +3973,9 @@ function itemsMergePreserve(winnerJson,winnerDoneJson,
   if(!itemsIsMeaningful(loser))
     return itemsNormalizePair(winnerJson,winnerDoneJson,q);
   if(itemsIsKnown(winnerJson)
-      && !itemsDoneParse(winnerDoneJson,q).length)
+      && !itemsDoneParse(winnerDoneJson).length)
     return itemsNormalizePair(winnerJson,winnerDoneJson,q);
-  const winnerDone=new Set(itemsDoneParse(winnerDoneJson,q));
+  const winnerDone=new Set(itemsDoneParse(winnerDoneJson));
   const merged=loser.map((e,i)=>({name:e.name,
     done:winnerDone.size?winnerDone.has(i):e.done}));
   const trimmed=[...merged];
@@ -4031,7 +4094,8 @@ function searchEntry(r){
     shipMethod:normalizeMethod(r.shipMethod), uuid:r.uuid, itemsJson:r.itemsJson,
     hay:[r.sender,r.model,display,r.trackingNo,r.createdBy,r.receiver,
       recordItems(r).map(x=>x.name).join(" "),
-      r.shipMethod==="self"?"":r.courier].join(" ").toLowerCase(),
+      r.shipMethod==="self"?"":r.courier]
+      .map(x=>x||"").join(" ").toLowerCase(),
     displayUpper:display.toUpperCase(),
     trackingUpper:String(r.trackingNo||"").toUpperCase(),
     candidates:trackingCandidates(r) };
@@ -4083,7 +4147,9 @@ function intakeToJson(r){
   const extra={};
   if(r._extraFields && typeof r._extraFields==="object")
     for(const k of Object.keys(r._extraFields))
-      if(!INTAKE_KNOWN_KEYS.has(k)) extra[k]=r._extraFields[k];
+      if(!INTAKE_KNOWN_KEYS.has(k))
+        Object.defineProperty(extra,k,{value:r._extraFields[k],
+          enumerable:true,writable:true,configurable:true});
   return Object.assign(extra, { uuid:r.uuid, updatedAt:r.updatedAt, sender:r.sender, senderType:r.senderType||"Dealer",
     model:r.model, quantity:r.quantity, sendDate:r.sendDate, receiveDate:r.receiveDate,
     shipMethod:normalizeMethod(r.shipMethod), courier:r.courier, receiver:r.receiver, note:r.note,
@@ -4148,7 +4214,9 @@ function intakeFromJson(o){
   if(!enumOk(o.shipMethod,METHODS,LEGACY_METHOD)) return null;
   const extra={};
   for(const k of Object.keys(o))
-    if(!INTAKE_KNOWN_KEYS.has(k)) extra[k]=o[k];
+    if(!INTAKE_KNOWN_KEYS.has(k))
+      Object.defineProperty(extra,k,{value:o[k],
+        enumerable:true,writable:true,configurable:true});
   const r = {
     sender, senderType: String(o.senderType||"Dealer"), model,
     quantity: Math.max(1, parseInt(o.quantity,10)||1), // 上面已验 1-9999，超限当坏行，不封顶
@@ -4179,6 +4247,38 @@ function intakeFromJson(o){
   ensureIdentity(r);
   return r;
 }
+/* cache151 低: rootExtra 三方合并（本地/远端/上次同步基线）——
+   旧版只 union，远端删掉的未知 root 字段本地永远留着写回，
+   删不掉。现在：只有本地改过留本地、只有远端改过/删了跟远端、
+   两边都改留本地待推；基线未知（旧版升级）先 union 不丢。
+   展开 {...} 定义 __proto__ 为自有属性，不走原型 setter 丢字段。 */
+function mergeRootExtra(local, remote, base){
+  const loc=local||{}, rem=remote||{};
+  if(!base || typeof base!=="object" || Array.isArray(base))
+    return {...loc, ...rem};
+  const out={};
+  const keys=new Set([...Object.keys(loc),...Object.keys(rem),
+    ...Object.keys(base)]);
+  for(const k of keys){
+    const inL=Object.prototype.hasOwnProperty.call(loc,k),
+          inR=Object.prototype.hasOwnProperty.call(rem,k),
+          inB=Object.prototype.hasOwnProperty.call(base,k);
+    const localChanged=inL!==inB
+      || (inL && stableStringify(loc[k])!==stableStringify(base[k]));
+    const remoteChanged=inR!==inB
+      || (inR && stableStringify(rem[k])!==stableStringify(base[k]));
+    let takeLocal;
+    if(localChanged && !remoteChanged) takeLocal=true;
+    else if(remoteChanged && !localChanged) takeLocal=false;
+    else if(localChanged && remoteChanged) takeLocal=true;
+    else takeLocal=inL;
+    if(takeLocal){ if(inL) Object.defineProperty(out,k,
+      {value:loc[k],enumerable:true,writable:true,configurable:true}); }
+    else if(inR) Object.defineProperty(out,k,
+      {value:rem[k],enumerable:true,writable:true,configurable:true});
+  }
+  return out;
+}
 function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhotoNames, removedUserEmails, extraRawIntakes, rootExtra){
   const del={}; for(const k in deletedUuidTimes) if(k) del[k]=deletedUuidTimes[k];
   const u={}; for(const k in users) if(k && users[k] && !isDeletedUser(users[k])) u[k.toLowerCase()]=users[k];
@@ -4188,7 +4288,9 @@ function listToJson(items, users, deletedUuidTimes, deletedPhotoIds, deletedPhot
     for(const k of Object.keys(rootExtra))
       if(!["app","version","deletedUuids","deletedPhotoDriveIds",
           "deletedPhotoDriveNames","exportedAt","intakes","users",
-          "removedUserEmails"].includes(k)) extraRoot[k]=rootExtra[k];
+          "removedUserEmails"].includes(k))
+        Object.defineProperty(extraRoot,k,{value:rootExtra[k],
+          enumerable:true,writable:true,configurable:true});
   return JSON.stringify(Object.assign(extraRoot, { app:"ForkliftRepair", version:6, deletedUuids:del,
     deletedPhotoDriveIds:(deletedPhotoIds||[]).filter(Boolean),
     deletedPhotoDriveNames:(deletedPhotoNames||[]).filter(Boolean),
@@ -4239,7 +4341,9 @@ function parseShared(text){
   for(const k of Object.keys(root))
     if(!["app","version","deletedUuids","deletedPhotoDriveIds",
         "deletedPhotoDriveNames","exportedAt","intakes","users",
-        "removedUserEmails"].includes(k)) rootExtra[k]=root[k];
+        "removedUserEmails"].includes(k))
+      Object.defineProperty(rootExtra,k,{value:root[k],
+        enumerable:true,writable:true,configurable:true});
   return { intakes, badIntakes, rawCount:root.intakes.length, users, deletedUuidTimes,
     deletedPhotoIds:setOf("deletedPhotoDriveIds"), deletedPhotoNames:setOf("deletedPhotoDriveNames"),
     removedUserEmails:setOf("removedUserEmails").map(x=>x.toLowerCase()),
@@ -4430,6 +4534,7 @@ function pruneTombstones(now){
   return prunedOld+prunedCap;
 }
 function mergeSharedIntoLocal(shared, remoteDeletedTimes){
+  S.records=dedupeRecordsByUuid(S.records);
   S.deletedUuidTimes = mergeTombstones(S.deletedUuidTimes, remoteDeletedTimes||{});
   const localByUuid = new Map(S.records.filter(r=>r.uuid).map(r=>[r.uuid,r]));
   const sharedUuids = new Set(); let inserted=0, updated=0, deleted=0;
@@ -4798,7 +4903,10 @@ function initAuth(){
         client_id: WEB_CLIENT_ID, scope: DRIVE_SCOPE,
         callback: resp => { catchAsync((async ()=>{
           loginInFlight=false;
-          const wasSilent = silentAuthPending; silentAuthPending = false;
+          const wasSilent = silentAuthPending
+            || (silentAuthTimedOutGen!==0
+              && silentAuthTimedOutGen===silentAuthGen);
+          silentAuthPending = false; silentAuthTimedOutGen = 0;
           if(resp && resp.access_token){
             accessToken = resp.access_token;
             tokenExpiry = Date.now() + (Number(resp.expires_in)||3600)*1000;
@@ -4829,8 +4937,11 @@ function initAuth(){
           else { silentAuthTried = false; gisSilentFailed = true; renderAll();
             if(!authWorkerEnabled()) markStartupAuthSettled(); } // cache79/132: 静默失败才弹门
         })(),"Google 登录"); },
-        error_callback: () => { loginInFlight=false; const wasSilent = silentAuthPending;
-          silentAuthPending = false;
+        error_callback: () => { loginInFlight=false;
+          const wasSilent = silentAuthPending
+            || (silentAuthTimedOutGen!==0
+              && silentAuthTimedOutGen===silentAuthGen);
+          silentAuthPending = false; silentAuthTimedOutGen = 0;
           if(!wasSilent){ toast(t("loginCancelled")); }
           else { silentAuthTried = false; gisSilentFailed = true; renderAll();
             if(!authWorkerEnabled()) markStartupAuthSettled(); } }
@@ -4877,11 +4988,14 @@ function trySilentAuth(fromUser){
       && Date.now()-silentAuthLastTryAt < SILENT_AUTH_COOLDOWN_MS)
     return false;
   silentAuthTried = true; silentAuthPending = true;
+  const gen = ++silentAuthGen; silentAuthTimedOutGen = 0;
   silentAuthLastTryAt = Date.now(); renderAll();
   try{ tokenClient.requestAccessToken({ prompt:"none", login_hint:S.email }); }
   catch(e){ silentAuthPending = false; silentAuthTried = false; renderAll(); return false; }
-  // 静默续登万一没回音，8 秒后把登录按钮放回来，不让用户卡住
-  setTimeout(()=>{ if(silentAuthPending){ silentAuthPending=false;
+  /* 静默续登万一没回音，8 秒后把登录按钮放回来，不让用户卡住；
+     迟到回调靠 gen 仍认静默，不会误报显式登录/触发显式同步。 */
+  setTimeout(()=>{ if(silentAuthPending && gen===silentAuthGen){
+    silentAuthPending=false; silentAuthTimedOutGen=gen;
     silentAuthTried=false; renderAll(); } }, 8000);
   return true;
 }
@@ -5061,8 +5175,10 @@ function login(btn){
     pendingLogin=true; toast(t("googleLoading"));
     ensureGisScript(); initAuth(); return;
   }
-  loginInFlight=true; setTimeout(()=>{ loginInFlight=false; },3000);
-  silentAuthPending = false;
+  /* cache151 低: 守卫不靠 3 秒超时释放——GIS 弹窗开着超过 3 秒
+     双点会再开一个。callback/error_callback 才是真释放点。 */
+  loginInFlight=true;
+  silentAuthPending = false; silentAuthGen++; silentAuthTimedOutGen = 0;
   const opts = { prompt: S.email ? "" : "consent" };
   if(S.email) opts.login_hint = S.email;
   try{ tokenClient.requestAccessToken(opts); }
@@ -5074,7 +5190,7 @@ function login(btn){
    （note 已看/autocomplete 隐藏建议/已通知 uuid/自动分享名单+失败行/
    autojoin 状态/同步缓存/损坏备份/旧 auto_share 开关）、登录令牌。
    每日备份只保留 enabled 偏好，日期清掉。
-   保留（UI 偏好，无记录内容）：theme / wake_lock / urgent_notify +
+   保留（UI 偏好，无记录内容）：theme / urgent_notify +
    notify_window/start/end；sessionStorage 更新 guard；SW 应用缓存不动。
    失败逐项收集露真因，绝不假装清完。返回错误文本数组（空=全清）。 */
 async function clearLocalDataOnLogout(){
@@ -5119,7 +5235,8 @@ async function clearLocalDataOnLogout(){
     username: "", usernameCreated: false, usernameEmail: "", email: "",
     pendingSync: false, syncVerify: null,
     localUsers: [], deletedUsers: [], removedUserEmails: [],
-    folderId: "", folderAccount: "", badIntakeCount: 0, folderNotice: "" };
+    folderId: "", folderAccount: "", badIntakeCount: 0, folderNotice: "",
+    rootExtra: {}, rootExtraBase: null };
   localDataCorrupt=false; saveStateErrors.clear();
   corruptFieldErrors.clear();
   listRenderErrors.clear(); notifyErrors.clear(); notifyPermNeeded=false;
@@ -5193,6 +5310,7 @@ async function logoutInner(){
   }
   accessToken=""; tokenExpiry=0; authExpired=false;
   silentAuthPending=false; silentAuthTried=false; gisSilentFailed=false;
+  silentAuthGen++; silentAuthTimedOutGen=0;
   workerNoSession=true; workerSessionUnknown=false;
   const errors=await clearLocalDataOnLogout();
   if(!workerOut.ok)
@@ -6102,7 +6220,8 @@ function syncSetKey(files){
    regardless of Drive listing order. */
 function unionSharedList(list){
   if(!list || !list.length) return null;
-  if(list.length===1) return list[0];
+  /* cache151 低: 单个同步文件内重复 uuid 也走 union 去重，
+     不再原样放行让指纹/计数双算。 */
   const byUuid=new Map(), order=[];
   for(const sh of list) for(const r of sh.intakes){
     if(!r.uuid) continue;
@@ -6162,8 +6281,8 @@ function unionSharedList(list){
       if(!seenBad.has(key)){ seenBad.add(key); badIntakes.push(b); } }
   }
   const intakes=order.map(u=>byUuid.get(u));
-  const rootExtra={};
-  for(const sh of list) Object.assign(rootExtra, sh.rootExtra||{});
+  let rootExtra={};
+  for(const sh of list) rootExtra={...rootExtra, ...(sh.rootExtra||{})};
   return { intakes, badIntakes, rootExtra,
     rawCount:intakes.length+badIntakes.length, users,
     deletedUuidTimes, deletedPhotoIds:[...delPhotoIds],
@@ -6333,8 +6452,9 @@ async function runSync(forceAutoJoin=false){
   function applyRemote(shared){
     if(!shared) return 0;
     remoteUsers=shared.users; remoteRemoved=shared.removedUserEmails||[];
-    if(shared.rootExtra && Object.keys(shared.rootExtra).length)
-      S.rootExtra=Object.assign({}, S.rootExtra||{}, shared.rootExtra);
+    S.rootExtra=mergeRootExtra(S.rootExtra, shared.rootExtra||{},
+      S.rootExtraBase);
+    S.rootExtraBase={...(shared.rootExtra||{})};
     S.removedUserEmails=[...new Set([...(S.removedUserEmails||[]),...remoteRemoved])];
     remoteDelPhotoIds=shared.deletedPhotoIds; remoteDelPhotoNames=shared.deletedPhotoNames;
     // Union, never replace: a concurrent overwrite without the bad
@@ -10399,7 +10519,7 @@ function exportBackup(){
       +(Number(S.badIntakeCount)>0
         ? "（注意：备份不含 "+S.badIntakeCount+" 笔坏行）" : ""),9000);
   }catch(e){ toast(t("backupExportFail",{reason:errText(e)})); }
-  finally{ setTimeout(()=>{ exportingBackup=false; },800); }
+  finally{ exportingBackup=false; } // 同步生成，守卫不靠超时
 }
 let importingBackup=false;
 async function importBackupFile(file){
@@ -10421,7 +10541,7 @@ async function importBackupFile(file){
     /* cache145: rootExtra 确认后才并入——旧版确认前就改内存，
        用户取消导入也已污染本地 rootExtra 并进同步指纹。 */
     if(parsed.rootExtra && Object.keys(parsed.rootExtra).length)
-      S.rootExtra=Object.assign({}, S.rootExtra||{}, parsed.rootExtra);
+      S.rootExtra={...(S.rootExtra||{}), ...parsed.rootExtra};
     // Merge, never wholesale replace: permanently-deleted records stay
     // deleted, a newer local/other record is never silently overwritten,
     // and records absent from the backup are kept.
@@ -10429,6 +10549,7 @@ async function importBackupFile(file){
     if(parsed.users) mergeUsers(parsed.users);
     S.removedUserEmails=[...new Set([...(S.removedUserEmails||[]),
       ...(parsed.removedUserEmails||[])])];
+    S.records=dedupeRecordsByUuid(S.records);
     const byUuid=new Map(S.records.map(r=>[r.uuid,r]));
     let applied=0, skippedDeleted=0;
     for(const imp of parsed.intakes){
@@ -10606,13 +10727,21 @@ function recordBody(r){
      急缓/编号/备注/追加备注）顺序与有无条件照旧，一个不删。 */
   if(r.sender){ lines.push("("+t("sender")+")"+sep+r.sender); lines.push(""); }
   if(r.model){ lines.push("("+t("colModel")+")"+sep+r.model); lines.push(""); }
-  lines.push("("+t("quantityPlain")+")"+sep+t("units",{n:r.quantity}));
+  const qty=Math.max(1,parseInt(r.quantity,10)||1);
+  lines.push("("+t("quantityPlain")+")"+sep+t("units",{n:qty}));
   lines.push("");
-  const doneN=recordDoneCount(r);
+  /* cache151 低: 分享口径统一——已修分母 = 实际列出的物品数
+     （数量减小保留的尾部物品也列，分母不再用 quantity 出现
+     2/1）；尾部空白未修行不列，不造「物品n」假行。 */
+  const allItems=recordItems(r);
+  let itemCount=qty;
+  allItems.forEach((e,i)=>{ if(e.done || String(e.name||"").trim())
+    itemCount=Math.max(itemCount,i+1); });
+  const namedItems=allItems.slice(0,itemCount);
+  const doneN=namedItems.filter(e=>e.done).length;
   if(doneN>0)
-    lines.push(t("repairedLine")+sep+doneN+"/"+r.quantity+" "
+    lines.push(t("repairedLine")+sep+doneN+"/"+namedItems.length+" "
       +"件");
-  const namedItems=recordItems(r);
   lines.push("("+t("itemsLine")+")"+sep);
   namedItems.forEach((e,i)=>{
     lines.push((i+1)+".) "+(e.name||r.model||t("itemN",{n:i+1}))
@@ -10774,13 +10903,15 @@ function pdfFileName(kind){ return kind==="qr" ? "forklift-qr-labels.pdf" : "for
 let sharingPdf=false;
 function sharePdf(items, kind){
   if(sharingPdf) return;
-  sharingPdf=true; setTimeout(()=>{ sharingPdf=false; },1200);
+  /* cache151 低: 守卫跟分享 Promise settle 释放，不靠 1.2 秒超时
+     （分享面板开着时超时释放可双开；生成失败立即释放）。 */
+  sharingPdf=true;
   let blob;
   try{
     toast(t("creatingPdf"));
     blob=makePdfBlob(items, kind);
     if(!blob || !blob.size) throw new Error("PDF 是空的");
-  }catch(e){ logErr("sharePdf",e);
+  }catch(e){ sharingPdf=false; logErr("sharePdf",e);
     toast(t("pdfFailed")+"（"+errText(e)+"）",9000); return; }
   const fileName=pdfFileName(kind);
   const file=new File([blob], fileName, {type:"application/pdf"});
@@ -10791,11 +10922,12 @@ function sharePdf(items, kind){
       try{ downloadBlob(blob, fileName);
         toast("分享 PDF 失败（"+errText(e)+"），"+t("pdfShareFallback"),9000); }
       catch(e2){ toast(t("pdfFailed")+"（"+errText(e2)+"）",9000); }
-    });
+    }).finally(()=>{ sharingPdf=false; });
     return;
   }
   try{ downloadBlob(blob, fileName); toast(t("pdfShareFallback"),9000); }
   catch(e){ toast(t("pdfFailed")+"（"+errText(e)+"）",9000); }
+  finally{ sharingPdf=false; }
 }
 function makePdfBlob(items, kind){
   items=items.filter(r=>!isTrashed(r));
