@@ -1,7 +1,7 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-150（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-151（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-150";
+const CACHE = "forklift-web-v3-151";
 /* cache143: 报错通知本身也可能失败（matchAll 拒绝/postMessage 抛错/
    当下没有页面），不再二次静默：① 错误另存 Cache Storage 的
    sw-error，页面下次打开读出来露红条（读后删除）；② postMessage
@@ -163,16 +163,25 @@ self.addEventListener("fetch", e => {
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const uuid = (e.notification.data && e.notification.data.uuid) || "";
-  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
-    .then(list => {
-      for (const client of list) {
-        if ("focus" in client) {
-          if (uuid) client.postMessage({ type: "open-record", uuid: uuid });
-          return client.focus();
-        }
+  /* cache151 低: focus 失败不只通知报错——逐个页面试 focus，
+     全失败就新开带 #record= 的窗口真打开记录。 */
+  e.waitUntil((async () => {
+    const list = await clients.matchAll(
+      { type: "window", includeUncontrolled: true });
+    for (const client of list) {
+      if (!("focus" in client)) continue;
+      try {
+        await client.focus();
+        if (uuid) client.postMessage({ type: "open-record", uuid: uuid });
+        return;
+      } catch (err) {
+        console.warn("[Forklift SW] notification focus failed", err);
       }
-      return clients.openWindow(uuid ? "./#record=" + encodeURIComponent(uuid) : "./");
-    }).catch(async err => {
+    }
+    const opened = await clients.openWindow(
+      uuid ? "./#record=" + encodeURIComponent(uuid) : "./");
+    if (!opened) throw new Error("openWindow returned null");
+  })().catch(async err => {
       /* cache145: 同 activate——通知页面后 rethrow，不吞。 */
       console.warn("[Forklift SW] notification click failed", err);
       await notifySwError("通知点开失败：" + String(err && err.message || err));
