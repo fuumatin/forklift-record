@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>叉车记录</title>
 <meta name="theme-color" id="metaThemeColor" content="#ECECE9">
-<meta name="app-version" content="149">
+<meta name="app-version" content="150">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="叉车记录">
@@ -2881,7 +2881,7 @@ const WEB_CLIENT_ID = "92106866206-vh5hmp7er4v0npljb39e4o7h810f04il.apps.googleu
    例如 "https://forklift-auth.<你的账号>.workers.dev"（末尾不要加 /）。留空 = 不使用 Worker，
    沿用原来的 Google 网页登录，并把 1 小时内有效的登录保存到 localStorage（关掉页面再开也不掉）。 */
 const AUTH_WORKER_URL = "https://forklift-auth.orbitcomm1.workers.dev";
-const APP_VERSION = "149"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-149 三处一致）。自动更新只比对“是否不同”。
+const APP_VERSION = "150"; // 每次发布必须递增（与 <meta name="app-version"> 及 sw.js 缓存 forklift-web-v3-150 三处一致）。自动更新只比对“是否不同”。
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const FOLDER_NAME = "叉车维修收件";            // 与 Android 相同，不可改名（仅管理员兜底查找/建立时用）
 const SHARED_FOLDER_ID = "1WEBkpOS4aHXTbrjFNCos3IoY35J8mBdL"; // 内嵌共用文件夹 ID（cache70，与 Android 相同）：先用 ID 直达，不靠名字猜
@@ -5137,7 +5137,7 @@ async function clearLocalDataOnLogout(){
   drivePhotoCache.clear(); driveThumbCache.clear(); pendingPhotoCache.clear();
   editing=null; selectMode=false; selectedUuids.clear(); pendingAfterIdentity=null;
   filter={status:"全部",priority:"全部",month:"全部",mine:false,newNotes:false};
-  listTab="active"; pendingOpenUuid="";
+  listTab="active"; clearPendingOpen(); clearSettingError("pendingOpen");
   document.body.classList.remove("completed-tab","select-mode","search-open");
   const sb=$("searchBox"); if(sb) sb.value="";
   const sr=$("searchRow"); if(sr) sr.style.display="none";
@@ -7223,7 +7223,9 @@ async function doSyncNow(showToast=true){
     catch(e){ logErr("daily backup failed",e);
       toast(t("dailyBackupFail",{reason:errText(e)})); renderAll(); }
     try{ await checkUrgentNotifications(); }catch(e){ logErr("urgent notify",e); setKeyedError(notifyErrors,"check","急件通知检查失败（"+errText(e)+"）"); refreshPersistentErrorBar(); } }
-  tryOpenPendingRecord();
+  /* cache150 中2: 只有同步成功后目标仍不存在才终局报错清目标；
+     同步失败/未同步只保留等待（红条明说），不误杀还没拉到的记录。 */
+  tryOpenPendingRecord(syncOk);
   // Callers toast 已保存 only when fully synced+verified;
   // pending photos/deletes/share-failure or a mismatch report
   // as not-yet-synced (cache142: 分享失败绝不回 ok=true)。
@@ -8458,7 +8460,11 @@ function openEdit(existing){
     /* cache143: deepLink 解码失败后 pendingOpenUuid 为空、永不重试，
        错误会永久残留；用户手动打开任一记录 = 已自己找到，清掉。
        新建记录（existing 为空）不清。 */
-    clearSettingError("deepLink"); }
+    clearSettingError("deepLink");
+    /* cache150: 手动打开的正是待打开目标 = 已满足，清目标防同步后
+       重开/弹 dirty 确认；打开别的记录不清，等待目标不被吞。 */
+    if(existing.uuid && existing.uuid===pendingOpenUuid){
+      clearPendingOpen(); clearSettingError("pendingOpen"); } }
   editingNoteId="";
   editing = existing ? JSON.parse(JSON.stringify(existing)) : blankRecord();
   ensureTrackingNo(editing);
@@ -9701,6 +9707,62 @@ async function permanentDeleteRecord(uuid){
 const NOTIFY_KEY = "forklift_web_urgent_notify";       // "0" = off, absent/"1" = on (default ON)
 const NOTIFIED_KEY = "forklift_web_notified_urgent";   // JSON array of uuids
 let pendingOpenUuid = "";
+/* cache150 中1/中2: 待打开目标带生成号认领。旧版只有 uuid 字符串：
+   dirty 确认框开着时同步完成又挂一次重试，取消第一框后重试在
+   取消处理前先跑、再弹第二框，第二框确认无条件打开刚拒绝的
+   记录。现在同一生成号的 dirty 确认只认领一次（同步/SW/页内/
+   Note 结束/启动同类入口全走认领），取消/被新目标取代后旧
+   确认结果一律作废，不打开、不清新目标。 */
+let pendingOpenGen = 0, pendingOpenConfirmGen = -1,
+    pendingOpenRetryQueued = false;
+function setPendingOpen(uuid){
+  if(pendingOpenUuid!==uuid){ pendingOpenUuid=uuid; pendingOpenGen++; }
+  return pendingOpenGen; }
+function clearPendingOpen(gen){
+  if(gen!==undefined && gen!==pendingOpenGen) return false;
+  if(pendingOpenUuid){ pendingOpenUuid=""; pendingOpenGen++; }
+  return true; }
+function queuePendingOpenRetry(){
+  /* 确认框期间多次同步/点击只挂一次重试，不叠钩子反复弹框。 */
+  if(pendingOpenRetryQueued) return;
+  pendingOpenRetryQueued=true;
+  confirmQueue.then(()=>{ pendingOpenRetryQueued=false;
+    tryOpenPendingRecord(); }); }
+function pendingOpenWaitingMsg(){
+  return isLoggedIn()
+    ? "通知的记录还没同步到，同步后会打开；找不到会明确提示"
+    : "通知的记录还没同步到，请先登录同步，同步后会打开；找不到会明确提示"; }
+function pendingOpenMissingMsg(uuid){
+  const r=S.records.find(x=>x.uuid===uuid);
+  if(r && isTrashed(r))
+    return "通知的记录在垃圾桶里，没能打开，可在设置 → 垃圾桶还原";
+  if(S.deletedUuidTimes && S.deletedUuidTimes[uuid])
+    return "通知的记录已被彻底删除，没能打开";
+  return "同步后还是找不到通知的记录（可能已被删除），没能打开，请在列表里找"; }
+function clearPendingOpenHash(){
+  try{ history.replaceState(null,"",location.pathname+location.search); }
+  catch(e){ logErr("history replace",e);
+    toast("地址栏记录链接清不掉（"+errText(e)+"），刷新可能再打开同一笔",9000); } }
+function failPendingOpenMissing(uuid, gen){
+  if(!clearPendingOpen(gen)) return;
+  const msg=pendingOpenMissingMsg(uuid);
+  setSettingError("pendingOpen",msg); toast(msg,9000);
+  clearPendingOpenHash(); }
+/* cache150 中2: 页内通知点击与 SW open-record 同走此入口——旧版
+   页内点击忽略 openRecordByUuid 的 false，目标不在本地就静默
+   无反应；SW 却设 pending 等同步，语义不一致。现在两边一样：
+   不在本地就设待打开+明说等待+触发同步，同步后仍找不到由
+   tryOpenPendingRecord(syncOk) 终局报错清目标，不永留重试。 */
+function requestOpenRecord(uuid){
+  if(!uuid) return false;
+  const r=openRecordByUuid(uuid);
+  if(r===false){
+    setPendingOpen(uuid);
+    const msg=pendingOpenWaitingMsg();
+    setSettingError("pendingOpen",msg); toast(msg,9000);
+    if(isLoggedIn()) syncNow(false);
+  }
+  return r; }
 try{ const m = String(location.hash||"").match(/record=([^&]+)/);
   if(m) pendingOpenUuid = decodeURIComponent(m[1]); }
 catch(e){ logErr("deep link decode",e);
@@ -9877,75 +9939,94 @@ function setUrgentNotify(on){
 function openRecordByUuid(uuid){
   const rec = S.records.find(x=>x.uuid===uuid && !isTrashed(x));
   if(!rec) return false;
-  /* cache146 中3: 确认/复制框等答案时通知打开另一笔——旧版不查
-     confirmActive 直接 openEdit，确认持有者回来抹掉新编辑会话。
-     现在排队等弹窗队列结束再打开（队列推进时若又有新确认框，
-     本函数会再次排队，不串编辑、不吞目标）。 */
+  /* cache146 中3: 确认/复制框等答案时通知打开另一笔——排队等弹窗
+     队列结束再打开。cache150: 重试只挂一次（queuePendingOpenRetry），
+     同步每 15 秒完成也不叠钩子。 */
   if(typeof confirmActive!=="undefined" && confirmActive){
-    pendingOpenUuid=uuid;
+    setPendingOpen(uuid);
     toast("请先处理上面的确认框，之后会打开通知的记录",9000);
-    confirmQueue.then(()=>tryOpenPendingRecord());
-    /* cache147 N1: 排队回 "queued" 不是 true——旧版回 true，
-       tryOpenPendingRecord（同步完成/启动入口）误当已打开把
-       pendingOpenUuid 清掉，toast 承诺之后会打开却是假的。 */
+    queuePendingOpenRetry();
     return "queued"; }
   if(editingNoteId){
-    pendingOpenUuid=uuid;
+    setPendingOpen(uuid);
     toast("请先保存或取消正在编辑的 Note，之后会打开通知的记录",9000);
     return "queued"; }
-  /* cache145 中: 通知点击/SW open-record/深链 pending 全走这里
-     （同类入口全收口）。旧版直接 closeSheet+openEdit，正在编辑
-     的未保存内容被静默丢掉。现在 dirty 先弹未保存确认，取消
-     保留输入；同一笔不重开；Note 编辑框开着时先完成它，不让
-     确认框盖掉 Note 文字。列表/菜单/扫码入口在编辑页不可达
-     （导航离开已 confirmLeave），不改它们的同步语义。 */
+  /* cache145 中: 通知点击/SW open-record/深链 pending 全走这里，
+     dirty 先弹未保存确认，取消保留输入；同一笔不重开。
+     cache150 中1: dirty 确认按生成号认领一次——确认框开着时
+     同步完成/再次点击同一目标只回 "queued"，绝不排第二框；
+     取消后旧结果作废，第二框确认打开刚拒绝记录的路径已封。
+     确认期间来了新目标（生成号变了）旧确认同样作废：不打开
+     旧目标、不清新目标，改走新目标的确认。 */
   if(editing && $("pageEdit").classList.contains("on")
       && isEditDirty()){
-    if(rec.uuid===editing.uuid) return true;
-    if(editingNoteId){
-      /* cache146: 目标排队不吞——Note 保存/取消后 retryPendingOpen
-         再打开，不再假装已处理。 */
-      pendingOpenUuid=rec.uuid;
-      toast("请先保存或取消正在编辑的 Note，之后会打开通知的记录",9000);
-      return "queued"; }
-    /* cache147 N1: dirty 确认也是排队未打开；确认离开才打开并
-       清目标，取消则诚实清目标+明说没打开（不假承诺、也不留
-       目标让每次同步反复弹确认）。 */
-    pendingOpenUuid=rec.uuid;
+    if(rec.uuid===editing.uuid){
+      if(pendingOpenUuid===rec.uuid){
+        clearPendingOpen(); clearSettingError("pendingOpen"); }
+      clearSettingError("deepLink");
+      return true; }
+    const gen=setPendingOpen(rec.uuid);
+    if(pendingOpenConfirmGen===gen) return "queued";
+    pendingOpenConfirmGen=gen;
     (async()=>{
-      if(await confirmLeaveEdit()){
-        editing=null; clearSettingError("deepLink");
-        if(pendingOpenUuid===rec.uuid) pendingOpenUuid="";
-        closeSheet(); openEdit(rec); }
-      else if(pendingOpenUuid===rec.uuid){ pendingOpenUuid="";
-        toast("没有打开通知的记录，未保存内容还在",9000); }
-    })().catch(e=>{ logErr("openRecord leave confirm",e);
-      if(pendingOpenUuid===rec.uuid) pendingOpenUuid="";
-      toast("打开记录失败（"+errText(e)+"），未保存内容还在",9000); });
+      try{
+        const leave=await confirmLeaveEdit();
+        if(gen!==pendingOpenGen || pendingOpenUuid!==rec.uuid){
+          retryPendingOpen(); return; }
+        if(!leave){
+          clearPendingOpen(gen); clearSettingError("pendingOpen");
+          toast("没有打开通知的记录，未保存内容还在",9000);
+          return; }
+        /* 确认期间同步可能已更新/删除目标：开最新版，不开旧快照；
+           已不存在/进垃圾桶就终局明说，不假打开。 */
+        const fresh=S.records.find(x=>x.uuid===rec.uuid && !isTrashed(x));
+        if(!fresh){ failPendingOpenMissing(rec.uuid,gen); return; }
+        editing=null; clearPendingOpen(gen);
+        clearSettingError("pendingOpen"); clearSettingError("deepLink");
+        clearPendingOpenHash(); closeSheet(); openEdit(fresh);
+      }catch(e){ logErr("openRecord leave confirm",e);
+        if(gen===pendingOpenGen && pendingOpenUuid===rec.uuid){
+          clearPendingOpen(gen); clearSettingError("pendingOpen");
+          toast("打开记录失败（"+errText(e)+"），未保存内容还在",9000); }
+        else retryPendingOpen(); }
+      finally{ if(pendingOpenConfirmGen===gen)
+        pendingOpenConfirmGen=-1; }
+    })();
     return "queued";
   }
   clearSettingError("deepLink");
+  if(pendingOpenUuid===rec.uuid) clearSettingError("pendingOpen");
   closeSheet(); openEdit(rec);
   return true;
 }
 function retryPendingOpen(){
   if(!pendingOpenUuid || editingNoteId) return;
-  /* cache147 N1: Note 结束时确认框还开着也要挂队列重试，
-     旧版直接放弃，目标留着没人再打开。 */
+  /* cache150: dirty 确认认领中不重试——决定处理完自会打开/清目标，
+     重试只会双弹。 */
+  if(pendingOpenConfirmGen===pendingOpenGen) return;
   if(typeof confirmActive!=="undefined" && confirmActive){
-    confirmQueue.then(()=>tryOpenPendingRecord()); return; }
+    queuePendingOpenRetry(); return; }
   setTimeout(()=>tryOpenPendingRecord(),0);
 }
-function tryOpenPendingRecord(){
+function tryOpenPendingRecord(afterSyncOk){
   if(!pendingOpenUuid) return;
-  /* cache147 N1: 只有真打开（===true）才清目标；"queued" 保留
-     pendingOpenUuid 等确认/Note 结束后重试真打开。 */
-  if(openRecordByUuid(pendingOpenUuid)===true){
-    pendingOpenUuid="";
-    try{ history.replaceState(null,"",location.pathname+location.search); }
-    catch(e){ logErr("history replace",e);
-      toast("地址栏记录链接清不掉（"+errText(e)+"），刷新可能再打开同一笔",9000); }
-  }
+  /* cache150 中1: dirty 确认开着时同步完成到这里直接返回——旧版
+     再挂 confirmQueue 重试，取消第一框后重试抢先再弹第二框。
+     确认的决定处理是唯一出口（打开/取消清目标/新目标重试）。 */
+  if(pendingOpenConfirmGen===pendingOpenGen) return;
+  if(editingNoteId) return; // Note 保存/取消后 retryPendingOpen 再来
+  const uuid=pendingOpenUuid, gen=pendingOpenGen;
+  const r=openRecordByUuid(uuid);
+  if(r===true){
+    if(pendingOpenUuid===uuid) clearPendingOpen(gen);
+    clearSettingError("pendingOpen"); clearPendingOpenHash();
+    return; }
+  if(r==="queued") return;
+  /* cache150 中2: 目标不在本地。同步成功后仍不在 = 真不存在/
+     已删/在垃圾桶，终局报错+清目标+清地址栏，不再每次同步
+     静默重试永留；还没同步成功只保留等待并红条明说。 */
+  if(afterSyncOk){ failPendingOpenMissing(uuid,gen); return; }
+  setSettingError("pendingOpen",pendingOpenWaitingMsg());
 }
 async function showUrgentNotification(title, body, uuid){
   const opts = { body: body, tag: "forklift-urgent-"+(uuid||"summary"),
@@ -9968,7 +10049,7 @@ async function showUrgentNotification(title, body, uuid){
     const n = new Notification(title, opts);
     clearKeyedError(notifyErrors,"show");
     n.onclick = ()=>{ try{ window.focus(); }catch(e){ logErr("ignored error",e); }
-      if(uuid) openRecordByUuid(uuid);
+      if(uuid) requestOpenRecord(uuid);
       try{ n.close(); }catch(e){ logErr("ignored error",e); } };
     return true;
   }catch(e){ logErr("notification",e);
@@ -10058,7 +10139,7 @@ try{
       }
       if(d && d.type==="open-record" && d.uuid){
         try{ window.focus(); }catch(err){ logErr("ignored error",err); }
-        if(!openRecordByUuid(d.uuid)) pendingOpenUuid = d.uuid;
+        requestOpenRecord(d.uuid);
       }
     });
 }catch(e){ logErr("sw message listener",e);
