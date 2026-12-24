@@ -1,7 +1,7 @@
 // 叉车记录 web v3.11（显示版本）：只缓存网页外壳，记录和照片永远走 Google Drive。
-// 缓存名用独立的 forklift-web-v3-148（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
+// 缓存名用独立的 forklift-web-v3-149（不能跟旧版重名，旧缓存才会被清掉）；新 SW 装好立刻接管（skipWaiting +
 // clients.claim），只删自己 forklift- 前缀的旧缓存（不动同源其他 app）；页面再靠 controllerchange / 版本比对自动重载一次。
-const CACHE = "forklift-web-v3-148";
+const CACHE = "forklift-web-v3-149";
 /* cache143: 报错通知本身也可能失败（matchAll 拒绝/postMessage 抛错/
    当下没有页面），不再二次静默：① 错误另存 Cache Storage 的
    sw-error，页面下次打开读出来露红条（读后删除）；② postMessage
